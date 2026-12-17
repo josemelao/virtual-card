@@ -1,6 +1,7 @@
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { TEST_PASSWORD, deleteUserCompletely, findUserByEmail, uniqueEmail } from './helpers';
+import { TEST_PASSWORD, deleteUserCompletely, findUserByEmail, inspectPdf, uniqueEmail } from './helpers';
 
 test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e aparece na prévia', async ({ page }) => {
   test.setTimeout(180_000);
@@ -59,6 +60,27 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     await page.getByRole('tab', { name: 'Identidade' }).click();
     await expect(page.getByAltText('Prévia de enviar logo')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByAltText('Prévia de enviar foto de capa')).toBeVisible();
+
+    // Gera um PDF real com as imagens enviadas (o render usa service role e precisa assinar os arquivos do cartão).
+    await page.getByRole('tab', { name: 'Botões' }).click();
+    await page.locator('#action-whatsapp-value').fill('(11) 98765-4321');
+    await page.locator('#action-instagram-value').fill('@atelie.upload');
+    await page.getByRole('tab', { name: 'Informações' }).click();
+    await page.locator('#info-address').fill('Rua das Flores, 123 · Centro');
+    await expect(page.getByText(/Salvo às|Tudo salvo/)).toBeVisible({ timeout: 15_000 });
+
+    const downloadPromise = page.waitForEvent('download', { timeout: 90_000 });
+    await page.getByRole('button', { name: /Baixar PDF/ }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('cartao-atelie-upload.pdf');
+    const downloadedPath = await download.path();
+    expect(statSync(downloadedPath).size).toBeGreaterThan(80_000);
+    const pdf = await inspectPdf(downloadedPath);
+    expect(pdf.numPages).toBe(1);
+    expect(pdf.pages[0].text).toContain('Ateliê Upload');
+    expect(pdf.pages[0].linkUrls.some((url) => url.startsWith('https://wa.me/5511987654321?text='))).toBe(true);
+
+    await page.getByRole('tab', { name: 'Identidade' }).click();
 
     // Remover a capa e salvar novamente.
     await page.getByRole('button', { name: 'Remover' }).last().click();
