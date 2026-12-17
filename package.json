@@ -11,10 +11,14 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:db": "vitest run --config vitest.db.config.ts",
     "test:e2e": "playwright test",
+    "test:e2e:visual": "playwright test e2e/visual.spec.ts",
     "gallery:generate": "tsx scripts/generate-gallery.ts",
+    "pdf:smoke": "node --conditions=react-server --import tsx scripts/pdf-smoke.ts",
     "fonts:setup": "node scripts/copy-fonts.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run test"
+    "verify": "npm run lint && npm run typecheck && npm test",
+    "verify:full": "npm run verify && npm run test:db && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
@@ -44,6 +48,7 @@
     "playwright-core": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",

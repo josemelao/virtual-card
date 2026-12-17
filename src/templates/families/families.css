@@ -1,0 +1,3597 @@
+/* ==========================================================================
+   Famílias de capa (exceto Editorial, que usa CSS Module próprio).
+   Todas usam as variáveis --bg, --ink, --accent… definidas por finishCssVars.
+   ========================================================================== */
+
+.f-page,
+.pdf-page.f-page {
+  position: relative;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), "Manrope", sans-serif;
+}
+
+.f-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-body), "Manrope", sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.f-info__line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.f-info__line > svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  color: var(--accent);
+}
+
+.f-info__line > span,
+.f-info__line > a {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.f-info__link {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* ==========================================================================
+   NOIR — oval escuro com moldura fina
+   ========================================================================== */
+
+.f-noir {
+  background-image: radial-gradient(circle at 50% -4%, var(--bg-alt) 0, transparent 640px);
+}
+
+.f-noir__frame {
+  position: absolute;
+  inset: 32px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.f-noir__glow {
+  position: absolute;
+  left: 50%;
+  top: 100px;
+  width: 680px;
+  height: 680px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 15%, transparent) 0, transparent 68%);
+}
+
+.f-noir__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 62px 76px 56px;
+}
+
+.f-noir__top {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-noir__topmono {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.f-noir__logo {
+  width: auto;
+  height: auto;
+  max-width: 190px;
+  max-height: 50px;
+  object-fit: contain;
+}
+
+.f-noir__toplabel {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.f-noir__hero {
+  position: relative;
+  flex: none;
+  width: 470px;
+  height: 514px;
+  margin: 14px auto 0;
+}
+
+.f-noir__ring {
+  position: absolute;
+  left: -18px;
+  top: 16px;
+  width: 440px;
+  height: 498px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  opacity: 0.5;
+}
+
+.f-noir__oval {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 430px;
+  height: 500px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent-soft);
+  z-index: 1;
+  border: 5px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.f-noir__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.f-noir__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, var(--accent-soft), var(--bg-alt) 80%);
+  position: relative;
+}
+
+.f-noir__fallback::before {
+  content: "";
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.f-noir__fallback span {
+  position: relative;
+  font-family: var(--font-heading), serif;
+  font-weight: 500;
+  font-size: 150px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.f-noir__identity {
+  flex: none;
+  margin-top: 22px;
+  text-align: center;
+}
+
+.f-noir__category {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.f-noir__name {
+  margin-top: 10px !important;
+  font-family: var(--font-heading), serif;
+  font-weight: var(--fw-heading);
+  font-size: 68px;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.f-noir__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 12px 0 10px;
+}
+
+.f-noir__ornament i {
+  display: block;
+  width: 60px;
+  height: 1.5px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.f-noir__ornament b {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.f-noir__desc {
+  max-width: 720px;
+  margin: 0 auto !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-noir__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.f-noir__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.f-noir__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 22px 0 17px;
+  border-radius: var(--radius);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink);
+}
+
+.f-noir__action.is-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 80%, #ffffff) 100%);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.f-noir__actionicon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-noir__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-noir__action.is-primary .f-noir__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-noir__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
+.f-noir__actionarrow {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.2;
+}
+
+.f-noir__info {
+  align-items: center;
+  text-align: center;
+}
+
+.f-noir__info .f-info__line {
+  justify-content: center;
+}
+
+.f-noir__foot {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.f-noir__foot > span:first-child {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.f-noir__footmark {
+  color: var(--accent);
+  display: flex;
+}
+
+.f-noir__footmark svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ==========================================================================
+   DELICADO — manchas orgânicas, cantos macios e tipografia redonda
+   ========================================================================== */
+
+.f-delicado {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--bg-alt) 40%, transparent) 0%, transparent 46%);
+}
+
+.f-delicado__blob {
+  position: absolute;
+  pointer-events: none;
+}
+
+.f-delicado__blob--a {
+  width: 540px;
+  height: 540px;
+  right: -190px;
+  top: -190px;
+  border-radius: 46% 54% 60% 40% / 48% 40% 60% 52%;
+  background: var(--accent-soft);
+  opacity: 0.7;
+  transform: rotate(18deg);
+}
+
+.f-delicado__blob--b {
+  width: 400px;
+  height: 400px;
+  left: -180px;
+  bottom: 130px;
+  border-radius: 56% 44% 42% 58% / 52% 58% 42% 48%;
+  background: var(--highlight);
+  opacity: 0.22;
+}
+
+.f-delicado__spark {
+  position: absolute;
+  color: var(--accent);
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.f-delicado__spark--a {
+  top: 150px;
+  left: 104px;
+  font-size: 36px;
+  transform: rotate(-12deg);
+}
+
+.f-delicado__spark--b {
+  top: 512px;
+  right: 98px;
+  font-size: 24px;
+  color: var(--highlight);
+}
+
+.f-delicado__spark--c {
+  top: 760px;
+  left: 128px;
+  font-size: 20px;
+  color: var(--highlight);
+}
+
+.f-delicado__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 72px 48px;
+}
+
+.f-delicado__top {
+  flex: none;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-delicado__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.f-delicado__topmono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 500;
+  font-size: 21px;
+  border: 1.5px solid var(--line);
+}
+
+.f-delicado__logo {
+  width: auto;
+  height: auto;
+  max-width: 190px;
+  max-height: 52px;
+  object-fit: contain;
+}
+
+.f-delicado__toplabel {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.f-delicado__topdot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--highlight);
+  box-shadow: -24px 0 0 -3px var(--accent), -44px 0 0 -6px var(--accent-soft);
+  margin-right: 44px;
+}
+
+.f-delicado__hero {
+  position: relative;
+  flex: none;
+  width: 460px;
+  height: 470px;
+  margin: 22px auto 0;
+}
+
+.f-delicado__blobback {
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  width: 456px;
+  height: 456px;
+  background: var(--highlight);
+  opacity: 0.5;
+  border-radius: 52% 48% 44% 56% / 46% 52% 48% 54%;
+  transform: rotate(-9deg);
+}
+
+.f-delicado__photo {
+  position: relative;
+  z-index: 1;
+  width: 460px;
+  height: 460px;
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  overflow: hidden;
+  border: 7px solid var(--surface);
+  background: var(--accent-soft);
+}
+
+.f-delicado__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.f-delicado__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 40% 30%, var(--surface), var(--accent-soft) 80%);
+}
+
+.f-delicado__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 500;
+  font-size: 150px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.f-delicado__identity {
+  flex: none;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.f-delicado__name {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: var(--fw-heading);
+  font-size: 70px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.f-delicado__category {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.f-delicado__desc {
+  max-width: 700px;
+  margin: 12px auto 0 !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-delicado__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.f-delicado__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.f-delicado__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px 0 17px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+
+.f-delicado__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-delicado__actionicon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-delicado__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-delicado__action.is-primary .f-delicado__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 17%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-delicado__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.f-delicado__actionarrow {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--muted);
+  stroke-width: 2.2;
+}
+
+.f-delicado__action.is-primary .f-delicado__actionarrow {
+  color: var(--accent-ink);
+}
+
+.f-delicado__info {
+  align-items: center;
+  text-align: center;
+}
+
+.f-delicado__info .f-info__line {
+  justify-content: center;
+}
+
+.f-delicado__foot {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.f-delicado__footdot {
+  color: var(--accent);
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   CRISTAL — blocos geométricos recortados
+   ========================================================================== */
+
+.f-cristal {
+  background-image: radial-gradient(circle at 0% 100%, var(--accent-soft) 0, transparent 440px);
+}
+
+.f-cristal__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 64px 48px;
+}
+
+.f-cristal__top {
+  flex: none;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-cristal__brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.f-cristal__topmono {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+
+.f-cristal__logoWrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.f-cristal__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-cristal__toplabel {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: -0.005em;
+}
+
+.f-cristal__topmeta {
+  display: grid;
+  grid-template-columns: repeat(2, 11px);
+  gap: 5px;
+  margin-right: 4px;
+}
+
+.f-cristal__topmeta i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+}
+
+.f-cristal__topmeta i:nth-child(2),
+.f-cristal__topmeta i:nth-child(3) {
+  background: var(--highlight);
+}
+
+.f-cristal__hero {
+  position: relative;
+  flex: none;
+  height: 462px;
+  margin: 22px -64px 0 0;
+}
+
+.f-cristal__block {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 660px;
+  height: 440px;
+  background: var(--accent);
+  clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.f-cristal__corner {
+  position: absolute;
+  left: 6px;
+  top: 18px;
+  width: 100px;
+  height: 100px;
+  background: var(--highlight);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.f-cristal__dots {
+  position: absolute;
+  left: 4px;
+  bottom: 24px;
+  width: 170px;
+  height: 126px;
+  background-image: radial-gradient(var(--accent) 2.2px, transparent 2.6px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+}
+
+.f-cristal__photo {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 22px;
+  width: 566px;
+  height: 398px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.f-cristal__photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.f-cristal__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-alt);
+  background-image: radial-gradient(color-mix(in srgb, var(--accent) 35%, transparent) 2.4px, transparent 2.8px);
+  background-size: 26px 26px;
+}
+
+.f-cristal__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 164px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--accent);
+}
+
+.f-cristal__stamp {
+  position: absolute;
+  left: 2px;
+  bottom: 30px;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  z-index: 3;
+}
+
+.f-cristal__identity {
+  flex: none;
+  margin-top: 22px;
+}
+
+.f-cristal__category {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.f-cristal__category span {
+  display: block;
+  width: 42px;
+  height: 3px;
+  background: var(--accent);
+  flex: none;
+}
+
+.f-cristal__name {
+  margin-top: 12px !important;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 80px;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.f-cristal__desc {
+  max-width: 830px;
+  margin-top: 14px !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-cristal__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.f-cristal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f-cristal__action {
+  height: 84px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 22px 0 16px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.f-cristal__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-cristal__actionicon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-cristal__actionicon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.f-cristal__action.is-primary .f-cristal__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-cristal__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.f-cristal__actionarrow {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+  stroke-width: 2.3;
+}
+
+.f-cristal__action.is-primary .f-cristal__actionarrow {
+  color: var(--accent-ink);
+}
+
+.f-cristal__info {
+  font-size: 21px;
+}
+
+.f-cristal__foot {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.f-cristal__footbrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.f-cristal__footbrand i {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+
+/* ==========================================================================
+   CONFIANÇA — faixa colorida, foto sobreposta e botões bem visíveis
+   ========================================================================== */
+
+.f-confianca {
+  display: flex;
+  flex-direction: column;
+  padding: 0 72px 48px;
+}
+
+.f-confianca__hero {
+  position: relative;
+  flex: none;
+  height: 560px;
+  margin: 0 -72px;
+  background: var(--accent);
+}
+
+.f-confianca__stripes {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(118deg, transparent 0 46px, rgba(255, 255, 255, 0.055) 46px 48px);
+}
+
+.f-confianca__stripes::after {
+  content: "";
+  position: absolute;
+  right: -120px;
+  top: -150px;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  border: 56px solid rgba(255, 255, 255, 0.06);
+}
+
+.f-confianca__top {
+  position: relative;
+  z-index: 3;
+  height: 124px;
+  padding: 56px 72px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-confianca__brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.f-confianca__topmono {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--accent-ink);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.01em;
+}
+
+.f-confianca__logoWrap {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.f-confianca__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-confianca__toplabel {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  opacity: 0.94;
+}
+
+.f-confianca__seal {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+}
+
+.f-confianca__seal svg {
+  width: 25px;
+  height: 25px;
+}
+
+.f-confianca__photo {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: -96px;
+  transform: translateX(-50%);
+  width: 404px;
+  height: 404px;
+  border-radius: 34px;
+  overflow: hidden;
+  border: 8px solid var(--surface);
+  background: var(--accent-soft);
+  box-shadow: 0 28px 44px -28px rgba(0, 0, 0, 0.5);
+}
+
+.f-confianca__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.f-confianca__heroMono {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-ink) 13%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.f-confianca__heroMono span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.f-confianca__heroMono svg {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 44px;
+  height: 44px;
+  opacity: 0.85;
+}
+
+.f-confianca__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 124px;
+}
+
+.f-confianca__body.is-nophoto {
+  margin-top: 32px;
+}
+
+.f-confianca__identity {
+  flex: none;
+  text-align: center;
+}
+
+.f-confianca__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.f-confianca__chip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.f-confianca__name {
+  margin-top: 12px !important;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  font-size: 66px;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.f-confianca__desc {
+  max-width: 760px;
+  margin: 12px auto 0 !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-confianca__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.f-confianca__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.f-confianca__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 22px 0 16px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.f-confianca__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-confianca__actionicon {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-confianca__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-confianca__action.is-primary .f-confianca__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-confianca__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.f-confianca__actionarrow {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  color: var(--muted);
+  stroke-width: 2.2;
+}
+
+.f-confianca__action.is-primary .f-confianca__actionarrow {
+  color: var(--accent-ink);
+}
+
+.f-confianca__info {
+  align-items: center;
+  text-align: center;
+}
+
+.f-confianca__info .f-info__line {
+  justify-content: center;
+}
+
+.f-confianca__foot {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   ROTA — diagonais, setas e tipografia condensada
+   ========================================================================== */
+
+.f-rota__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 64px 48px;
+}
+
+.f-rota__top {
+  flex: none;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-rota__brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.f-rota__topmono {
+  width: 58px;
+  height: 50px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(-9deg);
+  border-radius: 4px;
+  flex: none;
+}
+
+.f-rota__topmono b {
+  transform: skewX(9deg);
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.f-rota__logoWrap {
+  max-width: 200px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+}
+
+.f-rota__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.f-rota__toplabel {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.f-rota__topright {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex: none;
+}
+
+.f-rota__hero {
+  position: relative;
+  flex: none;
+  height: 454px;
+  margin: 20px -64px 0;
+}
+
+.f-rota__slash {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 312px;
+  height: 446px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 56% 100%, 0 100%);
+  padding: 40px 0 0 64px;
+  color: var(--bg);
+}
+
+.f-rota__slash span {
+  display: block;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 132px;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+}
+
+.f-rota__slash small {
+  display: block;
+  margin: 12px 0 0 6px;
+  font-family: var(--font-body), sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.f-rota__stripe {
+  position: absolute;
+  z-index: 0;
+  right: -170px;
+  top: 88px;
+  width: 720px;
+  height: 310px;
+  background: var(--accent);
+  transform: rotate(-7deg);
+}
+
+.f-rota__photoBack {
+  position: absolute;
+  z-index: 1;
+  right: 74px;
+  top: 56px;
+  width: 560px;
+  height: 380px;
+  background: var(--ink);
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.f-rota__photo {
+  position: absolute;
+  z-index: 2;
+  right: 64px;
+  top: 40px;
+  width: 560px;
+  height: 380px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.f-rota__photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.f-rota__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 38px, color-mix(in srgb, var(--accent) 14%, transparent) 38px 40px);
+  padding-left: 44px;
+}
+
+.f-rota__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 190px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+}
+
+.f-rota__identity {
+  flex: none;
+  margin-top: 18px;
+}
+
+.f-rota__category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.f-rota__category span {
+  display: block;
+  width: 34px;
+  height: 4px;
+  background: var(--accent);
+  flex: none;
+}
+
+.f-rota__name {
+  margin-top: 6px !important;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 108px;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.f-rota__desc {
+  max-width: 820px;
+  margin-top: 10px !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-rota__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-rota__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f-rota__action {
+  position: relative;
+  height: 84px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 60px 0 18px;
+  background: var(--ink);
+  color: var(--bg);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%);
+}
+
+.f-rota__action.is-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-rota__actionicon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  color: inherit;
+}
+
+.f-rota__actionicon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.f-rota__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.f-rota__actionarrow {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.4;
+  color: inherit;
+}
+
+.f-rota__info {
+  font-size: 21px;
+  gap: 5px;
+}
+
+.f-rota__foot {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+  font-family: var(--font-heading), sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   BAIRRO — cores vivas, formas gordinhas e sombra dura
+   ========================================================================== */
+
+.f-bairro {
+  background-image: radial-gradient(circle at 94% 4%, color-mix(in srgb, var(--highlight) 30%, transparent) 0, transparent 320px);
+}
+
+.f-bairro__ring {
+  position: absolute;
+  right: -170px;
+  top: -190px;
+  width: 470px;
+  height: 470px;
+  border-radius: 50%;
+  border: 52px solid color-mix(in srgb, var(--highlight) 36%, transparent);
+  pointer-events: none;
+}
+
+.f-bairro__dots {
+  position: absolute;
+  left: 34px;
+  bottom: 250px;
+  width: 130px;
+  height: 190px;
+  background-image: radial-gradient(var(--ink) 2.5px, transparent 2.9px);
+  background-size: 20px 20px;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.f-bairro__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 64px 48px;
+}
+
+.f-bairro__top {
+  flex: none;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-bairro__brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.f-bairro__topmono {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--bg);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--highlight);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.f-bairro__logoWrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--highlight);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.f-bairro__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-bairro__toplabel {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.f-bairro__sticker {
+  width: 98px;
+  height: 98px;
+  margin-top: 8px;
+  margin-right: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  line-height: 0.86;
+  transform: rotate(8deg);
+}
+
+.f-bairro__sticker b {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.f-bairro__sticker span {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.f-bairro__hero {
+  position: relative;
+  flex: none;
+  width: 410px;
+  height: 408px;
+  margin: 22px auto 0;
+}
+
+.f-bairro__photoShadow {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 386px;
+  height: 386px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.f-bairro__photo {
+  position: relative;
+  z-index: 1;
+  width: 386px;
+  height: 386px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid var(--ink);
+  background: var(--accent-soft);
+}
+
+.f-bairro__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.f-bairro__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--highlight);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 2.4px, transparent 2.8px);
+  background-size: 24px 24px;
+}
+
+.f-bairro__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 150px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.f-bairro__identity {
+  flex: none;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.f-bairro__category {
+  display: inline-block;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  transform: rotate(-2deg);
+}
+
+.f-bairro__name {
+  margin-top: 14px !important;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 74px;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.f-bairro__desc {
+  max-width: 730px;
+  margin: 12px auto 0 !important;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--ink-soft);
+}
+
+.f-bairro__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-bairro__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.f-bairro__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px 0 15px;
+  border-radius: 24px;
+  border: 2.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.f-bairro__action.is-primary {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 6px 6px 0 var(--highlight);
+}
+
+.f-bairro__actionicon {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.f-bairro__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-bairro__action.is-primary .f-bairro__actionicon {
+  background: color-mix(in srgb, var(--bg) 20%, transparent);
+  color: var(--bg);
+}
+
+.f-bairro__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.f-bairro__actionarrow {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.6;
+}
+
+.f-bairro__info {
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+
+.f-bairro__info .f-info__line {
+  justify-content: center;
+}
+
+.f-bairro__info .f-info__icon {
+  color: var(--ink);
+}
+
+.f-bairro__foot {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 2.5px solid var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   TÉCNICO — grade, moldura de canto e precisão
+   ========================================================================== */
+
+.f-tecnico {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 52%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 52%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: -1px -1px;
+}
+
+.f-tecnico__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 64px 48px;
+}
+
+.f-tecnico__top {
+  flex: none;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-tecnico__brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.f-tecnico__topmono {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+}
+
+.f-tecnico__logoWrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  overflow: hidden;
+}
+
+.f-tecnico__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-tecnico__toplabel {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--ink);
+}
+
+.f-tecnico__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.f-tecnico__meta svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.f-tecnico__hero {
+  position: relative;
+  flex: none;
+  height: 512px;
+  margin-top: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.f-tecnico__corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  z-index: 3;
+  border: 0 solid var(--accent);
+}
+
+.f-tecnico__corner--tl {
+  left: -8px;
+  top: -8px;
+  border-left-width: 3px;
+  border-top-width: 3px;
+}
+
+.f-tecnico__corner--tr {
+  right: -8px;
+  top: -8px;
+  border-right-width: 3px;
+  border-top-width: 3px;
+}
+
+.f-tecnico__corner--bl {
+  left: -8px;
+  bottom: -8px;
+  border-left-width: 3px;
+  border-bottom-width: 3px;
+}
+
+.f-tecnico__corner--br {
+  right: -8px;
+  bottom: -8px;
+  border-right-width: 3px;
+  border-bottom-width: 3px;
+}
+
+.f-tecnico__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 8px;
+}
+
+.f-tecnico__fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--accent-soft);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 15%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 15%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.f-tecnico__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 184px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+.f-tecnico__fallback svg {
+  position: absolute;
+  right: 30px;
+  bottom: 30px;
+  width: 76px;
+  height: 76px;
+  color: var(--accent);
+  opacity: 0.45;
+}
+
+.f-tecnico__heroChip {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2;
+  max-width: calc(100% - 36px);
+  padding: 9px 16px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f-tecnico__identity {
+  flex: none;
+  margin-top: 20px;
+}
+
+.f-tecnico__category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.f-tecnico__catnum {
+  flex: none;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.f-tecnico__name {
+  margin-top: 9px !important;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 63px;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.f-tecnico__desc {
+  max-width: 860px;
+  margin-top: 10px !important;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-tecnico__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-tecnico__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.f-tecnico__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px 0 14px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.f-tecnico__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-tecnico__actionicon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-tecnico__actionicon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.f-tecnico__action.is-primary .f-tecnico__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 17%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-tecnico__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body), sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.f-tecnico__actionarrow {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.3;
+}
+
+.f-tecnico__info {
+  font-size: 20px;
+  gap: 5px;
+}
+
+.f-tecnico__foot {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   APETITE — foto sangrada, degradê quente e botões em duas colunas
+   ========================================================================== */
+
+.f-apetite__hero {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1140px;
+  background: var(--bg-alt);
+  overflow: hidden;
+}
+
+.f-apetite__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+}
+
+.f-apetite__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 78% 22%, color-mix(in srgb, var(--highlight) 55%, transparent) 0, transparent 320px),
+    linear-gradient(150deg, var(--accent-soft), var(--accent) 115%);
+}
+
+.f-apetite__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 320px;
+  line-height: 1;
+  color: var(--surface);
+  opacity: 0.82;
+  transform: rotate(-5deg);
+}
+
+.f-apetite__fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 12, 8, 0.12) 0%,
+    transparent 16%,
+    transparent 46%,
+    color-mix(in srgb, var(--bg) 58%, transparent) 72%,
+    var(--bg) 95%
+  );
+}
+
+.f-apetite__top {
+  position: absolute;
+  z-index: 3;
+  top: 48px;
+  left: 64px;
+  right: 64px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.f-apetite__topmono {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+}
+
+.f-apetite__logoWrap {
+  max-width: 220px;
+  max-height: 64px;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+}
+
+.f-apetite__logoWrap img {
+  width: auto;
+  height: auto;
+  max-width: 188px;
+  max-height: 44px;
+  object-fit: contain;
+}
+
+.f-apetite__toppill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+}
+
+.f-apetite__toppill svg {
+  width: 19px;
+  height: 19px;
+  color: var(--accent);
+}
+
+.f-apetite__body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 920px 64px 48px;
+}
+
+.f-apetite__identity {
+  flex: none;
+}
+
+.f-apetite__category {
+  display: inline-block;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.f-apetite__name {
+  margin-top: 12px !important;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 74px;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.f-apetite__desc {
+  max-width: 760px;
+  margin-top: 10px !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--ink-soft);
+}
+
+.f-apetite__script {
+  margin-top: 8px !important;
+  font-family: var(--font-accent), "Caveat", cursive;
+  font-weight: 600;
+  font-size: 46px;
+  line-height: 1;
+  color: var(--accent);
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+
+.f-apetite__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-apetite__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.f-apetite__action {
+  height: 84px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.f-apetite__action.is-primary:not(.f-apetite__action--wide),
+.f-apetite__action--wide {
+  grid-column: 1 / -1;
+}
+
+.f-apetite__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-apetite__actionicon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-apetite__actionicon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.f-apetite__action.is-primary .f-apetite__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-apetite__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.f-apetite__actionarrow {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  stroke-width: 2.3;
+}
+
+.f-apetite__action.is-primary .f-apetite__actionarrow {
+  color: var(--accent-ink);
+}
+
+.f-apetite__info {
+  font-size: 21px;
+  gap: 5px;
+}
+
+.f-apetite__foot {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   URBANO — pôster de street food
+   ========================================================================== */
+
+.f-urbano__stripes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: repeating-linear-gradient(135deg, var(--accent) 0 18px, var(--ink) 18px 36px);
+}
+
+.f-urbano__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 46px 64px 48px;
+}
+
+.f-urbano__top {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-urbano__brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.f-urbano__topmono {
+  width: 56px;
+  height: 50px;
+  background: var(--ink);
+  color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding-top: 4px;
+}
+
+.f-urbano__logoWrap {
+  width: 58px;
+  height: 54px;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.f-urbano__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-urbano__toplabel {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 400;
+  font-size: 31px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding-top: 3px;
+}
+
+.f-urbano__topbadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transform: rotate(2deg);
+}
+
+.f-urbano__hero {
+  position: relative;
+  flex: none;
+  height: 490px;
+  margin-top: 20px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  box-shadow: 10px 10px 0 var(--accent);
+}
+
+.f-urbano__hero > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+}
+
+.f-urbano__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 46px, color-mix(in srgb, var(--accent) 22%, transparent) 46px 50px),
+    var(--accent-soft);
+}
+
+.f-urbano__fallback span {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 400;
+  font-size: 300px;
+  line-height: 1;
+  padding-top: 24px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.f-urbano__tag {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  max-width: calc(100% - 40px);
+  padding: 7px 18px 5px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 3px solid var(--ink);
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 400;
+  font-size: 37px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: rotate(-2deg);
+}
+
+.f-urbano__identity {
+  flex: none;
+  margin-top: 22px;
+}
+
+.f-urbano__name {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 400;
+  font-size: 118px;
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.f-urbano__desc {
+  max-width: 850px;
+  margin-top: 12px !important;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.f-urbano__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-urbano__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f-urbano__action {
+  height: 84px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px 0 13px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.f-urbano__action.is-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-urbano__actionicon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+  color: var(--bg);
+}
+
+.f-urbano__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-urbano__action.is-primary .f-urbano__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-urbano__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+}
+
+.f-urbano__actionarrow {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  stroke-width: 2.5;
+}
+
+.f-urbano__info {
+  font-size: 21px;
+  gap: 5px;
+  color: var(--ink-soft);
+}
+
+.f-urbano__foot {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 2.5px solid var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   CAFÉ — papel, polaroid com fita e tipografia artesanal
+   ========================================================================== */
+
+.f-cafe {
+  background-image: radial-gradient(color-mix(in srgb, var(--line) 65%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.f-cafe__rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.f-cafe__rings i {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.f-cafe__rings i:first-child {
+  width: 430px;
+  height: 430px;
+  right: -190px;
+  top: 80px;
+}
+
+.f-cafe__rings i:last-child {
+  width: 370px;
+  height: 370px;
+  left: -190px;
+  bottom: 150px;
+  border-style: dashed;
+}
+
+.f-cafe__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 54px 72px 48px;
+}
+
+.f-cafe__top {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-cafe__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.f-cafe__topmono {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px dashed var(--accent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), serif;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1;
+  flex: none;
+}
+
+.f-cafe__logoWrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+  flex: none;
+}
+
+.f-cafe__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-cafe__toplabel {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.f-cafe__toplabel b {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.f-cafe__toplabel small {
+  margin-top: 3px;
+  font-family: var(--font-accent), "Caveat", cursive;
+  font-weight: 600;
+  font-size: 25px;
+  color: var(--accent);
+}
+
+.f-cafe__topstars {
+  flex: none;
+  font-size: 21px;
+  color: var(--accent);
+  letter-spacing: 5px;
+  line-height: 1;
+}
+
+.f-cafe__hero {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 504px;
+  margin-top: 20px;
+}
+
+.f-cafe__polaroidBack {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 596px;
+  height: 478px;
+  transform: translateX(-50%) rotate(3deg);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  opacity: 0.7;
+}
+
+.f-cafe__polaroid {
+  position: relative;
+  z-index: 1;
+  width: 596px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 26px 40px -24px rgba(30, 20, 12, 0.45);
+  transform: rotate(-2deg);
+}
+
+.f-cafe__tape {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 124px;
+  height: 28px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: color-mix(in srgb, var(--highlight) 55%, transparent);
+  opacity: 0.9;
+  z-index: 2;
+}
+
+.f-cafe__photo {
+  width: 100%;
+  height: 396px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--accent-soft);
+}
+
+.f-cafe__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.f-cafe__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 45%, var(--surface) 0 128px, transparent 130px),
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 30%, transparent) 0 132px, transparent 134px),
+    var(--bg-alt);
+}
+
+.f-cafe__fallback span {
+  font-family: var(--font-heading), serif;
+  font-weight: 600;
+  font-size: 118px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.f-cafe__caption {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
+  font-family: var(--font-accent), "Caveat", cursive;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+
+.f-cafe__identity {
+  flex: none;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.f-cafe__category {
+  font-family: var(--font-accent), "Caveat", cursive;
+  font-weight: 600;
+  font-size: 42px;
+  line-height: 1;
+  color: var(--accent);
+  transform: rotate(-2deg);
+}
+
+.f-cafe__name {
+  margin-top: 4px !important;
+  font-family: var(--font-heading), serif;
+  font-weight: var(--fw-heading);
+  font-size: 68px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.f-cafe__desc {
+  max-width: 720px;
+  margin: 10px auto 0 !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-cafe__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-cafe__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f-cafe__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 22px 0 16px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.f-cafe__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-cafe__actionicon {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-cafe__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-cafe__action.is-primary .f-cafe__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-cafe__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.f-cafe__actionarrow {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  color: var(--muted);
+  stroke-width: 2.2;
+}
+
+.f-cafe__action.is-primary .f-cafe__actionarrow {
+  color: var(--accent-ink);
+}
+
+.f-cafe__info {
+  align-items: center;
+  text-align: center;
+}
+
+.f-cafe__info .f-info__line {
+  justify-content: center;
+}
+
+.f-cafe__foot {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   FORNO — círculo grande, anel pontilhado e clima noturno
+   ========================================================================== */
+
+.f-forno {
+  background-image: radial-gradient(circle at 50% 0%, var(--bg-alt) 0, transparent 820px);
+}
+
+.f-forno__glow {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  width: 760px;
+  height: 760px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent) 0, transparent 68%);
+  pointer-events: none;
+}
+
+.f-forno__arc {
+  position: absolute;
+  right: -260px;
+  top: 560px;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  pointer-events: none;
+}
+
+.f-forno__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 54px 72px 48px;
+}
+
+.f-forno__top {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.f-forno__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.f-forno__topmono {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), serif;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1;
+  flex: none;
+}
+
+.f-forno__logoWrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  overflow: hidden;
+  flex: none;
+}
+
+.f-forno__logoWrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.f-forno__toplabel {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.f-forno__topscript {
+  flex: none;
+  font-family: var(--font-accent), "Caveat", cursive;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--accent);
+  transform: rotate(2deg);
+}
+
+.f-forno__hero {
+  position: relative;
+  flex: none;
+  width: 560px;
+  height: 540px;
+  margin: 16px auto 0;
+}
+
+.f-forno__dashring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.f-forno__circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  background: var(--accent-soft);
+}
+
+.f-forno__circle > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.f-forno__fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 38%, var(--accent-soft) 0, var(--bg-alt) 78%);
+}
+
+.f-forno__fallback span {
+  font-family: var(--font-heading), serif;
+  font-weight: 400;
+  font-size: 170px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.f-forno__seal {
+  position: absolute;
+  z-index: 3;
+  right: 28px;
+  bottom: 44px;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 5px solid var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(8deg);
+}
+
+.f-forno__seal svg {
+  width: 34px;
+  height: 34px;
+}
+
+.f-forno__identity {
+  flex: none;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.f-forno__category {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.f-forno__name {
+  margin-top: 8px !important;
+  font-family: var(--font-heading), serif;
+  font-weight: 400;
+  font-size: 76px;
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.f-forno__desc {
+  max-width: 720px;
+  margin: 10px auto 0 !important;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.f-forno__script {
+  margin-top: 6px !important;
+  font-family: var(--font-accent), "Caveat", cursive;
+  font-weight: 600;
+  font-size: 42px;
+  line-height: 1;
+  color: var(--accent);
+  transform: rotate(-2deg);
+}
+
+.f-forno__bottom {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.f-forno__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f-forno__action {
+  height: 86px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 22px 0 16px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.f-forno__action.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.f-forno__actionicon {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.f-forno__actionicon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.f-forno__action.is-primary .f-forno__actionicon {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.f-forno__actionlabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.f-forno__actionarrow {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  color: var(--muted);
+  stroke-width: 2.2;
+}
+
+.f-forno__action.is-primary .f-forno__actionarrow {
+  color: var(--accent-ink);
+}
+
+.f-forno__info {
+  align-items: center;
+  text-align: center;
+}
+
+.f-forno__info .f-info__line {
+  justify-content: center;
+}
+
+.f-forno__foot {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--line);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

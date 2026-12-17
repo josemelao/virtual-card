@@ -1,0 +1,341 @@
+{
+  "generatedAt": "2026-12-17T20:26:14.704Z",
+  "models": [
+    {
+      "id": "editorial:marfim",
+      "family": "editorial",
+      "finish": "marfim",
+      "thumbnail": "/gallery/editorial--marfim.webp",
+      "name": "Editorial Marfim"
+    },
+    {
+      "id": "editorial:rosa",
+      "family": "editorial",
+      "finish": "rosa",
+      "thumbnail": "/gallery/editorial--rosa.webp",
+      "name": "Editorial Rosé"
+    },
+    {
+      "id": "editorial:oliva",
+      "family": "editorial",
+      "finish": "oliva",
+      "thumbnail": "/gallery/editorial--oliva.webp",
+      "name": "Editorial Oliva"
+    },
+    {
+      "id": "editorial:cacau",
+      "family": "editorial",
+      "finish": "cacau",
+      "thumbnail": "/gallery/editorial--cacau.webp",
+      "name": "Editorial Cacau"
+    },
+    {
+      "id": "noir:onyx",
+      "family": "noir",
+      "finish": "onyx",
+      "thumbnail": "/gallery/noir--onyx.webp",
+      "name": "Noir Onyx"
+    },
+    {
+      "id": "noir:bordeaux",
+      "family": "noir",
+      "finish": "bordeaux",
+      "thumbnail": "/gallery/noir--bordeaux.webp",
+      "name": "Noir Bordeaux"
+    },
+    {
+      "id": "noir:esmeralda",
+      "family": "noir",
+      "finish": "esmeralda",
+      "thumbnail": "/gallery/noir--esmeralda.webp",
+      "name": "Noir Esmeralda"
+    },
+    {
+      "id": "noir:meia-noite",
+      "family": "noir",
+      "finish": "meia-noite",
+      "thumbnail": "/gallery/noir--meia-noite.webp",
+      "name": "Noir Meia-noite"
+    },
+    {
+      "id": "delicado:lilas",
+      "family": "delicado",
+      "finish": "lilas",
+      "thumbnail": "/gallery/delicado--lilas.webp",
+      "name": "Delicado Lilás"
+    },
+    {
+      "id": "delicado:menta",
+      "family": "delicado",
+      "finish": "menta",
+      "thumbnail": "/gallery/delicado--menta.webp",
+      "name": "Delicado Menta"
+    },
+    {
+      "id": "delicado:pessego",
+      "family": "delicado",
+      "finish": "pessego",
+      "thumbnail": "/gallery/delicado--pessego.webp",
+      "name": "Delicado Pêssego"
+    },
+    {
+      "id": "delicado:ceu",
+      "family": "delicado",
+      "finish": "ceu",
+      "thumbnail": "/gallery/delicado--ceu.webp",
+      "name": "Delicado Céu"
+    },
+    {
+      "id": "cristal:lavanda",
+      "family": "cristal",
+      "finish": "lavanda",
+      "thumbnail": "/gallery/cristal--lavanda.webp",
+      "name": "Cristal Lavanda"
+    },
+    {
+      "id": "cristal:terracota",
+      "family": "cristal",
+      "finish": "terracota",
+      "thumbnail": "/gallery/cristal--terracota.webp",
+      "name": "Cristal Terracota"
+    },
+    {
+      "id": "cristal:areia",
+      "family": "cristal",
+      "finish": "areia",
+      "thumbnail": "/gallery/cristal--areia.webp",
+      "name": "Cristal Areia"
+    },
+    {
+      "id": "cristal:grafite",
+      "family": "cristal",
+      "finish": "grafite",
+      "thumbnail": "/gallery/cristal--grafite.webp",
+      "name": "Cristal Grafite"
+    },
+    {
+      "id": "confianca:marinheiro",
+      "family": "confianca",
+      "finish": "marinheiro",
+      "thumbnail": "/gallery/confianca--marinheiro.webp",
+      "name": "Confiança Marinheiro"
+    },
+    {
+      "id": "confianca:ardosia",
+      "family": "confianca",
+      "finish": "ardosia",
+      "thumbnail": "/gallery/confianca--ardosia.webp",
+      "name": "Confiança Ardósia"
+    },
+    {
+      "id": "confianca:verde",
+      "family": "confianca",
+      "finish": "verde",
+      "thumbnail": "/gallery/confianca--verde.webp",
+      "name": "Confiança Verde"
+    },
+    {
+      "id": "confianca:tijolo",
+      "family": "confianca",
+      "finish": "tijolo",
+      "thumbnail": "/gallery/confianca--tijolo.webp",
+      "name": "Confiança Tijolo"
+    },
+    {
+      "id": "rota:laranja",
+      "family": "rota",
+      "finish": "laranja",
+      "thumbnail": "/gallery/rota--laranja.webp",
+      "name": "Rota Laranja"
+    },
+    {
+      "id": "rota:eletrico",
+      "family": "rota",
+      "finish": "eletrico",
+      "thumbnail": "/gallery/rota--eletrico.webp",
+      "name": "Rota Elétrico"
+    },
+    {
+      "id": "rota:limao",
+      "family": "rota",
+      "finish": "limao",
+      "thumbnail": "/gallery/rota--limao.webp",
+      "name": "Rota Limão"
+    },
+    {
+      "id": "rota:vermelho",
+      "family": "rota",
+      "finish": "vermelho",
+      "thumbnail": "/gallery/rota--vermelho.webp",
+      "name": "Rota Vermelho"
+    },
+    {
+      "id": "bairro:amarelo",
+      "family": "bairro",
+      "finish": "amarelo",
+      "thumbnail": "/gallery/bairro--amarelo.webp",
+      "name": "Bairro Amarelo"
+    },
+    {
+      "id": "bairro:laranja",
+      "family": "bairro",
+      "finish": "laranja",
+      "thumbnail": "/gallery/bairro--laranja.webp",
+      "name": "Bairro Laranja"
+    },
+    {
+      "id": "bairro:azul",
+      "family": "bairro",
+      "finish": "azul",
+      "thumbnail": "/gallery/bairro--azul.webp",
+      "name": "Bairro Azul"
+    },
+    {
+      "id": "bairro:rosa",
+      "family": "bairro",
+      "finish": "rosa",
+      "thumbnail": "/gallery/bairro--rosa.webp",
+      "name": "Bairro Rosa"
+    },
+    {
+      "id": "tecnico:petroleo",
+      "family": "tecnico",
+      "finish": "petroleo",
+      "thumbnail": "/gallery/tecnico--petroleo.webp",
+      "name": "Técnico Petróleo"
+    },
+    {
+      "id": "tecnico:aco",
+      "family": "tecnico",
+      "finish": "aco",
+      "thumbnail": "/gallery/tecnico--aco.webp",
+      "name": "Técnico Aço"
+    },
+    {
+      "id": "tecnico:cobre",
+      "family": "tecnico",
+      "finish": "cobre",
+      "thumbnail": "/gallery/tecnico--cobre.webp",
+      "name": "Técnico Cobre"
+    },
+    {
+      "id": "tecnico:musgo",
+      "family": "tecnico",
+      "finish": "musgo",
+      "thumbnail": "/gallery/tecnico--musgo.webp",
+      "name": "Técnico Musgo"
+    },
+    {
+      "id": "apetite:brasa",
+      "family": "apetite",
+      "finish": "brasa",
+      "thumbnail": "/gallery/apetite--brasa.webp",
+      "name": "Apetite Brasa"
+    },
+    {
+      "id": "apetite:mostarda",
+      "family": "apetite",
+      "finish": "mostarda",
+      "thumbnail": "/gallery/apetite--mostarda.webp",
+      "name": "Apetite Mostarda"
+    },
+    {
+      "id": "apetite:pesto",
+      "family": "apetite",
+      "finish": "pesto",
+      "thumbnail": "/gallery/apetite--pesto.webp",
+      "name": "Apetite Pesto"
+    },
+    {
+      "id": "apetite:vinho",
+      "family": "apetite",
+      "finish": "vinho",
+      "thumbnail": "/gallery/apetite--vinho.webp",
+      "name": "Apetite Vinho"
+    },
+    {
+      "id": "urbano:mostarda",
+      "family": "urbano",
+      "finish": "mostarda",
+      "thumbnail": "/gallery/urbano--mostarda.webp",
+      "name": "Urbano Mostarda"
+    },
+    {
+      "id": "urbano:ketchup",
+      "family": "urbano",
+      "finish": "ketchup",
+      "thumbnail": "/gallery/urbano--ketchup.webp",
+      "name": "Urbano Ketchup"
+    },
+    {
+      "id": "urbano:carvao",
+      "family": "urbano",
+      "finish": "carvao",
+      "thumbnail": "/gallery/urbano--carvao.webp",
+      "name": "Urbano Carvão"
+    },
+    {
+      "id": "urbano:creme",
+      "family": "urbano",
+      "finish": "creme",
+      "thumbnail": "/gallery/urbano--creme.webp",
+      "name": "Urbano Creme"
+    },
+    {
+      "id": "cafe:coado",
+      "family": "cafe",
+      "finish": "coado",
+      "thumbnail": "/gallery/cafe--coado.webp",
+      "name": "Café Coado"
+    },
+    {
+      "id": "cafe:oliva",
+      "family": "cafe",
+      "finish": "oliva",
+      "thumbnail": "/gallery/cafe--oliva.webp",
+      "name": "Café Oliva"
+    },
+    {
+      "id": "cafe:rosa",
+      "family": "cafe",
+      "finish": "rosa",
+      "thumbnail": "/gallery/cafe--rosa.webp",
+      "name": "Café Rosé"
+    },
+    {
+      "id": "cafe:noite",
+      "family": "cafe",
+      "finish": "noite",
+      "thumbnail": "/gallery/cafe--noite.webp",
+      "name": "Café Noite"
+    },
+    {
+      "id": "forno:terracota",
+      "family": "forno",
+      "finish": "terracota",
+      "thumbnail": "/gallery/forno--terracota.webp",
+      "name": "Forno Terracota"
+    },
+    {
+      "id": "forno:azeitona",
+      "family": "forno",
+      "finish": "azeitona",
+      "thumbnail": "/gallery/forno--azeitona.webp",
+      "name": "Forno Azeitona"
+    },
+    {
+      "id": "forno:vinho",
+      "family": "forno",
+      "finish": "vinho",
+      "thumbnail": "/gallery/forno--vinho.webp",
+      "name": "Forno Vinho"
+    },
+    {
+      "id": "forno:creme",
+      "family": "forno",
+      "finish": "creme",
+      "thumbnail": "/gallery/forno--creme.webp",
+      "name": "Forno Creme"
+    }
+  ]
+}

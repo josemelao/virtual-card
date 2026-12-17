@@ -1,0 +1,291 @@
+# Cartão do Bairro
+
+Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cartão digital com **48 modelos**, personalizar contatos, catálogo com preços e baixar um **PDF vertical 9:16 com botões e sumário clicáveis** para compartilhar no WhatsApp.
+
+> **Nome provisório.** O produto foi pensado para ser o brinde da futura vitrine do bairro. Marca, nome e contato ficam centralizados em `src/config/brand.ts` e nas páginas legais.
+
+---
+
+## 1. O que já está implementado
+
+- **Site público:** landing page completa (hero, como funciona, vitrine com 12 modelos, recursos, públicos, FAQ, CTA final), Termos de Uso, Política de Privacidade, `sitemap.xml`, `robots.txt` e página 404.
+- **Contas:** cadastro com e-mail/senha (confirmação de e-mail quando ativada), login, logout, recuperação e redefinição de senha, login com Google (ativável por variável de ambiente), atualização de nome e exclusão definitiva da conta com limpeza de imagens.
+- **Painel “Meus cartões”:** miniaturas reais das capas, editar, baixar PDF, duplicar, excluir com confirmação; estado vazio ilustrado; estado de sucesso após redefinir a senha.
+- **Galeria de modelos:** escolha do ramo, 48 modelos (12 famílias × 4 acabamentos), sugestões por ramo, modal com prévia, troca de acabamento e criação do cartão.
+- **Editor guiado:**
+  - **Modelo:** troca de acabamento e de família sem perder conteúdo.
+  - **Identidade:** nome, categoria, descrição, logo e foto de capa (upload real com processamento no servidor), monograma automático quando não há logo.
+  - **Botões:** 7 tipos (WhatsApp, ligar, Instagram, localização, site, e-mail e link livre), ligar/desligar, reordenar, limite de 5 ativos, rótulos editáveis e validação de cada valor.
+  - **Catálogo:** até 6 categorias e 40 itens, preço em reais, descrição, foto opcional, ação “Pedir” ou “Agendar” por item com mensagem pronta no WhatsApp, reordenação e exclusão.
+  - **Informações:** horário, endereço (também usado no mapa) e observações.
+  - **Prévia ao vivo** paginada (desktop e celular) e **salvamento automático** com indicador de status.
+- **Download de PDF:** validação antes de gerar, diálogo de pendências que leva ao campo certo, PDF real 810×1440 pt (9:16), fontes incorporadas, imagens otimizadas, links `https://`, `tel:`, `mailto:` e âncoras internas (capa → sumário/catálogo; sumário → categoria).
+- **Páginas do cartão:** 12 famílias visuais distintas com 4 acabamentos cada, capa própria, sumário clicável e catálogo paginado automaticamente, com fallbacks gráficos quando não há foto/logo.
+- **Infraestrutura local completa:** Supabase local (Auth, Postgres com RLS, Storage privado), migrações, testes de RLS, geração de miniaturas e testes de PDF.
+
+---
+
+## 2. Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Aplicação | Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4 |
+| Contas, banco e imagens | Supabase (Auth, Postgres com RLS, Storage privado) |
+| PDF | Rota de impressão interna tokenizada + Chromium via `playwright-core` (local) ou `@sparticuz/chromium` (serverless) |
+| Imagens | `sharp` (validação, orientação, redimensionamento e WebP) |
+| Validação | `zod` |
+| Testes | Vitest + Testing Library, testes de RLS no Supabase local, Playwright E2E, `pdfjs-dist` para inspecionar PDFs |
+| Fontes | 13 famílias OFL auto-hospedadas em `public/fonts` |
+
+---
+
+## 3. Rodando localmente
+
+### Pré-requisitos
+
+- Node.js 22 ou superior (desenvolvido com Node 24) e npm.
+- Docker Desktop em execução (para o Supabase local).
+- Microsoft Edge ou Google Chrome instalado (usado pelo Chromium em desenvolvimento).
+
+### Passo a passo
+
+```powershell
+# 1. Dependências
+npm install
+npm run fonts:setup   # opcional: as fontes já estão em public/fonts; recria a partir dos pacotes
+
+# 2. Supabase local (baixa as imagens na primeira vez)
+npx supabase start
+npx supabase db reset   # aplica supabase/migrations/20261217000001_init.sql
+
+# 3. Variáveis de ambiente
+Copy-Item .env.example .env.local
+# Preencha NEXT_PUBLIC_SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY com os valores de:
+npx supabase status -o env
+# Gere um PDF_RENDER_SECRET com pelo menos 16 caracteres (ex.: 32 bytes em hex).
+
+# 4. Desenvolvimento
+npm run dev
+```
+
+Abra **http://localhost:3000**.
+
+> No Supabase local, a confirmação de e-mail vem desligada (`supabase/config.jsonc`), então o cadastro entra direto no painel. As URLs de redirecionamento locais (`http://localhost:3000/**` e `http://127.0.0.1:3000/**`) já estão liberadas.
+
+### Serviços locais úteis
+
+| Serviço | Endereço |
+| --- | --- |
+| Aplicação | http://localhost:3000 |
+| API do Supabase | http://127.0.0.1:54321 |
+| Studio do Supabase | http://127.0.0.1:54323 |
+| Mailpit (e-mails de teste) | http://127.0.0.1:54324 |
+| Amostra de modelo (dev) | http://localhost:3000/render-sample/editorial/marfim |
+| Amostra em estresse | http://localhost:3000/render-sample/editorial/marfim?fixture=stress |
+
+As rotas `/render-sample/...` só ficam disponíveis em desenvolvimento ou com `ENABLE_SAMPLE_RENDER=1`. Em produção, mantenha essa variável desligada.
+
+---
+
+## 4. Scripts
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` / `npm run start` | Build e servidor de produção local |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript sem emitir |
+| `npm test` | Testes unitários e de componentes (Vitest) |
+| `npm run test:db` | Testes de RLS, limites e Storage contra o Supabase local (requer `npx supabase start`) |
+| `npm run test:e2e` | Playwright: páginas públicas, jornada completa, recuperação de senha, matriz de layout e matriz de PDF dos 48 modelos |
+| `npm run test:e2e:visual` | Captura telas em `test-results/screens` (defina `CAPTURE_UI=1`) |
+| `npm run gallery:generate` | Regera as 48 miniaturas em `public/gallery` (requer servidor local rodando) |
+| `npm run pdf:smoke -- editorial marfim beauty` | Gera um PDF real via Supabase local e imprime caminho/tamanho/tempo |
+| `npm run verify` | lint + typecheck + testes unitários |
+| `npm run verify:full` | `verify` + testes de banco + E2E |
+
+Para o teste visual:
+
+```powershell
+$env:CAPTURE_UI='1'; npx playwright test e2e/visual.spec.ts; $env:CAPTURE_UI=$null
+```
+
+---
+
+## 5. Como testar (guia prático)
+
+### Testes automatizados
+
+- **Unitários (70):** links e mensagens (`wa.me`, telefone, Instagram, URL segura, e-mail, mapa), formatação de preço e nome de arquivo, regras de exportação, esquema, reparo de conteúdo salvo, processamento de imagens (incluindo SVG disfarçado e arquivo corrompido), planejador de paginação, modelo de renderização, catálogo puro × registro, fixtures, sanitização de redirecionamento e tradução de erros de autenticação.
+- **Banco (8):** dois usuários reais no Supabase local provam que ninguém lê/edita/exclui cartão alheio, que não é possível inserir em nome de outro, que o 21º cartão é bloqueado e que o bucket é privado (envio, listagem e URL assinada entre usuários).
+- **E2E (14 + 1 opcional):**
+  - `public.spec.ts`: landing, termos/privacidade, redirecionamento de área logada, login inválido, 404 de amostra.
+  - `journey.spec.ts`: cadastro → galeria → criação → edição com autosave → recarregar página → validação bloqueando o PDF → correção → download real de PDF de 1 página → catálogo com 2 categorias e preço → PDF de 2 páginas com links internos e de item → painel (duplicar/excluir) → conta (atualizar nome e excluir conta).
+  - `password-reset.spec.ts`: pedido de link, leitura do e-mail no Mailpit, definição de nova senha e login com a nova senha; link inválido/expirado.
+  - `layout.spec.ts`: os 48 modelos com amostra padrão **e** com conteúdo de estresse (nome no limite, 5 botões + catálogo, 6 categorias, 40 itens) sem nenhum estouro de página ou de área útil do catálogo.
+  - `pdf-matrix.spec.ts`: os 48 modelos geram PDFs reais com o conteúdo de estresse; confere nº de páginas, formato 810×1440 pt, texto, link de WhatsApp, link de mapa, link interno para o sumário e link de pedido no catálogo.
+  - `visual.spec.ts` (opcional): capturas de landing, cadastro, painel vazio, galeria, modal, editor (modelo/identidade/catálogo), painel com cartão, conta e telas móveis (landing, painel, editor, prévia).
+
+Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf` e `cartao-com-catalogo.pdf`.
+
+### Checklist manual rápido (para repetir antes de lançar)
+
+1. Criar conta em `/criar-conta` e confirmar que cai em `/cartoes`.
+2. Criar um cartão, preencher identidade, enviar logo e foto de capa (JPG/PNG/WebP). Testar também um arquivo SVG ou maior que 5 MB e confirmar a recusa com mensagem clara.
+3. Ativar 5 botões e tentar ativar o 6º: deve bloquear e avisar. Reordenar botões.
+4. Ativar o catálogo com duas categorias, preços, foto de item e reordenar itens/categorias. Trocar “Agendar” por “Pedir”.
+5. Clicar em **Baixar PDF** com pendências e confirmar que o diálogo leva ao campo certo.
+6. Baixar o PDF e abri-lo no celular (Chrome Android, visualizador do WhatsApp, Arquivos do iOS): tocar em WhatsApp, Instagram, mapa e nos botões do catálogo; com 2+ categorias e mais de uma página, tocar no sumário.
+7. Recarregar o editor e confirmar que tudo foi salvo. Trocar de família e de acabamento e confirmar que o conteúdo permanece.
+8. Duplicar e excluir um cartão no painel.
+9. Pedir redefinição de senha, abrir o link no e-mail e entrar com a nova senha.
+10. Excluir a conta digitando `EXCLUIR` e confirmar que o login não funciona mais.
+
+---
+
+## 6. Arquitetura
+
+```
+Navegador
+  ├─ Landing / Termos / Privacidade           (Server Components estáticos)
+  ├─ /criar-conta, /entrar, /recuperar-senha  (Supabase Auth via @supabase/ssr + Server Actions)
+  ├─ /cartoes, /cartoes/novo, /cartoes/[id]   (painel, galeria e editor)
+  │     └─ Server Actions: create/save/duplicate/delete (sempre com verificação de dono)
+  └─ /api/uploads, /api/cards/[id]/pdf        (Route Handlers autenticados)
+
+Supabase local ou hospedado
+  ├─ auth.users + public.profiles             (trigger cria o perfil)
+  ├─ public.cards                             (RLS por auth.uid(), limite de 20 por trigger)
+  └─ storage: card-assets (privado)           (paths usuário/cartão/arquivo.webp, políticas por pasta)
+
+Geração de PDF
+  POST /api/cards/[id]/pdf
+    → valida sessão, dono, modelo e regras de exportação
+    → assina token JWT HS256 de curta duração (cardId + userId)
+    → Chromium abre /render/[token]
+        → valida token, busca o cartão com service role, assina URLs das imagens
+        → renderiza <PrintDocument> com os mesmos componentes React da prévia
+        → PdfReadySignal espera fontes + imagens + 2 frames
+    → page.pdf({ preferCSSPageSize: true, printBackground: true })
+    → resposta application/pdf com nome amigável
+```
+
+### Regras de planejamento do catálogo
+
+`src/templates/layout-spec.ts` define o orçamento de layout compartilhado por todos os modelos:
+
+- Página 1080×1920 px = 810×1440 pt.
+- Cabeçalho do catálogo 148 px + respiro 24 px + área útil **1548 px** + respiro 16 px + rodapé 56 px + margens 72/56 px.
+- Cabeçalho de categoria 92 px; continuação 56 px; cada item avança 152 px.
+- Resultado: até 9 itens por página, sem cortar item e sem cabeçalho órfão.
+- O sumário entra quando há 2+ categorias **e** mais de uma página; capa → sumário/catálogo e sumário → categoria são links internos reais do PDF.
+
+`src/templates/planner.ts` é uma função pura testada isoladamente. `src/templates/render-model.ts` transforma `CardRecord + URLs assinadas` em um modelo pronto para desenhar (links resolvidos, monograma, preços, páginas numeradas).
+
+### Modelos
+
+- `src/templates/families/<nome>/index.tsx`: tokens dos 4 acabamentos + componente de capa + uso dos shells compartilhados de sumário/catálogo.
+- `src/templates/families/families.css`: estilos das 11 famílias com classes prefixadas (a Editorial usa CSS Module próprio).
+- `src/templates/styles/document.css`: página, utilidades de clamp, shells de sumário e catálogo (variantes `linen`, `cards`, `menu`, `bold`).
+- `src/templates/registry.ts`: registro das famílias e lista da galeria.
+- `src/templates/catalog-data.ts`: espelho puro (sem React/CSS) usado por scripts e testes; um teste unitário garante que os dois estão em sincronia.
+- `public/gallery/`: 48 miniaturas WebP geradas por `scripts/generate-gallery.ts` a partir das amostras reais.
+
+Para adicionar uma família nova: crie a pasta com tokens + capa, registre em `registry.ts`, acrescente a entrada equivalente em `catalog-data.ts`, rode testes, regenere a galeria e rode `layout.spec.ts` / `pdf-matrix.spec.ts`.
+
+### Segurança e privacidade
+
+- RLS em `profiles` e `cards`; bucket privado com políticas por pasta; verificação de dono também em cada ação/rota.
+- Upload: limite de 5 MB, verificação real do formato pelo `sharp` (não confia no MIME/extensão), limite de 40 MP, correção de orientação e reencodagem para WebP; SVG é recusado.
+- Links: apenas `https`, `http`, `mailto`, `tel` e `wa.me`; `javascript:` e `data:` são rejeitados; botões inválidos não são renderizados.
+- Rota de impressão: token JWT HS256 com audiência/emissor e validade de 240 s; não indexável.
+- Rate limiting de PDF: não implementado nesta fase (há limite de 20 cartões/conta, 40 itens, 10 páginas e tamanho de upload). Recomenda-se um limite por conta/IP antes de abrir ao público em massa (ex.: Vercel Firewall ou tabela de contagem).
+- Dados: política de privacidade descreve coleta, finalidades, compartilhamento, retenção e direitos LGPD; exclusão de conta remove cartões, imagens e usuário.
+
+---
+
+## 7. O que falta para o lançamento em produção
+
+Nada disso foi configurado porque depende de contas/credenciais externas e não havia acesso a elas:
+
+1. **Supabase hospedado** (recomendado região `sa-east-1`, São Paulo): criar projeto, rodar `npx supabase link --project-ref <ref>` e `npx supabase db push`, copiar URL/anon key/service role para as variáveis de ambiente.
+2. **SMTP próprio** no Supabase Auth (Resend, Brevo etc.) com domínio verificado e templates de confirmação/recuperação apontando para `{{ .SiteURL }}/auth/confirm?next=/cartoes` (ou equivalente). Sem isso, o envio de e-mails fica limitado ao SMTP de teste do Supabase.
+3. **Login com Google (opcional):** ativar o provedor no Supabase, cadastrar as credenciais OAuth e definir `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true`. O fluxo de código já está implementado em `/auth/callback`, mas não foi testado com credenciais reais.
+4. **Vercel:** importar o repositório, definir as variáveis do `.env.example` (em especial `PDF_RENDER_SECRET` com 32 bytes aleatórios, `NEXT_PUBLIC_SITE_URL` com o domínio final e `ENABLE_SAMPLE_RENDER` vazio). O código já seleciona `@sparticuz/chromium` quando detecta Vercel/Lambda. **O empacotamento do Chromium na Vercel não pôde ser testado neste ambiente local** — faça um smoke test do download de PDF logo após o primeiro deploy. Se a função exceder limite de tamanho/tempo, a rota `/api/cards/[id]/pdf` pode ser movida para um contêiner pequeno (Fly.io/Railway/VPS) com `playwright-core` + Chromium, mantendo o mesmo contrato.
+5. **Domínio e e-mail de suporte:** trocar `contato@cartaodobairro.com.br` em `src/config/brand.ts` pelo e-mail real e revisar as páginas legais com os dados empresariais definitivos (razão social, CNPJ, endereço e encarregado de dados).
+6. **Marca:** quando a vitrine for batizada, atualizar `src/config/brand.ts`, o wordmark em `src/components/brand/logo.tsx`, `public/icon.svg` e os textos de marca nas páginas públicas. Os modelos não dependem da marca.
+7. **Rate limiting e monitoramento:** adicionar limite de geração de PDF por conta/IP e um serviço de logs/erros (ex.: Sentry) antes de divulgar em massa.
+8. **Backups:** plano gratuito do Supabase não inclui backup de longo prazo; avaliar Pro ou rotina de `pg_dump` ao entrar em operação comercial.
+
+---
+
+## 8. Custos estimados (produção)
+
+| Item | Faixa |
+| --- | --- |
+| Vercel | Hobby serve para desenvolvimento/validação; uso comercial exige Pro (~US$ 20/mês) ou equivalente |
+| Supabase | Free atende o MVP (500 MB de banco, 1 GB de arquivos); Pro ~US$ 25/mês se precisar de backups/uso maior |
+| Domínio `.com.br` | ~R$ 40–60/ano |
+| E-mail transacional | Faixa gratuita do Resend/Brevo costuma bastar no início |
+| Chromium | Incluído no pacote `@sparticuz/chromium` (sem custo por licença) |
+
+---
+
+## 9. Decisões e desvios do plano
+
+- **Supabase local via Docker** em vez de nuvem para permitir testes reais de Auth, RLS, Storage e PDF sem credenciais externas.
+- **Fotos de exemplo:** a geração de imagens por IA falhou por credencial; usei fotos livres do Unsplash, registradas em `public/samples/CREDITS.md`. As amostras de Café e Forno têm conteúdos próprios (cafeteria e pizzaria) para ilustrar melhor esses modelos.
+- **Botões da capa:** todas as famílias usam uma coluna de botões, exceto Apetite (duas colunas), para evitar vãos vazios excessivos com poucos botões e ainda suportar 5 botões + catálogo sem estouro.
+- **Catálogo:** as 12 famílias compartilham os shells de sumário/catálogo em quatro variantes visuais (`linen`, `cards`, `menu`, `bold`), garantindo paginação idêntica e testável; as capas são desenhos próprios por família.
+- **`document.css` global:** importado no layout raiz para que a prévia no editor e as miniaturas usem exatamente as mesmas regras do PDF.
+- **Links dentro da prévia:** `:where(.pdf-page) a` tem especificidade mínima para que as classes dos modelos definam cores; na prévia, cliques em links internos são bloqueados e, no painel, um overlay irmão (não ancestral) envolve a capa para evitar âncoras aninhadas.
+- **Preço:** armazenado em centavos; a máscara do campo usa os dígitos como centavos (`120,00` → `R$ 120,00`).
+- **Nome do arquivo:** `cartao-<slug-do-negocio>.pdf`, com fallback `cartao.pdf`.
+
+---
+
+## 10. Estrutura de pastas
+
+```
+src/
+  app/
+    page.tsx                         landing
+    (auth)/                          entrar, criar-conta, recuperar-senha, redefinir-senha
+    (app)/cartoes/                   painel, novo, [id] (editor)
+    (app)/conta/                     conta
+    (legal)/                         termos, privacidade
+    auth/confirm, auth/callback      troca de código/token do Supabase
+    render/[token]/                  documento para o Chromium (token assinado)
+    render-sample/[family]/[finish]/ amostras para galeria e testes
+    api/uploads/                     upload + processamento de imagem
+    api/cards/[id]/pdf/              geração e download do PDF
+    sitemap.ts, robots.ts, not-found.tsx, layout.tsx, globals.css
+  actions/                           auth.ts, cards.ts (Server Actions)
+  components/                        UI (botões, inputs, dialog, switch…), marca, app shell, auth
+  features/
+    cards/                           schema, defaults, links, validate, format, data, assets, server
+    account/                         formulários da conta
+    dashboard/                       grade de cartões + ações
+    editor/                          EditorApp, autosave, prévia, painéis, upload, diálogo de pendências
+    gallery/                         assistente de novo cartão
+    preview/                         ScaledPage + medição por ResizeObserver
+  lib/                               Supabase (client/server/admin), auth, PDF (token, browser, render), conta
+  templates/                         layout-spec, planner, render-model, registry, catalog-data, fixtures
+    families/                        12 famílias + families.css
+    shared/                          PageFrame, shells de índice/catálogo, ícones, capa
+    styles/document.css              estilos do documento PDF
+supabase/migrations/                 esquema, RLS, triggers, bucket
+public/{fonts,gallery,samples}       fontes OFL, miniaturas e fotos de exemplo
+tests/                               unitários, banco e stubs
+e2e/                                 Playwright (público, jornada, senha, layout, PDF, visual)
+scripts/                             fontes, galeria, smoke de PDF, inspeção de PDF
+docs/superpowers/                    especificação e plano aprovados
+```
+
+---
+
+## 11. Créditos
+
+- Fontes: ver `public/fonts/CREDITS.md` (SIL OFL 1.1).
+- Fotos de exemplo: ver `public/samples/CREDITS.md` (Unsplash License).
+- Ícones: Lucide (ISC) e glifo do WhatsApp via Simple Icons (CC0).

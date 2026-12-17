@@ -1,0 +1,399 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Download,
+  Info,
+  MousePointerClick,
+  Palette,
+  Smartphone,
+  Store,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { saveCardAction } from '@/actions/cards';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { buildPdfFilename } from '@/features/cards/format';
+import type { CardRecord, CardContent, Segment } from '@/features/cards/schema';
+import { validateForExport, type ExportIssue, type ExportSection } from '@/features/cards/validate';
+import { IssuesDialog } from '@/features/editor/issues-dialog';
+import { ActionsPanel } from '@/features/editor/panels/actions-panel';
+import { CatalogPanel } from '@/features/editor/panels/catalog-panel';
+import { IdentityPanel } from '@/features/editor/panels/identity-panel';
+import { InfoPanel } from '@/features/editor/panels/info-panel';
+import { ModelPanel } from '@/features/editor/panels/model-panel';
+import { PreviewStage } from '@/features/editor/preview-stage';
+import { useAutosave, type SaveResult } from '@/features/editor/use-autosave';
+import { cn } from '@/lib/utils';
+import { buildCardRenderModel } from '@/templates/render-model';
+import { getFamilyOrFallback, resolveFinishKey } from '@/templates/registry';
+
+type TabId = 'modelo' | 'identidade' | 'botoes' | 'catalogo' | 'informacoes';
+
+const TABS: { id: TabId; label: string; icon: typeof Palette }[] = [
+  { id: 'modelo', label: 'Modelo', icon: Palette },
+  { id: 'identidade', label: 'Identidade', icon: Store },
+  { id: 'botoes', label: 'Botões', icon: MousePointerClick },
+  { id: 'catalogo', label: 'Catálogo', icon: BookOpen },
+  { id: 'informacoes', label: 'Informações', icon: Info },
+];
+
+const SECTION_TAB: Record<ExportSection, TabId> = {
+  identity: 'identidade',
+  actions: 'botoes',
+  catalog: 'catalogo',
+  info: 'informacoes',
+};
+
+function fieldIdForIssue(issue: ExportIssue): string | null {
+  if (issue.path === 'businessName') return 'identity-name';
+  if (issue.path === 'address') return 'info-address';
+  if (issue.path === 'catalog.title') return 'catalog-title';
+  const action = /^actions\.([a-z]+)\.(value|label)$/.exec(issue.path);
+  if (action) return `action-${action[1]}-${action[2]}`;
+  const category = /^catalog\.categories\.([^.]+)\.name$/.exec(issue.path);
+  if (category) return `category-name-${category[1]}`;
+  const item = /^catalog\.categories\.([^.]+)\.items\.([^.]+)\.name$/.exec(issue.path);
+  if (item) return `item-name-${item[2]}`;
+  return null;
+}
+
+function formatSavedTime(iso: string | null): string | null {
+  if (!iso) return null;
+  try {
+    return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  } catch {
+    return null;
+  }
+}
+
+export function EditorApp({ card, assetUrls: initialAssetUrls }: { card: CardRecord; assetUrls: Record<string, string> }) {
+  const [doc, setDoc] = useState<CardRecord>(card);
+  const [assetUrls, setAssetUrls] = useState<Record<string, string>>(initialAssetUrls);
+  const [tab, setTab] = useState<TabId>('modelo');
+  const [pageIndex, setPageIndex] = useState(0);
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [issues, setIssues] = useState<ExportIssue[]>([]);
+  const [issuesOpen, setIssuesOpen] = useState(false);
+  const panelRef = useRef<HTMLElement | null>(null);
+
+  const save = useCallback(async (current: CardRecord): Promise<SaveResult> => {
+    const result = await saveCardAction({
+      id: current.id,
+      segment: current.segment,
+      familyKey: current.familyKey,
+      finishKey: current.finishKey,
+      content: current.content,
+    });
+    if (result.ok) return { ok: true, updatedAt: result.data.updatedAt };
+    return { ok: false, error: result.error };
+  }, []);
+
+  const autosave = useAutosave(doc, save);
+
+  const family = getFamilyOrFallback(doc.familyKey);
+  const safeFinishKey = resolveFinishKey(family, doc.finishKey);
+
+  const model = useMemo(
+    () => buildCardRenderModel({ ...doc, familyKey: family.key, finishKey: safeFinishKey }, assetUrls),
+    [doc, family, safeFinishKey, assetUrls],
+  );
+
+  useEffect(() => {
+    if (!mobilePreviewOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobilePreviewOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobilePreviewOpen]);
+
+  const update = useCallback((updater: (content: CardContent) => CardContent) => {
+    setDoc((current) => ({ ...current, content: updater(current.content) }));
+  }, []);
+
+  const registerAssetUrl = useCallback((path: string, url: string) => {
+    setAssetUrls((current) => ({ ...current, [path]: url }));
+  }, []);
+
+  const selectFamily = useCallback((familyKey: string, finishKey: string) => {
+    setDoc((current) => ({ ...current, familyKey, finishKey }));
+  }, []);
+
+  const selectFinish = useCallback((finishKey: string) => {
+    setDoc((current) => ({
+      ...current,
+      finishKey: resolveFinishKey(getFamilyOrFallback(current.familyKey), finishKey),
+    }));
+  }, []);
+
+  const changeTab = useCallback((next: TabId) => {
+    setTab(next);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      requestAnimationFrame(() => {
+        const top = (panelRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 148;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      });
+    }
+  }, []);
+
+  const goToInfo = useCallback(() => {
+    changeTab('informacoes');
+    setTimeout(() => document.getElementById('info-address')?.focus({ preventScroll: true }), 140);
+  }, [changeTab]);
+
+  const fixIssue = useCallback(
+    (issue: ExportIssue) => {
+      changeTab(SECTION_TAB[issue.section]);
+      setIssuesOpen(false);
+      const fieldId = fieldIdForIssue(issue);
+      if (!fieldId) return;
+      setTimeout(() => {
+        const element = document.getElementById(fieldId);
+        if (!element) return;
+        element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        element.focus({ preventScroll: true });
+      }, 180);
+    },
+    [changeTab],
+  );
+
+  const downloadPdf = useCallback(async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const pendingIssues = validateForExport({ content: doc.content });
+      if (pendingIssues.length > 0) {
+        setIssues(pendingIssues);
+        setIssuesOpen(true);
+        return;
+      }
+
+      const savedOk = await autosave.flush();
+      if (!savedOk) {
+        toast.error('Não foi possível salvar as últimas alterações. Verifique a conexão e tente de novo.');
+        return;
+      }
+
+      const response = await fetch(`/api/cards/${doc.id}/pdf`, { method: 'POST', credentials: 'same-origin' });
+      if (!response.ok) {
+        const json = (await response.json().catch(() => null)) as
+          | { code?: string; error?: string; issues?: ExportIssue[] }
+          | null;
+        if (json?.code === 'validation' && json.issues?.length) {
+          setIssues(json.issues);
+          setIssuesOpen(true);
+          return;
+        }
+        toast.error(json?.error ?? 'Não foi possível gerar o PDF agora. Tente novamente em instantes.');
+        return;
+      }
+
+      const blob = await response.blob();
+      const headerName = response.headers.get('X-Pdf-Filename');
+      const filename = headerName ? decodeURIComponent(headerName) : buildPdfFilename(doc.content.businessName);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.rel = 'noopener';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast.success('PDF pronto! Agora é só enviar para os seus clientes.');
+    } catch {
+      toast.error('Não foi possível gerar o PDF agora. Verifique sua conexão e tente novamente.');
+    } finally {
+      setDownloading(false);
+    }
+  }, [autosave, doc.content, doc.id, downloading]);
+
+  const savedTime = formatSavedTime(autosave.lastSavedAt);
+  const displayName = doc.content.businessName.trim() || 'Novo cartão';
+
+  return (
+    <div className="min-h-dvh bg-paper">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+            <Link
+              href="/cartoes"
+              aria-label="Voltar para meus cartões"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-ink/[0.05] hover:text-ink"
+            >
+              <ArrowLeft className="size-5" aria-hidden="true" />
+            </Link>
+            <div className="min-w-0">
+              <p className="hidden text-[10.5px] font-bold uppercase tracking-[0.15em] text-accent sm:block">Editando cartão</p>
+              <p className="truncate text-[14.5px] font-bold text-ink sm:text-[15.5px]">{displayName}</p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <div aria-live="polite" className="hidden items-center gap-1.5 text-xs font-medium text-muted md:flex">
+              {autosave.status === 'saved' && (
+                <>
+                  <CheckCircle2 className="size-4 text-accent" aria-hidden="true" />
+                  <span>{savedTime ? `Salvo às ${savedTime}` : 'Tudo salvo'}</span>
+                </>
+              )}
+              {autosave.status === 'saving' && (
+                <>
+                  <Spinner className="size-3.5 text-accent" label="Salvando" />
+                  <span>Salvando…</span>
+                </>
+              )}
+              {autosave.status === 'error' && (
+                <>
+                  <TriangleAlert className="size-4 text-danger" aria-hidden="true" />
+                  <button type="button" onClick={() => void autosave.retry()} className="font-semibold text-danger underline underline-offset-2 hover:text-[#96190f]">
+                    Erro ao salvar · Tentar de novo
+                  </button>
+                </>
+              )}
+            </div>
+
+            <Button variant="secondary" size="md" className="px-3.5 lg:hidden" onClick={() => setMobilePreviewOpen(true)}>
+              <Smartphone aria-hidden="true" />
+              <span className="hidden sm:inline">Ver prévia</span>
+              <span className="sm:hidden">Prévia</span>
+            </Button>
+            <Button size="md" onClick={() => void downloadPdf()} disabled={downloading} className="px-4 sm:px-5">
+              {downloading ? <Spinner className="size-[18px]" label="Gerando PDF" /> : <Download aria-hidden="true" />}
+              <span className="hidden sm:inline">{downloading ? 'Gerando PDF…' : 'Baixar PDF'}</span>
+              <span className="sm:hidden">{downloading ? 'Gerando…' : 'PDF'}</span>
+            </Button>
+          </div>
+        </div>
+        {autosave.status === 'error' && (
+          <div role="alert" className="border-t border-danger/15 bg-danger-soft px-4 py-2 text-center text-xs font-medium text-danger md:hidden">
+            Não foi possível salvar.{' '}
+            <button type="button" onClick={() => void autosave.retry()} className="font-bold underline underline-offset-2">
+              Tentar de novo
+            </button>
+          </div>
+        )}
+      </header>
+
+      <main className="mx-auto grid max-w-[1500px] gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <div
+            role="tablist"
+            aria-label="Seções do cartão"
+            className="grid grid-cols-5 gap-1 rounded-[24px] border border-line bg-surface p-1.5 shadow-sm"
+          >
+            {TABS.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${item.id}`}
+                  aria-selected={active}
+                  aria-controls="editor-panel"
+                  onClick={() => changeTab(item.id)}
+                  className={cn(
+                    'inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1 text-[10.5px] font-semibold leading-none transition sm:h-12 sm:text-[11.5px] xl:h-11 xl:flex-row xl:gap-1.5 xl:rounded-full xl:px-2 xl:text-[13px]',
+                    active ? 'bg-accent text-white shadow-[0_8px_16px_-10px_rgba(31,91,75,0.9)]' : 'text-muted hover:bg-ink/[0.05] hover:text-ink',
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <section
+            ref={panelRef}
+            id="editor-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${tab}`}
+            className="mt-4 scroll-mt-24 rounded-[28px] border border-line bg-surface p-5 shadow-card sm:mt-5 sm:p-6"
+          >
+            {tab === 'modelo' && (
+              <ModelPanel
+                segment={doc.segment}
+                familyKey={doc.familyKey}
+                finishKey={safeFinishKey}
+                onSelectFamily={selectFamily}
+                onSelectFinish={selectFinish}
+              />
+            )}
+            {tab === 'identidade' && (
+              <IdentityPanel
+                cardId={doc.id}
+                content={doc.content}
+                assetUrls={assetUrls}
+                update={update}
+                onAssetUrl={registerAssetUrl}
+              />
+            )}
+            {tab === 'botoes' && <ActionsPanel content={doc.content} update={update} onGoToInfo={goToInfo} />}
+            {tab === 'catalogo' && (
+              <CatalogPanel
+                cardId={doc.id}
+                segment={doc.segment as Segment}
+                content={doc.content}
+                assetUrls={assetUrls}
+                update={update}
+                onAssetUrl={registerAssetUrl}
+                onGoToActions={() => changeTab('botoes')}
+              />
+            )}
+            {tab === 'informacoes' && <InfoPanel content={doc.content} update={update} />}
+          </section>
+
+          <p className="mt-4 px-2 text-center text-xs leading-relaxed text-muted lg:hidden">
+            As alterações são salvas automaticamente. Toque em <strong className="font-semibold text-ink">PDF</strong> quando estiver pronto.
+          </p>
+        </div>
+
+        <aside className="hidden min-w-0 lg:block">
+          <div className="sticky top-[88px] h-[calc(100dvh-112px)] min-h-[520px]">
+            <PreviewStage family={family} model={model} pageIndex={pageIndex} onPageChange={setPageIndex} />
+          </div>
+        </aside>
+      </main>
+
+      {mobilePreviewOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#EAE2D6] lg:hidden" role="dialog" aria-modal="true" aria-label="Prévia do cartão">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-ink/10 px-4">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Prévia do cartão</p>
+              <p className="truncate text-sm font-bold text-ink">{displayName}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobilePreviewOpen(false)}
+              aria-label="Fechar prévia"
+              className="flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-sm transition hover:bg-white"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col px-4 pb-4 pt-3">
+            <PreviewStage family={family} model={model} pageIndex={pageIndex} onPageChange={setPageIndex} variant="mobile" />
+          </div>
+        </div>
+      )}
+
+      <IssuesDialog open={issuesOpen} issues={issues} onOpenChange={setIssuesOpen} onFix={fixIssue} />
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { buildCardRenderModel, catalogCtaLabel, getMonogram } from '@/templates/render-model';
+import { buildSampleRecord, SAMPLE_ASSET_URLS } from '@/templates/fixtures/sample-cards';
+
+describe('getMonogram e rótulos', () => {
+  it('usa as iniciais das palavras significativas', () => {
+    expect(getMonogram('Studio Íris')).toBe('SI');
+    expect(getMonogram('Burger da Praça')).toBe('BP');
+    expect(getMonogram('Oficina do Zé')).toBe('OZ');
+    expect(getMonogram('Íris')).toBe('IR');
+    expect(getMonogram('')).toBe('CB');
+  });
+
+  it('gera o rótulo do botão de catálogo', () => {
+    expect(catalogCtaLabel('Serviços')).toBe('Ver serviços');
+    expect(catalogCtaLabel('Menu')).toBe('Ver menu');
+    expect(catalogCtaLabel('  ')).toBe('Ver catálogo');
+  });
+});
+
+describe('buildCardRenderModel', () => {
+  it('monta capa, sumário e catálogo do exemplo de beleza com links resolvidos', () => {
+    const record = buildSampleRecord('beauty', 'editorial', 'marfim');
+    const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+
+    expect(model.totalPages).toBe(4);
+    expect(model.pages.map((page) => page.kind)).toEqual(['cover', 'index', 'catalog', 'catalog']);
+    expect(model.pages.map((page) => page.pageNumber)).toEqual([1, 2, 3, 4]);
+    expect(model.cover.catalogCta).toEqual({ href: '#catalog-index', label: 'Ver serviços' });
+    expect(model.cover.coverPhotoSrc).toBe('/samples/beauty-cover.jpg');
+    expect(model.cover.actions.map((action) => action.type)).toEqual(['whatsapp', 'instagram', 'location']);
+    expect(model.cover.actions[0].href).toBe(
+      'https://wa.me/5511987654321?text=' + encodeURIComponent('Olá! Vim pelo cartão digital — Studio Íris. Gostaria de mais informações.'),
+    );
+    expect(model.cover.actions[2].href).toContain('https://www.google.com/maps/search/?api=1&query=Rua%20das%20Ac%C3%A1cias');
+
+    const index = model.indexPage!;
+    expect(index.anchorId).toBe('catalog-index');
+    expect(index.entries.map((entry) => entry.href)).toEqual(['#cat-beauty-unhas', '#cat-beauty-cilios', '#cat-beauty-combos']);
+
+    const firstCatalog = model.catalogPages[0];
+    const firstCategory = firstCatalog.sections[0];
+    expect(firstCategory.anchorId).toBe('cat-beauty-unhas');
+    const firstItem = firstCategory.items[0];
+    expect(firstItem.name).toBe('Alongamento em gel');
+    expect(firstItem.price).toBe('R$ 120,00');
+    expect(firstItem.photoSrc).toBe('/samples/beauty-hands.jpg');
+    expect(firstItem.orderLabel).toBe('Agendar');
+    expect(firstItem.orderHref).toContain('https://wa.me/5511987654321?text=');
+    expect(decodeURIComponent(firstItem.orderHref!)).toContain('Gostaria de agendar: Alongamento em gel (R$ 120,00).');
+
+    // segunda página do catálogo continua a categoria Combos
+    const secondCatalog = model.catalogPages[1];
+    expect(secondCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: true, anchorId: null });
+    expect(secondCatalog.sections[0].items).toHaveLength(1);
+  });
+
+  it('no exemplo de alimentação, itens usam o verbo pedir e categoria vira âncora', () => {
+    const record = buildSampleRecord('food', 'editorial', 'marfim');
+    const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+    expect(model.cover.catalogCta).toEqual({ href: '#catalog-index', label: 'Ver menu' });
+    const first = model.catalogPages[0].sections[0].items[0];
+    expect(first.orderLabel).toBe('Pedir');
+    expect(decodeURIComponent(first.orderHref!)).toContain('Gostaria de pedir: Clássico da Praça (R$ 28,90).');
+  });
+
+  it('sem catálogo, gera só a capa e nenhum CTA de catálogo', () => {
+    const record = buildSampleRecord('services', 'editorial', 'marfim');
+    record.content.catalog.enabled = false;
+    const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+    expect(model.totalPages).toBe(1);
+    expect(model.cover.catalogCta).toBeNull();
+    expect(model.indexPage).toBeNull();
+    expect(model.catalogPages).toEqual([]);
+  });
+
+  it('ignora botão ativo com valor inválido e não gera link de pedido sem WhatsApp válido', () => {
+    const record = buildSampleRecord('food', 'editorial', 'marfim');
+    record.content.actions = record.content.actions.map((action) =>
+      action.type === 'whatsapp' ? { ...action, value: '123' } : action.type === 'instagram' ? { ...action, value: 'inválido com espaço' } : action,
+    );
+    const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+    expect(model.cover.actions.map((action) => action.type)).toEqual(['location', 'custom']);
+    const allItems = model.catalogPages.flatMap((page) => page.sections.flatMap((section) => section.items));
+    expect(allItems.every((item) => item.orderHref === null)).toBe(true);
+  });
+});

@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { CATALOG_FAMILIES, TOTAL_MODELS } from '@/templates/catalog-data';
+import { FAMILIES, isValidModel, listGalleryModels, resolveFinishKey, getFamilyOrFallback } from '@/templates/registry';
+import { cardContentSchema, LIMITS } from '@/features/cards/schema';
+import {
+  buildBeautySampleContent,
+  buildCafeSampleContent,
+  buildFoodSampleContent,
+  buildFornoSampleContent,
+  buildServicesSampleContent,
+  buildStressContent,
+} from '@/templates/fixtures/sample-cards';
+
+describe('registro de modelos', () => {
+  it('tem 12 famílias com 4 acabamentos cada = 48 modelos', () => {
+    expect(FAMILIES).toHaveLength(12);
+    expect(TOTAL_MODELS).toBe(48);
+    for (const family of FAMILIES) {
+      expect(family.finishes, family.key).toHaveLength(4);
+      expect(new Set(family.finishes.map((finish) => finish.key)).size, family.key).toBe(4);
+    }
+  });
+
+  it('mantém registry e catálogo puro em sincronia', () => {
+    expect(FAMILIES.map(({ key, name, universe }) => ({ key, name, universe }))).toEqual(
+      CATALOG_FAMILIES.map(({ key, name, universe }) => ({ key, name, universe })),
+    );
+    for (const [index, family] of FAMILIES.entries()) {
+      expect(family.finishes.map(({ key, name }) => ({ key, name }))).toEqual(CATALOG_FAMILIES[index].finishes);
+      for (const finish of family.finishes) {
+        expect(finish.swatch, `${family.key}:${finish.key}`).toHaveLength(3);
+      }
+    }
+  });
+
+  it('lista os 48 modelos com sugestões primeiro, sem esconder nenhum', () => {
+    const beauty = listGalleryModels('beauty');
+    expect(beauty).toHaveLength(48);
+    expect(beauty.slice(0, 16).every((model) => model.suggested && model.universe === 'beauty')).toBe(true);
+    expect(beauty.slice(16).some((model) => model.suggested)).toBe(false);
+
+    const other = listGalleryModels('other');
+    expect(other).toHaveLength(48);
+    expect(other.every((model) => !model.suggested)).toBe(true);
+    expect(listGalleryModels().map((model) => model.id)).toHaveLength(48);
+  });
+
+  it('valida família/acabamento e cai no primeiro acabamento quando necessário', () => {
+    expect(isValidModel('editorial', 'marfim')).toBe(true);
+    expect(isValidModel('editorial', 'inexistente')).toBe(false);
+    expect(isValidModel('nao-existe', 'marfim')).toBe(false);
+    const family = getFamilyOrFallback('editorial');
+    expect(resolveFinishKey(family, 'inexistente')).toBe(family.finishes[0].key);
+    expect(getFamilyOrFallback('sumiu').key).toBe('editorial');
+  });
+});
+
+describe('fixtures de exemplo e estresse', () => {
+  const samples = {
+    beauty: buildBeautySampleContent(),
+    services: buildServicesSampleContent(),
+    food: buildFoodSampleContent(),
+    cafe: buildCafeSampleContent(),
+    forno: buildFornoSampleContent(),
+  };
+
+  it('todos os exemplos passam no esquema e têm WhatsApp válido', () => {
+    for (const [name, content] of Object.entries(samples)) {
+      const parsed = cardContentSchema.safeParse(content);
+      expect(parsed.success, `${name}: ${parsed.success ? '' : parsed.error.issues[0]?.message}`).toBe(true);
+      const whatsapp = content.actions.find((action) => action.type === 'whatsapp');
+      expect(whatsapp?.value, name).toMatch(/^\(\d{2}\) \d{4,5}-\d{4}$/);
+      expect(content.catalog.enabled, name).toBe(true);
+    }
+  });
+
+  it('o exemplo de estresse respeita os limites do esquema e tem 40 itens em 6 categorias', () => {
+    const content = buildStressContent('beauty');
+    const parsed = cardContentSchema.safeParse(content);
+    expect(parsed.success, parsed.success ? '' : parsed.error.issues[0]?.message).toBe(true);
+    expect(content.businessName.length).toBeLessThanOrEqual(LIMITS.businessName);
+    expect(content.description.length).toBeLessThanOrEqual(LIMITS.description);
+    expect(content.actions.filter((action) => action.enabled)).toHaveLength(5);
+    expect(content.catalog.categories).toHaveLength(6);
+    expect(content.catalog.categories.flatMap((category) => category.items)).toHaveLength(40);
+  });
+});

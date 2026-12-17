@@ -153,3 +153,20 @@ export interface CardRecord {
 export const segmentSchema = z.enum(SEGMENTS);
 export const finishKeySchema = z.string().trim().min(1).max(40);
 export const familyKeySchema = z.string().trim().min(1).max(40);
+export const cardIdSchema = z.string().uuid();
+
+export const saveCardInputSchema = z.object({
+  id: cardIdSchema,
+  segment: segmentSchema,
+  familyKey: familyKeySchema,
+  finishKey: finishKeySchema,
+  content: cardContentSchema,
+});
+export type SaveCardInput = z.infer<typeof saveCardInputSchema>;
+
+export const createCardInputSchema = z.object({
+  segment: segmentSchema,
+  familyKey: familyKeySchema,
+  finishKey: finishKeySchema,
+});
+export type CreateCardInput = z.infer<typeof createCardInputSchema>;

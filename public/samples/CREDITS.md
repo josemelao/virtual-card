@@ -1,0 +1,21 @@
+# Fotos de exemplo — créditos
+
+As imagens em `public/samples/` são usadas apenas nas amostras dos modelos e nas páginas de divulgação. Fotos enviadas por lojistas ficam no bucket privado do Supabase e não se misturam com estas.
+
+Todas vêm do [Unsplash](https://unsplash.com) e são utilizadas conforme a [Unsplash License](https://unsplash.com/license) (uso gratuito, inclusive comercial, sem atribuição obrigatória — registramos a origem por transparência). Os arquivos foram redimensionados e recomprimidos para caber no repositório.
+
+| Arquivo | Origem |
+| --- | --- |
+| `beauty-cover.jpg` | https://images.unsplash.com/photo-1522337360788-8b13dee7a37e |
+| `beauty-hands.jpg` | https://images.unsplash.com/photo-1610992015732-2449b76344bc |
+| `beauty-nails.jpg` | https://images.unsplash.com/photo-1607779097040-26e80aa78e66 |
+| `beauty-makeup.jpg` | https://images.unsplash.com/photo-1596462502278-27bfdc403348 |
+| `services-cover.jpg` | https://images.unsplash.com/photo-1625047509248-ec889cbff17f |
+| `services-engine.jpg` | https://images.unsplash.com/photo-1486262715619-67b85e0b08d3 |
+| `food-cover.jpg` | https://images.unsplash.com/photo-1550547660-d9450f859349 |
+| `food-burger.jpg` | https://images.unsplash.com/photo-1568901346375-23c9450c58cd |
+| `food-pizza.jpg` | https://images.unsplash.com/photo-1513104890138-7c749659a591 |
+| `food-drink.jpg` | https://images.unsplash.com/photo-1497534446932-c925b458314e |
+| `food-coffee.jpg` | https://images.unsplash.com/photo-1509042239860-f550ce710b93 |
+
+As miniaturas em `public/gallery/` são capturas geradas automaticamente a partir dessas amostras pelos próprios modelos (`npm run gallery:generate`).

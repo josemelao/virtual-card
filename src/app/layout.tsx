@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Toaster } from 'sonner';
 import { brand, getSiteUrl } from '@/config/brand';
 import './globals.css';
+import '@/templates/styles/document.css';
+import '@/templates/families/families.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -38,7 +40,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-scroll-behavior="smooth">
       <body className="min-h-dvh antialiased">
         {children}
         <Toaster

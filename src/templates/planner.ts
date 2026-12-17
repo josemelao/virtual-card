@@ -1,0 +1,108 @@
+import { anchorId } from '@/features/cards/format';
+import type { Catalog, CatalogItem } from '@/features/cards/schema';
+import { CATALOG_GRID } from './layout-spec';
+
+export { CATALOG_GRID } from './layout-spec';
+
+export interface PlannedSection {
+  categoryId: string;
+  name: string;
+  /** Âncora apenas na primeira seção da categoria (primeira página em que ela aparece). */
+  anchorId: string | null;
+  continuation: boolean;
+  items: CatalogItem[];
+}
+
+export interface PlannedCatalogPage {
+  /** 1-based, dentro do catálogo (sem contar capa e sumário). */
+  index: number;
+  anchorId: string;
+  sections: PlannedSection[];
+}
+
+export interface PlannedIndexEntry {
+  categoryId: string;
+  name: string;
+  href: string;
+  itemCount: number;
+}
+
+export interface CatalogPlan {
+  pages: PlannedCatalogPage[];
+  hasIndex: boolean;
+  indexEntries: PlannedIndexEntry[];
+  /** Para onde o botão da capa aponta (null quando não há catálogo com itens). */
+  coverTargetAnchor: string | null;
+}
+
+export function categoryAnchor(categoryId: string): string {
+  return `cat-${anchorId(categoryId)}`;
+}
+
+export function catalogPageAnchor(pageIndex: number): string {
+  return `catalog-p-${pageIndex}`;
+}
+
+export const CATALOG_INDEX_ANCHOR = 'catalog-index';
+
+/**
+ * Divide o catálogo em páginas sem cortar itens e sem deixar cabeçalho órfão.
+ * Categorias sem itens são ignoradas. Função pura — sem React, sem DOM.
+ */
+export function planCatalog(catalog: Pick<Catalog, 'categories'>): CatalogPlan {
+  const activeCategories = catalog.categories.filter((category) => category.items.length > 0);
+  const pages: PlannedSection[][] = [];
+  let current: PlannedSection[] = [];
+  let used = 0;
+
+  const flush = () => {
+    if (current.length > 0) pages.push(current);
+    current = [];
+    used = 0;
+  };
+
+  for (const category of activeCategories) {
+    const anchor = categoryAnchor(category.id);
+    let cursor = 0;
+    while (cursor < category.items.length) {
+      const isStart = cursor === 0;
+      const headerHeight = isStart ? CATALOG_GRID.categoryHeaderHeight : CATALOG_GRID.continuationHeaderHeight;
+      const remaining = CATALOG_GRID.contentHeight - used;
+      if (remaining < headerHeight + CATALOG_GRID.itemHeight) {
+        flush();
+        continue;
+      }
+      const spaceAfterHeader = CATALOG_GRID.contentHeight - used - headerHeight;
+      const fit = Math.min(category.items.length - cursor, Math.floor(spaceAfterHeader / CATALOG_GRID.itemHeight));
+      const items = category.items.slice(cursor, cursor + fit);
+      current.push({
+        categoryId: category.id,
+        name: category.name,
+        anchorId: isStart ? anchor : null,
+        continuation: !isStart,
+        items,
+      });
+      used += headerHeight + fit * CATALOG_GRID.itemHeight;
+      cursor += fit;
+    }
+  }
+  flush();
+
+  const plannedPages: PlannedCatalogPage[] = pages.map((sections, index) => ({
+    index: index + 1,
+    anchorId: catalogPageAnchor(index + 1),
+    sections,
+  }));
+
+  const indexEntries: PlannedIndexEntry[] = activeCategories.map((category) => ({
+    categoryId: category.id,
+    name: category.name,
+    href: `#${categoryAnchor(category.id)}`,
+    itemCount: category.items.length,
+  }));
+
+  const hasIndex = plannedPages.length > 1 && activeCategories.length >= 2;
+  const coverTargetAnchor = hasIndex ? CATALOG_INDEX_ANCHOR : plannedPages[0]?.anchorId ?? null;
+
+  return { pages: plannedPages, hasIndex, indexEntries, coverTargetAnchor };
+}
