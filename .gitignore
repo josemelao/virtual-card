@@ -35,5 +35,9 @@ supabase-start.log
 # typescript
 *.tsbuildinfo
 
+# supabase local temporaries
+supabase/.temp/
+supabase/.branches/
+
 # superpowers scratch
 .superpowers/
