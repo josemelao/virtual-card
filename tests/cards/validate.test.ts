@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import { createCategory, createEmptyContent, createItem } from '@/features/cards/defaults';
+import { validateForExport } from '@/features/cards/validate';
+import { cardContentSchema, LIMITS, SEGMENTS } from '@/features/cards/schema';
+
+function validContent() {
+  const content = createEmptyContent('beauty');
+  content.businessName = 'Studio Íris';
+  content.actions = content.actions.map((action) => ({
+    ...action,
+    enabled: action.type === 'whatsapp' || action.type === 'location',
+    value: action.type === 'whatsapp' ? '(11) 91234-5678' : action.value,
+  }));
+  content.address = 'Rua das Flores, 123';
+  content.catalog.enabled = true;
+  const category = createCategory({ name: 'Unhas', items: [createItem({ name: 'Alongamento em gel', priceCents: 12000 })] });
+  content.catalog.categories = [category];
+  return content;
+}
+
+function wrap(content: ReturnType<typeof createEmptyContent>) {
+  return {
+    id: 'card-1',
+    userId: 'user-1',
+    segment: content === undefined ? ('beauty' as const) : ('beauty' as const),
+    familyKey: 'editorial',
+    finishKey: 'marfim',
+    content,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
+
+describe('validateForExport', () => {
+  it('aceita um cartão completo', () => {
+    expect(validateForExport(wrap(validContent()))).toEqual([]);
+  });
+
+  it('exige nome do negócio', () => {
+    const content = validContent();
+    content.businessName = ' ';
+    const issues = validateForExport(wrap(content));
+    expect(issues).toEqual([expect.objectContaining({ path: 'businessName', section: 'identity' })]);
+  });
+
+  it('valida cada botão ativo e ignora os desativados', () => {
+    const content = validContent();
+    content.actions = content.actions.map((action) =>
+      action.type === 'instagram' ? { ...action, enabled: true, value: '' } : action,
+    );
+    const issues = validateForExport(wrap(content));
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ path: 'actions.instagram.value', section: 'actions' });
+  });
+
+  it('exige rótulo em botão ativo', () => {
+    const content = validContent();
+    content.actions = content.actions.map((action) => (action.type === 'whatsapp' ? { ...action, label: '' } : action));
+    const issues = validateForExport(wrap(content));
+    expect(issues[0]).toMatchObject({ path: 'actions.whatsapp.label', section: 'actions' });
+  });
+
+  it('exige endereço quando o botão de localização está ativo', () => {
+    const content = validContent();
+    content.address = '';
+    content.actions = content.actions.map((action) => (action.type === 'location' ? { ...action, enabled: true } : action));
+    const issues = validateForExport(wrap(content));
+    expect(issues).toEqual([expect.objectContaining({ path: 'address', section: 'info' })]);
+  });
+
+  it('exige WhatsApp válido para itens com ação de pedido', () => {
+    const content = validContent();
+    content.actions = content.actions.map((action) => (action.type === 'whatsapp' ? { ...action, value: '123' } : action));
+    const issues = validateForExport(wrap(content));
+    expect(issues).toEqual([expect.objectContaining({ path: 'actions.whatsapp.value', section: 'actions' })]);
+  });
+
+  it('recusa catálogo ativo sem itens e categoria sem nome', () => {
+    const content = validContent();
+    content.catalog.categories = [createCategory({ name: '', items: [] })];
+    const issues = validateForExport(wrap(content));
+    expect(issues.map((issue) => issue.path)).toEqual(
+      expect.arrayContaining(['catalog.categories', `catalog.categories.${content.catalog.categories[0].id}.name`]),
+    );
+  });
+
+  it('recusa item sem nome', () => {
+    const content = validContent();
+    content.catalog.categories[0].items[0].name = '  ';
+    const issues = validateForExport(wrap(content));
+    expect(issues).toEqual([
+      expect.objectContaining({
+        path: `catalog.categories.${content.catalog.categories[0].id}.items.${content.catalog.categories[0].items[0].id}.name`,
+        section: 'catalog',
+      }),
+    ]);
+  });
+
+  it('exige algo clicável no cartão', () => {
+    const content = validContent();
+    content.catalog.enabled = false;
+    content.actions = content.actions.map((action) => ({ ...action, enabled: false }));
+    const issues = validateForExport(wrap(content));
+    expect(issues).toEqual([expect.objectContaining({ path: 'actions', section: 'actions' })]);
+  });
+
+  it('permite cartão só com catálogo e itens sem ação desde que o WhatsApp esteja válido', () => {
+    const content = validContent();
+    content.actions = content.actions.map((action) => ({ ...action, enabled: false }));
+    content.catalog.categories[0].items[0].action = false;
+    expect(validateForExport(wrap(content))).toEqual([]);
+  });
+});
+
+describe('esquema e padrões', () => {
+  it('cria conteúdo vazio com os 7 botões e padrões por ramo', () => {
+    const food = createEmptyContent('food');
+    expect(food.actions.map((action) => action.type)).toEqual([
+      'whatsapp',
+      'phone',
+      'instagram',
+      'location',
+      'website',
+      'email',
+      'custom',
+    ]);
+    expect(food.catalog.title).toBe('Menu');
+    expect(food.catalog.verb).toBe('pedir');
+    expect(createEmptyContent('beauty').catalog.verb).toBe('agendar');
+    expect(createEmptyContent('services').catalog.title).toBe('Serviços');
+    expect(SEGMENTS).toEqual(['beauty', 'services', 'food', 'other']);
+  });
+
+  it('rejeita mais de 5 botões ativos', () => {
+    const content = validContent();
+    content.actions = content.actions.map((action, index) => ({ ...action, enabled: index < 6 }));
+    expect(cardContentSchema.safeParse(content).success).toBe(false);
+  });
+
+  it('limita categorias e itens', () => {
+    const content = validContent();
+    content.catalog.categories = Array.from({ length: LIMITS.maxCategories + 1 }, (_, index) =>
+      createCategory({ name: `Cat ${index}`, items: [createItem({ name: 'Item' })] }),
+    );
+    expect(cardContentSchema.safeParse(content).success).toBe(false);
+  });
+
+  it('normaliza campos com espaços nas pontas', () => {
+    const content = validContent();
+    content.businessName = '  Studio Íris  ';
+    const parsed = cardContentSchema.parse(content);
+    expect(parsed.businessName).toBe('Studio Íris');
+  });
+});
