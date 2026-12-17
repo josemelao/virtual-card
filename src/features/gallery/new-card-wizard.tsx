@@ -57,6 +57,8 @@ export function NewCardWizard() {
       const result = await createCardAction({ segment, familyKey: selected.familyKey, finishKey });
       if (!result.ok) {
         setError(result.error);
+        // Destrava o modal para a pessoa tentar outro modelo, fechar ou tentar de novo.
+        setCreating(false);
         return;
       }
       router.push(`/cartoes/${result.data.id}`);

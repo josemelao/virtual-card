@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { signAssetUrls } from '@/features/cards/assets';
+import { cardAssetPrefix } from '@/features/cards/asset-paths';
 import { mapRowToCardRecord, type CardRow } from '@/features/cards/data';
 import { LIMITS } from '@/features/cards/schema';
 import { buildCardRenderModel } from '@/templates/render-model';
@@ -38,7 +39,8 @@ export default async function RenderPage({ params }: { params: Promise<{ token: 
   if (!family) notFound();
 
   const finishKey = resolveFinishKey(family, card.finishKey);
-  const assetUrls = await signAssetUrls(admin, card.content, 900);
+  // Defesa em profundidade: o service role só assina imagens da pasta deste usuário/cartão.
+  const assetUrls = await signAssetUrls(admin, card.content, 900, cardAssetPrefix(card.userId, card.id));
   const model = buildCardRenderModel({ ...card, familyKey: family.key, finishKey }, assetUrls);
   if (model.totalPages > LIMITS.maxPdfPages) notFound();
 

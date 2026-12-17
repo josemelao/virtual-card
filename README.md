@@ -116,17 +116,19 @@ $env:CAPTURE_UI='1'; npx playwright test e2e/visual.spec.ts; $env:CAPTURE_UI=$nu
 
 ### Testes automatizados
 
-- **Unitários (70):** links e mensagens (`wa.me`, telefone, Instagram, URL segura, e-mail, mapa), formatação de preço e nome de arquivo, regras de exportação, esquema, reparo de conteúdo salvo, processamento de imagens (incluindo SVG disfarçado e arquivo corrompido), planejador de paginação, modelo de renderização, catálogo puro × registro, fixtures, sanitização de redirecionamento e tradução de erros de autenticação.
-- **Banco (8):** dois usuários reais no Supabase local provam que ninguém lê/edita/exclui cartão alheio, que não é possível inserir em nome de outro, que o 21º cartão é bloqueado e que o bucket é privado (envio, listagem e URL assinada entre usuários).
-- **E2E (14 + 1 opcional):**
-  - `public.spec.ts`: landing, termos/privacidade, redirecionamento de área logada, login inválido, 404 de amostra.
-  - `journey.spec.ts`: cadastro → galeria → criação → edição com autosave → recarregar página → validação bloqueando o PDF → correção → download real de PDF de 1 página → catálogo com 2 categorias e preço → PDF de 2 páginas com links internos e de item → painel (duplicar/excluir) → conta (atualizar nome e excluir conta).
-  - `password-reset.spec.ts`: pedido de link, leitura do e-mail no Mailpit, definição de nova senha e login com a nova senha; link inválido/expirado.
-  - `layout.spec.ts`: os 48 modelos com amostra padrão **e** com conteúdo de estresse (nome no limite, 5 botões + catálogo, 6 categorias, 40 itens) sem nenhum estouro de página ou de área útil do catálogo.
-  - `pdf-matrix.spec.ts`: os 48 modelos geram PDFs reais com o conteúdo de estresse; confere nº de páginas, formato 810×1440 pt, texto, link de WhatsApp, link de mapa, link interno para o sumário e link de pedido no catálogo.
+- **Unitários (77):** links e mensagens (`wa.me`, telefone, Instagram, URL segura, e-mail, mapa), interpretação e formatação de preço em reais, nome de arquivo, regras de exportação, esquema, reparo de conteúdo salvo, processamento de imagens (incluindo SVG disfarçado e arquivo corrompido), planejador de paginação, modelo de renderização, catálogo puro × registro, fixtures, sanitização de redirecionamento e tradução de erros de autenticação.
+- **Banco (10):** dois usuários reais no Supabase local provam que ninguém lê/edita/exclui cartão alheio, que não é possível inserir em nome de outro, que o 21º cartão é bloqueado, que o bucket é privado (envio, listagem e URL assinada entre usuários), que excluir o cartão original não apaga imagens ainda usadas por uma cópia (e excluir a última cópia apaga) e que o cartão não aceita referências de imagem fora da própria pasta.
+- **E2E (16 + 1 opcional):**
+  - `public.spec.ts` (5): landing, termos/privacidade, redirecionamento de área logada, login inválido, 404 de amostra.
+  - `journey.spec.ts` (5): cadastro → galeria → criação → edição com autosave → recarregar página → validação bloqueando o PDF → correção → download real de PDF de 1 página → catálogo com 2 categorias e preço → PDF de 2 páginas com links internos e de item → painel (duplicar/excluir) → conta (pedir link de senha, atualizar nome e excluir conta).
+  - `password-reset.spec.ts` (2): pedido de link, leitura do e-mail no Mailpit, definição de nova senha e login com a nova senha; link inválido/expirado.
+  - `upload.spec.ts` (1): upload real de logo e capa pelo editor (reencodado e assinado), recusa de SVG disfarçado de PNG, persistência após recarregar e remoção da capa.
+  - `limits.spec.ts` (1): com 20 cartões salvos, a criação do 21º mostra o erro dentro do modal da galeria, destrava os controles e permite fechar normalmente.
+  - `layout.spec.ts` (1): os 48 modelos com amostra padrão **e** com conteúdo de estresse (nome no limite, 5 botões + catálogo, 6 categorias, 40 itens) sem nenhum estouro de página ou de área útil do catálogo.
+  - `pdf-matrix.spec.ts` (1): os 48 modelos geram PDFs reais com o conteúdo de estresse; confere nº de páginas, formato 810×1440 pt, texto, link de WhatsApp, link de mapa, link interno para o sumário e link de pedido no catálogo.
   - `visual.spec.ts` (opcional): capturas de landing, cadastro, painel vazio, galeria, modal, editor (modelo/identidade/catálogo), painel com cartão, conta e telas móveis (landing, painel, editor, prévia).
 
-Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf` e `cartao-com-catalogo.pdf`.
+Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf` e `cartao-com-catalogo.pdf`. Cópias de referência ficam versionadas em `docs/examples/` e as capturas de tela revisadas em `docs/screenshots/` (desktop e celular).
 
 ### Checklist manual rápido (para repetir antes de lançar)
 
@@ -239,7 +241,11 @@ Nada disso foi configurado porque depende de contas/credenciais externas e não 
 - **Catálogo:** as 12 famílias compartilham os shells de sumário/catálogo em quatro variantes visuais (`linen`, `cards`, `menu`, `bold`), garantindo paginação idêntica e testável; as capas são desenhos próprios por família.
 - **`document.css` global:** importado no layout raiz para que a prévia no editor e as miniaturas usem exatamente as mesmas regras do PDF.
 - **Links dentro da prévia:** `:where(.pdf-page) a` tem especificidade mínima para que as classes dos modelos definam cores; na prévia, cliques em links internos são bloqueados e, no painel, um overlay irmão (não ancestral) envolve a capa para evitar âncoras aninhadas.
-- **Preço:** armazenado em centavos; a máscara do campo usa os dígitos como centavos (`120,00` → `R$ 120,00`).
+- **Preço:** armazenado em centavos e digitado em reais de forma natural — `120`, `120,5` ou `120,00` viram R$ 120,00; `1.234,56` vira R$ 1.234,56. Enquanto o campo está em foco aparece o que foi digitado; ao sair, aparece formatado (`R$ 120,00`). A prévia e o salvamento acompanham a cada tecla.
+- **Posse das imagens (revisão final):** todo caminho de asset referenciado precisa começar com `${userId}/${cardId}/`. A regra é aplicada em `updateCardRecord` (recusa edição com caminho externo) e repetida ao assinar URLs no editor, no painel e na rota de impressão (defesa em profundidade). A rota de render, que usa service role, só assina caminhos dentro da pasta do cartão.
+- **Duplicação e exclusão:** um cartão duplicado compartilha os mesmos arquivos do original. A limpeza de storage é feita por caminho referenciado (e não apagando a pasta inteira): excluir o original mantém as imagens usadas pela cópia; excluir a última cópia que usa o arquivo remove o arquivo.
+- **Galeria:** se a criação do cartão falhar (limite de 20, sessão expirada etc.), o modal mostra o erro, reabilita os acabamentos e o botão “Usar este modelo” e pode ser fechado normalmente.
+- **Link de senha na conta:** o formulário de `/conta` redireciona para `/conta?senha=enviada` (ou `senha=erro`) e exibe a confirmação ali, já que o proxy mantém o usuário logado fora das telas de autenticação.
 - **Nome do arquivo:** `cartao-<slug-do-negocio>.pdf`, com fallback `cartao.pdf`.
 
 ---
@@ -280,6 +286,8 @@ tests/                               unitários, banco e stubs
 e2e/                                 Playwright (público, jornada, senha, layout, PDF, visual)
 scripts/                             fontes, galeria, smoke de PDF, inspeção de PDF
 docs/superpowers/                    especificação e plano aprovados
+docs/examples/                       PDFs de exemplo gerados pelos testes
+docs/screenshots/                    capturas de tela desktop e celular
 ```
 
 ---

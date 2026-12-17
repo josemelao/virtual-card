@@ -166,11 +166,12 @@ export async function deleteAccountAction(_prev: AuthFormState, formData: FormDa
 // ---------------------------------------------------------------------------
 export async function requestPasswordResetSimpleAction(formData: FormData): Promise<void> {
   const email = emailSchema.safeParse(String(formData.get('email') ?? ''));
-  if (!email.success) redirect('/recuperar-senha?erro=email');
+  if (!email.success) redirect('/conta?senha=erro');
   const supabase = await createClient();
   const origin = await getRequestOrigin();
-  await supabase.auth.resetPasswordForEmail(email.data, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
     redirectTo: `${origin}/auth/confirm?next=/redefinir-senha`,
   });
-  redirect('/recuperar-senha?enviado=1');
+  // A página /conta é protegida (o usuário já está logado); por isso o retorno aparece nela.
+  redirect(error ? '/conta?senha=erro' : '/conta?senha=enviada');
 }

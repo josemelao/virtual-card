@@ -17,7 +17,6 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { createCategory, createItem, defaultCatalogConfig } from '@/features/cards/defaults';
-import { centsToPriceInput, priceInputToCents } from '@/features/cards/format';
 import { normalizeBrPhone } from '@/features/cards/links';
 import {
   LIMITS,
@@ -30,6 +29,7 @@ import {
 } from '@/features/cards/schema';
 import { Field, PanelIntro } from '@/features/editor/fields';
 import { ImageUpload } from '@/features/editor/image-upload';
+import { PriceInput } from '@/features/editor/price-input';
 import { cn } from '@/lib/utils';
 import type { UpdateContent } from './identity-panel';
 
@@ -392,14 +392,11 @@ export function CatalogPanel({
                                   </Field>
 
                                   <div className="grid gap-4 sm:grid-cols-2">
-                                    <Field label="Preço" htmlFor={`item-price-${item.id}`} optional hint="Em branco = sem preço no cartão.">
-                                      <Input
+                                    <Field label="Preço" htmlFor={`item-price-${item.id}`} optional hint="Em reais. Ex.: 120 ou 29,90. Em branco = sem preço.">
+                                      <PriceInput
                                         id={`item-price-${item.id}`}
-                                        value={centsToPriceInput(item.priceCents)}
-                                        onChange={(event) => patchItem(category.id, item.id, { priceCents: priceInputToCents(event.target.value) })}
-                                        inputMode="numeric"
-                                        placeholder="R$ 0,00"
-                                        autoComplete="off"
+                                        value={item.priceCents}
+                                        onChange={(cents) => patchItem(category.id, item.id, { priceCents: cents })}
                                       />
                                     </Field>
                                     <div>

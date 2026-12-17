@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { foreignAssetPaths } from './asset-paths';
 import { createEmptyContent } from './defaults';
 import { parseStoredContent } from './normalize';
 import {
@@ -134,6 +135,11 @@ export async function updateCardRecord(client: SupabaseClient, userId: string, i
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     throw new CardValidationError(issue?.message ?? 'Dados do cartão inválidos.');
+  }
+
+  // Segurança: uma imagem só pode ser referenciada pelo cartão dono da pasta onde foi enviada.
+  if (foreignAssetPaths(parsed.data.content, userId, parsed.data.id).length > 0) {
+    throw new CardValidationError('Uma das imagens não pertence a este cartão. Envie a imagem novamente.');
   }
 
   const { data, error } = await client

@@ -1,6 +1,7 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { signAssetUrls } from '@/features/cards/assets';
+import { cardAssetPrefix } from '@/features/cards/asset-paths';
 import { getCard, listCards } from '@/features/cards/data';
 import type { CardRecord } from '@/features/cards/schema';
 import { getCurrentUser, type CurrentUser } from '@/lib/auth/user';
@@ -30,7 +31,7 @@ export async function loadEditorCard(id: string): Promise<EditorCardData | null>
   const supabase = await createClient();
   const card = await getCard(supabase, user.id, id);
   if (!card) return null;
-  const assetUrls = await signAssetUrls(supabase, card.content, 3600);
+  const assetUrls = await signAssetUrls(supabase, card.content, 3600, cardAssetPrefix(user.id, card.id));
   return { card, assetUrls };
 }
 
@@ -42,7 +43,7 @@ export async function loadDashboardCards(): Promise<DashboardCardData[]> {
   return Promise.all(
     cards.map(async (card) => ({
       card,
-      assetUrls: await signAssetUrls(supabase, card.content, 3600),
+      assetUrls: await signAssetUrls(supabase, card.content, 3600, cardAssetPrefix(user.id, card.id)),
     })),
   );
 }

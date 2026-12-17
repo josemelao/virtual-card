@@ -1,6 +1,7 @@
 import 'server-only';
 import sharp, { type Metadata } from 'sharp';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { collectAssetPaths } from './asset-paths';
 import { LIMITS, type AssetRef, type CardContent } from './schema';
 
 export const ASSET_USAGES = ['logo', 'cover', 'item'] as const;
@@ -123,25 +124,15 @@ export class CardAssetForbiddenError extends Error {
   }
 }
 
-export function collectAssetPaths(content: CardContent): string[] {
-  const paths = new Set<string>();
-  if (content.logo) paths.add(content.logo.path);
-  if (content.coverPhoto) paths.add(content.coverPhoto.path);
-  for (const category of content.catalog.categories) {
-    for (const item of category.items) {
-      if (item.photo) paths.add(item.photo.path);
-    }
-  }
-  return [...paths];
-}
-
-/** Gera URLs assinadas temporárias para todas as imagens do cartão. */
+/** Gera URLs assinadas temporárias para as imagens do cartão. Se `allowedPrefix` for informado, só assina caminhos dentro dele. */
 export async function signAssetUrls(
   client: SupabaseClient,
   content: CardContent,
   expiresIn = 3600,
+  allowedPrefix?: string,
 ): Promise<Record<string, string>> {
-  const paths = collectAssetPaths(content);
+  const allPaths = collectAssetPaths(content);
+  const paths = allowedPrefix ? allPaths.filter((path) => path.startsWith(allowedPrefix)) : allPaths;
   if (paths.length === 0) return {};
   const { data, error } = await client.storage.from('card-assets').createSignedUrls(paths, expiresIn);
   if (error || !data) return {};

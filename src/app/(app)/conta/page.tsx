@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, LockKeyhole, ShieldAlert, UserRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, LockKeyhole, ShieldAlert, UserRound } from 'lucide-react';
 import { AppHeader } from '@/components/app/app-header';
 import { DeleteAccountForm, PasswordSection, ProfileForm } from '@/features/account/account-forms';
 import { displayName, getCurrentUser } from '@/lib/auth/user';
@@ -8,9 +8,10 @@ import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = { title: 'Sua conta' };
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ senha?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect('/entrar');
+  const params = await searchParams;
   const name = displayName(user);
 
   return (
@@ -23,6 +24,21 @@ export default async function AccountPage() {
         <p className="mt-7 text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Sua conta</p>
         <h1 className="mt-2 font-display text-[38px] font-semibold leading-none tracking-[-0.025em] sm:text-[44px]">Tudo certo por aqui</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">Atualize seu nome, altere a senha ou, se precisar, encerre sua conta.</p>
+
+        {params.senha === 'enviada' && (
+          <div role="status" className="mt-7 flex items-start gap-2.5 rounded-2xl border border-accent/20 bg-accent-soft px-4 py-3.5 text-sm leading-relaxed text-accent-strong">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              Enviamos um link para <strong className="font-semibold">{user.email}</strong>. Abra o link do e-mail para escolher a sua nova senha. Se não encontrar em alguns minutos, olhe em spam ou promoções.
+            </span>
+          </div>
+        )}
+        {params.senha === 'erro' && (
+          <div role="alert" className="mt-7 flex items-start gap-2.5 rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3.5 text-sm leading-relaxed text-danger">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>Não foi possível enviar o link de alteração de senha agora. Aguarde alguns instantes e tente novamente.</span>
+          </div>
+        )}
 
         <div className="mt-9 space-y-5">
           <section className="rounded-[26px] border border-line bg-surface p-6 shadow-card sm:p-7" aria-labelledby="profile-title">

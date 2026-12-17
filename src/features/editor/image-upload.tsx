@@ -69,20 +69,29 @@ export function ImageUpload({
     }
   }
 
+  // Logo e foto de item (compacto) ficam com botões empilhados ao lado da miniatura.
+  // A foto de capa ocupa a largura toda e os botões ficam embaixo — nada estoura o painel.
+  const stackButtons = usage === 'logo' || compact;
+  const fullWidthImage = usage === 'cover' && !compact;
+
   return (
-    <div className={cn('min-w-0', compact ? 'flex items-center gap-3' : 'space-y-2')}>
+    <div className="min-w-0">
       {value && url ? (
-        <div className={cn('flex items-center gap-3', compact ? 'contents' : '')}>
+        <div className={cn(fullWidthImage ? 'space-y-2.5' : 'flex items-center gap-3')}>
           <div
             className={cn(
               'flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-line bg-paper-strong/50',
-              usage === 'logo' ? 'size-16 p-2' : compact ? 'size-16' : 'h-28 w-full',
+              usage === 'logo' ? 'size-16 p-2' : compact ? 'size-16' : 'h-36 w-full',
               previewClassName,
             )}
           >
-            <img src={url} alt={`Prévia de ${label.toLowerCase()}`} className={cn('h-full w-full', usage === 'logo' ? 'object-contain' : 'object-cover')} />
+            <img
+              src={url}
+              alt={`Prévia de ${label.toLowerCase()}`}
+              className={cn('h-full w-full', usage === 'logo' ? 'object-contain' : 'object-cover')}
+            />
           </div>
-          <div className={cn('flex flex-wrap gap-2', compact ? 'flex-col' : '')}>
+          <div className={cn('flex gap-2', stackButtons ? 'flex-col items-start' : 'flex-row flex-wrap')}>
             <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={uploading}>
               {uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Upload aria-hidden="true" />}
               Trocar
@@ -114,13 +123,13 @@ export function ImageUpload({
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
         tabIndex={-1}
-        aria-hidden="true"
+        aria-label={label}
         onChange={(event) => void handleFile(event.target.files?.[0])}
       />
 
-      {hint && !compact ? <p className="text-xs leading-relaxed text-muted">{hint}</p> : null}
+      {hint && !compact ? <p className="mt-2 text-xs leading-relaxed text-muted">{hint}</p> : null}
       {error ? (
-        <p role="alert" className="text-xs font-medium leading-relaxed text-danger">
+        <p role="alert" className="mt-2 text-xs font-medium leading-relaxed text-danger">
           {error}
         </p>
       ) : null}

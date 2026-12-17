@@ -156,6 +156,7 @@ test.describe.serial('Jornada completa do lojista', () => {
     await page.getByLabel('Nome do item').fill('Alongamento em gel');
     await page.getByLabel('Descrição').fill('Fibra de vidro, formato amendoado e acabamento impecável.');
     await page.getByLabel('Preço').fill('120,00');
+    await page.getByLabel('Preço').press('Tab');
     await expect(page.getByLabel('Preço')).toHaveValue('R$ 120,00');
 
     // Segunda categoria para exercitar o catálogo.
@@ -215,6 +216,11 @@ test.describe.serial('Jornada completa do lojista', () => {
     test.skip(!userId, 'depende do usuário criado no primeiro teste');
     await page.goto('/conta');
     await expect(page.getByRole('heading', { level: 1, name: 'Tudo certo por aqui' })).toBeVisible();
+
+    // Pedir link de alteração de senha estando logado mostra confirmação na própria página de conta.
+    await page.getByRole('button', { name: 'Enviar link de senha' }).click();
+    await page.waitForURL(/\/conta\?senha=enviada$/, { timeout: 15_000 });
+    await expect(page.getByRole('status').filter({ hasText: /Enviamos um link para/ })).toBeVisible();
 
     await page.locator('#account-name').fill('Marina Atualizada');
     await page.getByRole('button', { name: 'Salvar nome' }).click();

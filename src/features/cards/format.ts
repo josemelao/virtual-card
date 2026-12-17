@@ -1,3 +1,5 @@
+import { LIMITS } from './schema';
+
 const brl = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -19,6 +21,42 @@ export function priceInputToCents(input: string): number | null {
 export function centsToPriceInput(cents: number | null): string {
   if (cents === null) return '';
   return formatPrice(cents);
+}
+
+/**
+ * Interpreta o que a pessoa digitou como reais e devolve centavos.
+ * "120" → R$ 120,00 · "120,5" → R$ 120,50 · "1.234,56" → R$ 1.234,56
+ * "1.234" → R$ 1.234,00 · "120.50" → R$ 120,50. Texto sem número vira null.
+ */
+export function parsePriceToCents(raw: string): number | null {
+  const text = raw.replace(/R\$/gi, '').replace(/\s+/g, '').replace(/[^\d.,]/g, '');
+  if (!/\d/.test(text)) return null;
+
+  let normalized: string;
+
+  if (text.includes(',')) {
+    // A última vírgula é o separador decimal; tudo antes dela são os reais (sem pontos).
+    const lastComma = text.lastIndexOf(',');
+    const integerDigits = text.slice(0, lastComma).replace(/\D/g, '');
+    const fractionDigits = text.slice(lastComma + 1).replace(/\D/g, '');
+    normalized = `${integerDigits || '0'}.${fractionDigits}`;
+  } else if (text.includes('.')) {
+    const parts = text.split('.');
+    const isThousands = parts.length > 1 && parts.slice(1).every((part) => part.length === 3);
+    normalized = isThousands ? parts.join('') : `${parts.slice(0, -1).join('') || '0'}.${parts[parts.length - 1]}`;
+  } else {
+    normalized = text;
+  }
+
+  const value = Number(normalized);
+  if (!Number.isFinite(value)) return null;
+  return Math.min(Math.round(value * 100), LIMITS.maxPriceCents);
+}
+
+/** Formata centavos para edição: "120,00", "29,90", "0,50" (sem R$). */
+export function priceToEditable(cents: number | null): string {
+  if (cents === null) return '';
+  return (cents / 100).toFixed(2).replace('.', ',');
 }
 
 export function slugifyFilename(input: string): string {
