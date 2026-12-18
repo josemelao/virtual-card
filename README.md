@@ -4,6 +4,8 @@ Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cart
 
 > **Nome provisório.** O produto foi pensado para ser o brinde da futura vitrine do bairro. Marca, nome e contato ficam centralizados em `src/config/brand.ts` e nas páginas legais.
 
+> **Histórico de decisões e plano em andamento:** veja [`planejamento.md`](./planejamento.md). Para configurar banco local/hospedado, Auth, Storage, SMTP e deploy, siga a seção 3 abaixo.
+
 ---
 
 ## 1. O que já está implementado
@@ -41,40 +43,121 @@ Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cart
 
 ---
 
-## 3. Rodando localmente
+## 3. Configuração completa (ambiente, banco, Auth, Storage e e-mail)
 
-### Pré-requisitos
+### 3.1 Pré-requisitos
 
-- Node.js 22 ou superior (desenvolvido com Node 24) e npm.
-- Docker Desktop em execução (para o Supabase local).
-- Microsoft Edge ou Google Chrome instalado (usado pelo Chromium em desenvolvimento).
+- **Node.js 22 ou superior** (desenvolvido com Node 24) e npm.
+- **Docker Desktop** em execução (Supabase local). No Windows, o Docker Desktop precisa estar aberto antes do `npx supabase start`.
+- **Microsoft Edge ou Google Chrome** instalado (o Chromium local usa `playwright-core` com o canal definido em `PDF_BROWSER_CHANNEL`, padrão `msedge`).
+- **Git** (para clonar o repositório) e, se for usar o Supabase hospedado, uma conta no Supabase (o login da CLI é feito com `npx supabase login`).
+- Portas livres: `3000` (app), `54321–54324` e `54322` (Supabase local: API/DB/Studio/Mailpit).
 
-### Passo a passo
+### 3.2 Instalar dependências e criar o `.env.local`
 
 ```powershell
-# 1. Dependências
+# Clone o repositório (ou use a pasta já existente)
+git clone https://github.com/josemelao/virtual-card.git
+cd virtual-card
+
+# Dependências
 npm install
-npm run fonts:setup   # opcional: as fontes já estão em public/fonts; recria a partir dos pacotes
 
-# 2. Supabase local (baixa as imagens na primeira vez)
-npx supabase start
-npx supabase db reset   # aplica as migrações em supabase/migrations (inclui card_publications)
+# Opcional: as fontes já estão versionadas em public/fonts; recria a partir dos pacotes @fontsource
+npm run fonts:setup
 
-# 3. Variáveis de ambiente
+# Variáveis de ambiente
 Copy-Item .env.example .env.local
-# Preencha NEXT_PUBLIC_SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY com os valores de:
-npx supabase status -o env
-# Gere um PDF_RENDER_SECRET com pelo menos 16 caracteres (ex.: 32 bytes em hex).
+```
 
-# 4. Desenvolvimento
+> **Nunca comite `.env.local`** — ele está no `.gitignore` e contém segredos (service role key e `PDF_RENDER_SECRET`).
+
+Variáveis do `.env.local`:
+
+| Variável | Obrigatória | Como obter / para que serve |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | sim | URL pública do site sem barra final. Local: `http://localhost:3000`. Produção: `https://seudominio.com.br` (usada em links canônicos/OG, links de compartilhar e retornos do Auth). |
+| `NEXT_PUBLIC_SUPABASE_URL` | sim | Local: `http://127.0.0.1:54321`. Hospedado: `https://<project-ref>.supabase.co`. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | sim | Local: valor `ANON_KEY` de `npx supabase status -o env`. Hospedado: Project Settings → API → anon/public key. |
+| `SUPABASE_SERVICE_ROLE_KEY` | sim | Local: valor `SERVICE_ROLE_KEY` de `npx supabase status -o env`. Hospedado: Project Settings → API → service_role key. **Somente no servidor** (ações, rotas e scripts); nunca use no navegador. |
+| `PDF_RENDER_SECRET` | sim | Segredo para assinar os tokens de curta duração da rota interna de impressão do PDF. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` (mínimo 16 caracteres; em produção use um valor aleatório próprio). |
+| `PDF_BROWSER_CHANNEL` | não | Navegador local usado para gerar PDF em desenvolvimento: `msedge` (padrão) ou `chrome`. Na Vercel/Lambda o código usa `@sparticuz/chromium` automaticamente. |
+| `ENABLE_SAMPLE_RENDER` | não | `1` libera `/render-sample/...` e `/web-sample/...` em produção (útil para rodar Playwright contra `next start` e capturas locais). Em produção real, deixe vazio/`0`. Em desenvolvimento as amostras já ficam disponíveis. |
+| `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` | não | `true` para exibir o botão de login com Google (exige configurar o provedor no Supabase; ver 3.4). |
+| `MAILPIT_URL` | não | URL do Mailpit local (`http://127.0.0.1:54324`) usada apenas pelo teste E2E de recuperação de senha. |
+
+### 3.3 Banco local com Supabase (Docker)
+
+1. Abra o **Docker Desktop** e aguarde o engine iniciar.
+2. Na raiz do projeto, inicie e inicialize o banco local:
+
+```powershell
+npx supabase start
+npx supabase db reset
+```
+
+- O `start` baixa as imagens do Supabase na primeira execução e sobe Postgres, Auth, Storage, Studio, API e Mailpit.
+- O `db reset` recria o banco local e aplica **todas as migrações** em `supabase/migrations/`:
+  - `20261217000001_init.sql`: tabelas `public.profiles` e `public.cards`, triggers de perfil automático e limite de 20 cartões por conta, RLS por dono em `profiles`/`cards`, bucket privado **`card-assets`** (WebP, até 5 MB) e políticas de Storage por pasta `${auth.uid()}/...`.
+  - `20261218000001_card_publications.sql`: tabela `public.card_publications` (snapshot da página pública), índice único de `slug` sem diferenciar maiúsculas, RLS por dono, trigger de `updated_at` e coerência de `user_id` com o dono do cartão.
+- **Bucket de imagens:** criado pelas migrações como privado (`public = false`). Não é necessário criar bucket manualmente; as URLs de exibição são assinadas no servidor (1 h) e os uploads passam por `/api/uploads` (reencodados para WebP com `sharp`).
+- **Auth local:** `supabase/config.jsonc` já configura `site_url`/URLs de redirecionamento locais (`http://localhost:3000/**`, `http://127.0.0.1:3000/**`) e **confirmação de e-mail desligada**, então o cadastro entra direto no painel. O Mailpit captura e-mails de recuperação de senha em http://127.0.0.1:54324.
+- **Chaves locais:** rode `npx supabase status -o env` e copie para `.env.local`:
+  - `ANON_KEY` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - `SERVICE_ROLE_KEY` → `SUPABASE_SERVICE_ROLE_KEY`
+  - `API_URL` (`http://127.0.0.1:54321`) → `NEXT_PUBLIC_SUPABASE_URL`
+- Comandos úteis: `npx supabase status` (estado/portas), `npx supabase stop` (para os contêineres; os dados locais persistem no volume Docker), `npx supabase db diff` (ver diferenças), `npx supabase migration new <nome>` (criar nova migração), `npx supabase db reset` (limpa e reaplica tudo).
+
+### 3.4 Banco, Auth e Storage no Supabase hospedado (produção)
+
+1. Crie um projeto em https://supabase.com (região recomendada `sa-east-1` / São Paulo) e guarde a senha do banco.
+2. Autentique a CLI e vincule o projeto local ao projeto hospedado:
+
+```powershell
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+O `db push` aplica as mesmas migrações de `supabase/migrations/` no banco hospedado: tabelas, RLS, triggers, bucket privado `card-assets` e políticas de Storage. Alternativa: copiar/executar os arquivos SQL no **SQL Editor** do painel, na ordem dos nomes. Depois confira em **Storage** se o bucket `card-assets` existe como privado (limite 5 MB, MIME `image/webp`) e em **Database → Policies** se as políticas de `profiles`, `cards`, `card_publications` e `storage.objects` estão ativas.
+
+3. Em **Project Settings → API**, copie para o `.env.local`/variáveis do deploy:
+   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **anon/public key** → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - **service_role key** → `SUPABASE_SERVICE_ROLE_KEY` (apenas servidor; nunca prefixar com `NEXT_PUBLIC_`)
+4. Em **Authentication → URL Configuration**:
+   - **Site URL:** `https://seudominio.com.br`
+   - **Redirect URLs:** adicione `https://seudominio.com.br/**` (e `http://localhost:3000/**` se for testar apontando para o Supabase hospedado). O app envia retornos para `${origin}/auth/confirm?next=/cartoes` (cadastro), `${origin}/auth/confirm?next=/redefinir-senha` (recuperação) e `${origin}/auth/callback?next=...` (Google).
+   - Confira em **Authentication → Providers → Email** se “Confirm email” está ligado/desligado conforme sua preferência; com confirmação ligada, os links do e-mail passam por `/auth/confirm`.
+5. **SMTP próprio (recomendado em produção):** em **Project Settings → Authentication → SMTP Settings** configure host, porta, usuário/senha e remetente (Resend, Brevo, SES etc.) com domínio verificado, para que confirmação de conta e recuperação de senha não dependam do SMTP limitado do Supabase. Os templates de e-mail padrão do Supabase funcionam com o `redirectTo` enviado pelo app (`/auth/confirm`); ajuste os textos se quiser.
+6. **Login com Google (opcional):**
+   - No Google Cloud Console crie um OAuth Client ID (Web) com **Authorized redirect URI** `https://<project-ref>.supabase.co/auth/v1/callback`.
+   - No Supabase, em **Authentication → Providers → Google**, ative e cole Client ID/Secret.
+   - No `.env.local`/deploy, defina `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true`.
+7. **Variáveis no deploy (Vercel ou equivalente):** configure `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PDF_RENDER_SECRET` e (se quiser usar Google) `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true`. Deixe `ENABLE_SAMPLE_RENDER` vazio. Na Vercel o PDF usa `@sparticuz/chromium`; valide um download de PDF logo após o primeiro deploy (ver seção 7 do README para limitações/plano B de contêiner).
+
+> **Segurança:** RLS está ativa em todas as tabelas; a `SUPABASE_SERVICE_ROLE_KEY` ignora RLS e só pode ser usada em código de servidor (`src/lib/supabase/admin.ts`, Server Actions, rotas e scripts). Nunca a exponha em `NEXT_PUBLIC_*` nem no navegador.
+
+### 3.5 Rodar a aplicação
+
+```powershell
+# Desenvolvimento (amostras /render-sample e /web-sample já liberadas)
 npm run dev
 ```
 
 Abra **http://localhost:3000**.
 
-> No Supabase local, a confirmação de e-mail vem desligada (`supabase/config.jsonc`), então o cadastro entra direto no painel. As URLs de redirecionamento locais (`http://localhost:3000/**` e `http://127.0.0.1:3000/**`) já estão liberadas.
+Produção local (mesmo build usado na verificação):
 
-### Serviços locais úteis
+```powershell
+npm run build
+$env:ENABLE_SAMPLE_RENDER='1'   # opcional: só se quiser testar /render-sample e /web-sample localmente em produção
+npm run start
+```
+
+Sem `ENABLE_SAMPLE_RENDER=1`, as rotas de amostra respondem 404 em produção; a página pública real `/c/<slug>` e todo o app continuam funcionando normalmente.
+
+### 3.6 Serviços locais e rotas úteis
 
 | Serviço | Endereço |
 | --- | --- |
@@ -84,10 +167,21 @@ Abra **http://localhost:3000**.
 | Mailpit (e-mails de teste) | http://127.0.0.1:54324 |
 | Amostra de modelo (dev) | http://localhost:3000/render-sample/editorial/marfim |
 | Amostra em estresse | http://localhost:3000/render-sample/editorial/marfim?fixture=stress |
+| Amostra com preset | http://localhost:3000/render-sample/editorial/marfim?fixture=stress&scale=maximo (`amplo`/`maior`/`maximo`) |
 | Amostra da página web (dev) | http://localhost:3000/web-sample/editorial/marfim |
 | Amostra web em estresse | http://localhost:3000/web-sample/editorial/marfim?fixture=stress |
 
-As rotas `/render-sample/...` e `/web-sample/...` só ficam disponíveis em desenvolvimento ou com `ENABLE_SAMPLE_RENDER=1`. Em produção, mantenha essa variável desligada. Um cartão publicado de verdade fica em `/c/<slug>` e continua funcionando em produção.
+As rotas `/render-sample/...` e `/web-sample/...` só ficam disponíveis em desenvolvimento ou com `ENABLE_SAMPLE_RENDER=1`. Em produção real mantenha essa variável desligada; um cartão publicado de verdade fica em `/c/<slug>`.
+
+### 3.7 Problemas comuns
+
+- **`fetch failed` / `AuthRetryableFetchError` nos testes ou login:** o Supabase local não está saudável. Confira o Docker Desktop, rode `npx supabase start` (ou `npx supabase status`) e tente de novo; em `npm run test:db` e na suíte E2E o Supabase local precisa estar de pé com as chaves do `.env.local` batendo com `npx supabase status -o env`.
+- **`Cannot connect to the Docker daemon`:** abra o Docker Desktop e aguarde o engine; depois repita `npx supabase start`.
+- **Porta 3000/54321 ocupada:** encerre o processo anterior (`npx supabase stop` para os contêineres; `Get-NetTCPConnection -LocalPort 3000` no PowerShell para achar o PID) ou ajuste portas em `supabase/config.jsonc` (e atualize `NEXT_PUBLIC_SUPABASE_URL`/`config` do Auth).
+- **PDF não gera:** instale Microsoft Edge ou Google Chrome ou ajuste `PDF_BROWSER_CHANNEL` (`msedge` ou `chrome`). Em produção, a mensagem de erro orienta sobre o Chromium serverless.
+- **Samples 404 em `next start`:** suba com `$env:ENABLE_SAMPLE_RENDER='1'` (ou coloque no `.env.local` só para testes locais).
+- **E2E/Playwright:** a configuração usa o canal `msedge` e sobe/reutiliza o servidor em `http://localhost:3000`; para rodar contra produção, deixe `npm start` rodando na porta 3000 (com `ENABLE_SAMPLE_RENDER=1` se for rodar as matrizes de amostra).
+- **E-mails de recuperação:** no local abra o Mailpit em http://127.0.0.1:54324; no hospedado, configure SMTP (3.4).
 
 ---
 

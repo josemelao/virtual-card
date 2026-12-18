@@ -1,0 +1,196 @@
+# Planejamento e decisões — Cartão do Bairro
+
+**Data:** 18/12/2026  
+**Repositório:** https://github.com/josemelao/virtual-card (branch `main`)  
+**Estado:** rodada de polimento F–I concluída e commitada. A próxima rodada (ajustes visuais reportados pelo usuário em 18/12/2026) está **planejada e aprovada, ainda não implementada** — ver seção 7.
+
+Este documento registra o contexto, as decisões tomadas ao longo da conversa, o que já está implementado e o plano da próxima rodada, para continuidade em outro computador.
+
+---
+
+## 1. Visão geral do produto
+
+Ferramenta web (Next.js 16 + React 19 + TypeScript + Tailwind v4 + Supabase) onde um lojista cria um cartão digital de bairro com **48 modelos** (12 famílias visuais × 4 acabamentos), personaliza identidade, botões, informações e catálogo, baixa um **PDF vertical 9:16 (810×1440 pt) com links e sumário clicáveis** e publica uma **página web pública `/c/<slug>`** por snapshot manual.
+
+- **Aplicação:** http://localhost:3000
+- **Imagens:** bucket privado `card-assets` no Supabase Storage (WebP, até 5 MB), URLs assinadas de curta duração.
+- **PDF:** rota interna tokenizada `/render/[token]` aberta pelo Chromium (`playwright-core` local / `@sparticuz/chromium` em produção).
+- **Página web:** componente cliente `WebCard` com páginas responsivas, sem depender de leitor de PDF.
+- **Infraestrutura local:** Supabase local (Docker) com Auth, Postgres/RLS, Storage, Studio e Mailpit.
+
+Instruções completas de instalação, banco local/hospedado, Auth, Storage, SMTP, testes e deploy estão no `README.md` (seção 3 e seguintes).
+
+---
+
+## 2. Histórico de rodadas e commits
+
+### Base + versão web
+- `0764cd3`, `6903506`, `418d1bf`: base do produto, página web pública por snapshot, OG image, share dialog.
+- `23923db`: documentação, créditos e capturas da rodada de ajustes de experiência.
+
+### Rodada de ajustes de experiência (checkpoints A–E)
+- `3ab0a24` **A:** galeria com 12 famílias (acabamentos no modal em vez de 48 cartões), abas reordenadas (Informações antes de Botões), acabamentos em paleta, famílias em 2 colunas com descrição em até 3 linhas, tile “Criar outro cartão” 9:16, cartão novo nasce só com WhatsApp ligado, diálogo de pendências explica botão desligado.
+- `3e3c5f8` **B:** editor ~50/50 com palco limitado, zoom (−/Ajustar/+), prévia mobile em tela cheia com botão “Prévia”, frase de assinatura editável/ocultável (Apetite/Delicado/Café), descrição 120 sem corte, logos maiores, foco/zoom da foto de capa no PDF e na web, banco de fotos gratuitas do Unsplash via `/api/uploads/stock`, presets de texto (na época Compacto/Padrão/Amplo).
+- `aa9c6d0` **C:** vários links livres com ids próprios (contam no limite de 5 ativos), Apetite com 1/2 colunas e correção de ímpar, “Ver no mapa” com iframe do Google Maps + link externo, catálogo com descrição 160 à esquerda e preço/botão à direita.
+- `ceda333` **D:** página web em slides derivada do PDF (na época), CTA do catálogo abre sumário, índice navegável, chips com âncoras, pager com Anterior/Próxima, pontos e swipe.
+- `23923db` **E:** documentação, capturas, PDFs de exemplo, build e E2E contra produção.
+
+### Rodada de polimento (checkpoints F–I, concluída)
+- `2014f7e` **F:**
+  - Editor compacto; dicas dos campos viraram tooltips/popovers acessíveis (`HelpTip`, clique/teclado/Esc/clique fora).
+  - Pílula verde das abas deslizando até a aba clicada (`data-tab-indicator`, `ResizeObserver`, `translateX`+`width`).
+  - Seção de Logo/Foto de capa compacta em cartões, com modais (`CoverPhotoDialog` com abas Ajustar/Banco gratuito; `ItemPhotoDialog`).
+  - Banco de fotos ampliado para **26 fotos livres** (Unsplash) em modal com grade, filtro por tema, nomes visíveis e sem scroll horizontal; créditos em `public/samples/CREDITS.md`.
+  - Catálogo com itens **recolhidos por padrão**, colapso animado (grid rows 0fr/1fr, `inert`), item novo/duplicado/inicial expandido, botão **Duplicar** ao lado da lixeira em categoria e item, foto do item em modal.
+  - CTA do item na web visível apenas **“Pedir”** ou **“Agendar”** (aria-label mantém “pelo WhatsApp”).
+  - Contraste: causa raiz era especificidade de `.wc a`/`.wc button` sobrescrevendo botões; corrigido com `:where(.wc) a/button`; paletas dos 48 acabamentos ajustadas; teste `tests/templates/contrast.test.ts` cobre texto/botões em ≥4,5:1.
+- `bb92200` **G (legibilidade do PDF e conteúdo máximo):**
+  - Presets renomeados/recalibrados: **Amplo (padrão/mínimo, 1×) / Maior (1,12×) / Máximo (1,25×)**; `compacto`/`padrao`/`amplo` antigos migram para `amplo` em `normalize.ts`.
+  - Metas do Amplo: descrição da capa 36 px, informações 32 px, rótulos de botões 33 px, nome do item 36 px, descrição do item 32 px, preço 34 px, CTA 28 px, rodapé/sobretítulo 24 px; logo quadrado ~100–104 px / largo ~92 px.
+  - Catálogo com escala própria (`--catalog-scale` 1 / 1,06 / 1,12), altura de item dinâmica (na época 360/430/460 px), descrição até 160 caracteres sem corte (até 7 linhas) e teto de 20 páginas (`LIMITS.maxPdfPages`).
+  - Heróis/fotos de capa reduzidos (ex.: Confiança 560 → 330 px) e logos ampliados. Quatro acabamentos com fonte de corpo **Sora** (Editorial Oliva, Noir Bordeaux/Meia-noite, Confiança Ardósia) receberam `--body-text-adjust: 0.94` em descrição/informações para evitar quebras extras; decisão validada pelo teste de estresse máximo.
+  - Contraste: `--accent-text` calculado por acabamento (`accessibleAccentText` em `finish.ts`) garante ≥3:1 para textos grandes/ícones contra fundo, fundo alternativo, superfície e `accent-soft`; 48 acabamentos cobertos no teste.
+  - Fixture de estresse (`buildStressContent`) com todos os campos no limite do esquema: nome 40, categoria 28, descrição 120, assinatura 40, horário 80, endereço 120, observações 100, 5 botões de rótulo 24 + catálogo, título do catálogo 24, 6 categorias de nome 24, 40 itens com nome 48, descrição 160, preço máximo, foto em todos e logo.
+  - Matriz de layout ampliada: 48 modelos × (amostra padrão + estresse em Amplo/Maior/Máximo), verificando estouro de página/área útil, texto cortado por `line-clamp` e rodapé invadindo margem inferior. Matriz de PDF mantida em 48/48.
+  - Evidências: `npm run verify` 111 testes/15 arquivos, typecheck/lint; layout 48×3 ok (4,8 min); PDF matrix 48/48 (1,9 min).
+- `fdb52e1` **H (página web por categoria + transições):**
+  - `web-model` desacoplado do PDF: **Capa → Sumário (somente com 2+ categorias) → uma página por categoria** com todos os itens (sem continuações artificiais). CTA do catálogo abre sumário (ou direto a categoria quando só há 1).
+  - `WebCard`: transição direcional slide+fade (280 ms), barra de progresso e pontos animados, teclado ←/→, swipe existente, rolagem ao topo e `prefers-reduced-motion` desligando animações/transições.
+  - Testes atualizados: `web-model` (1 categoria sem sumário; estresse 6 categorias/40 itens → 8 slides), matriz web 48 combinações (5 páginas), estresse 12 famílias, `web-card.spec.ts` e `visual.spec.ts`.
+  - Evidências: `web-card` + `web-layout` 4/4 (3,6 min).
+- `227079f` **I (fechamento):**
+  - README/RELATORIO atualizados com pesquisa de legibilidade, presets, página web e checkpoints F–I.
+  - Capturas `docs/screenshots/` regeneradas (25), miniaturas `public/gallery/` regeneradas (48), `docs/examples/` (PDFs de exemplo e `previa-whatsapp.png`) atualizados.
+  - Verificação: `npm run verify` 111 testes; `npm run test:db` 18 testes; `npm run build` ok; Playwright contra `next start` 22 passando + 1 pulado (visual opcional) — na primeira passada completa, `limits.spec.ts` e `password-reset.spec.ts` falharam por um `fetch failed` transitório do Supabase local e passaram ao reexecutar; captura visual 25 telas ok.
+
+---
+
+## 3. Pesquisa e decisões de legibilidade do PDF
+
+- **WCAG 2.2:** contraste 4,5:1 (texto normal) e 3:1 (texto grande/UI); texto redimensionável sem perda de conteúdo; sem rolagem horizontal.
+- **Apple HIG:** corpo ~17 pt, mínimo ~11 pt para textos auxiliares.
+- **Material 3:** `bodyLarge` 16 sp, `bodyMedium` 14 sp, `bodySmall` 12 sp.
+- **Canva (cardápios):** 10–12 pt (~13–16 px).
+- No celular, a página de 1080 px aparece com fator ≈0,361 em ~390 CSS px. O Amplo foi elevado para ~13 px equivalentes na descrição, ~11,6 px nas informações e ~11,9 px nos rótulos; Máximo chega a ~15–16 px nos textos essenciais.
+- **Decisão:** o menor preset é o padrão e precisa ser legível; reduzir itens por página é aceitável; nenhum texto permitido pelo esquema pode ser cortado no teste de estresse máximo; fontes mais largas recebem ajuste fino por acabamento.
+
+Tabela detalhada de tamanhos e fontes está no `README.md` (seção “Legibilidade no celular (pesquisa e metas)”).
+
+---
+
+## 4. Decisões de produto e UX já implementadas
+
+- **Identidade:** descrição 120 caracteres inteira; frase de assinatura editável/ocultável só nos modelos que têm o espaço; foco/zoom da foto de capa refletido no PDF e na web; banco gratuito de 26 fotos (Unsplash) para capa e itens (não para logo), copiado para o bucket do cartão; logo maior; monograma automático.
+- **Botões:** até 5 ativos no total (7 tipos + links livres com id próprio); Apetite 1/2 colunas (ímpar ocupa linha inteira); novo cartão nasce só com WhatsApp ligado; botão desligado não bloqueia PDF; validação amigável.
+- **Informações:** horário, endereço com link e prévia embutida do Google Maps sob demanda (sem chave), observações; aba antes de Botões.
+- **Catálogo:** até 6 categorias/40 itens; preço em reais (centavos, inputs naturais); descrição 160 sem corte; foto opcional; preço e botão à direita no PDF; chips por categoria na web; colapso/duplicação; `Pedir`/`Agendar` conforme verbo.
+- **Contraste:** AA nos 48 acabamentos; botões primários accent/accentInk ≥4,5:1; `--accent-text` ≥3:1.
+- **Página web:** snapshot manual; editar rascunho não altera o ar; atualizar/despublicar; uma página por categoria; transições e acessibilidade de teclado/movimento reduzido; URLs `/c/<slug>`.
+- **PDF:** links reais (`wa.me`, `tel:`, `mailto:`, https, mapas, âncoras internas), 9:16, fontes incorporadas; sumário quando 2+ categorias e >1 página; sem cabeçalho órfão; teto 20 páginas.
+- **Limites conhecidos/fora de escopo:** troca de família de fonte (cada modelo tem tipografia curada); seletor de mapa com geocodificação; QR Code; analytics; domínio próprio; rate limiting de PDF; backups automáticos (ver README/RELATORIO).
+
+---
+
+## 5. Arquitetura resumida
+
+- `src/templates/layout-spec.ts`: dimensões da página (1080×1920), grade do catálogo, `catalogGridFor(scale)`.
+- `src/templates/planner.ts`: plano puro de páginas do catálogo (cabeçalhos, continuação, teto de páginas).
+- `src/templates/render-model.ts`: `CardRecord + URLs` → modelo de capa, sumário e catálogo com links resolvidos.
+- `src/templates/families/*`: 12 famílias (tokens dos 4 acabamentos + capa + shells compartilhados); `families.css` + `editorial.module.css`.
+- `src/templates/styles/document.css`: página, clamps, sumário/catálogo (variantes `linen`, `cards`, `menu`, `bold`).
+- `src/templates/text-scale.ts`: fatores dos presets e variáveis CSS (`--text-scale`, `--catalog-scale`, `--catalog-item-height`).
+- `src/templates/finish.ts`: tokens de acabamento + `accessibleAccentText`.
+- `src/templates/fixtures/sample-cards.ts`: amostras por ramo + `buildStressContent`/`buildStressRecord`.
+- `src/features/cards/*`: schema Zod/limites, defaults, normalize, links, formatação, assets (upload/stock), stock.ts (26 fotos), server/data.
+- `src/features/editor/*`: EditorApp, autosave, PreviewStage, painéis (Modelo/Identidade/Informações/Botões/Catálogo), photo-dialog, cover-photo-adjuster, fields/HelpTip.
+- `src/features/web-card/*`: `web-model.ts` (slides próprios da web) e `web-card.tsx`; CSS em `src/templates/web/web-card.css`.
+- `src/features/publications/*`: slug, schema/snapshot, sync, data, server.
+- `src/features/account/*`: exclusão de conta e limpeza de imagens.
+- `src/lib/*`: Supabase client/server/admin, auth, PDF token/browser/render, clipboard.
+- `supabase/migrations/`: `20261217000001_init.sql` (profiles, cards, limite 20 cartões, bucket privado `card-assets`, RLS Storage) e `20261218000001_card_publications.sql` (snapshots, slug único, RLS).
+- `scripts/`: `pdf-smoke.ts`, `generate-gallery.ts`, `copy-fonts.mjs`, inspeção de PDF.
+- `tests/` (Vitest) e `e2e/` (Playwright).
+
+---
+
+## 6. Como rodar e verificar (resumo; detalhes no README)
+
+```powershell
+npm install
+npx supabase start
+npx supabase db reset
+Copy-Item .env.example .env.local
+# preencher chaves do `npx supabase status -o env` e gerar PDF_RENDER_SECRET
+npm run dev
+```
+
+- URL: http://localhost:3000
+- Amostras: `/render-sample/<familia>/<acabamento>?fixture=stress&scale=amplo|maior|maximo` e `/web-sample/<familia>/<acabamento>`
+- Testes: `npm run verify`; `npm run test:db`; `npx playwright test` (Edge/Chrome + Supabase local); `CAPTURE_UI=1 npx playwright test e2e/visual.spec.ts`; `npm run build`.
+
+Última verificação registrada (18/12/2026): 111 testes unitários (15 arquivos), 18 de banco (3 arquivos), build ok, Playwright 22 passando + 1 pulado contra `next start`.
+
+---
+
+## 7. Próxima rodada — feedback visual do usuário (PLANEJADA, NÃO IMPLEMENTADA)
+
+O usuário testou o PDF/página no app com o cartão “Lanchonete do Gordão” em vários modelos (Apetite, Urbano, Café, Técnico etc.), no preset **Máximo**, e reportou 5 problemas com capturas:
+
+1. **Vão em branco nas capas:** o conteúdo (imagem + título + descrição) fica em cima, os botões/informações/rodapé ficam embaixo e sobra um vazio grande no meio (Apetite, Urbano, Café e outros). O Apetite piora porque a foto é `position:absolute` (760 px) e o corpo usa `padding-top: 600px` + `margin-top:auto` na identidade, desacoplando imagem e conteúdo. Mesmo com tudo em Máximo ainda sobra espaço; o espaço deve ser preenchido “descendo o resto do conteúdo”/“a parte de cima pode abaixar um pouco”.
+2. **Cards do catálogo altos demais:** altura fixa de item por preset (360/430/460 px) aplicada a todos os cards, mesmo com 2–3 linhas de texto; sobra padding/vazio interno enorme (variantes `cards` e `bold`, ex.: Apetite e Técnico). “Os cards devem ocupar o espaço de conteúdo dentro deles, e não expandir além da conta.”
+3. **Foto saindo do quadro no preview:** ao aumentar o zoom/ajustar a imagem no Técnico, ela escapa do espaço dedicado no preview; alguns wrappers de hero não têm `overflow: hidden` para o `transform: scale(zoom)`.
+4. **Ajuste sem preview ao vivo:** no modal de ajuste só se vê o recorte da foto, não o cartão atualizando junto; o usuário precisa ver o preview simultaneamente durante o arrasto/zoom.
+5. **Logo não quadrado com espaço interno:** logos largos dentro de quadros quadrados fixos com padding + `object-fit: contain` ficam pequenos e com área vazia ao redor (no thumbnail do editor e nos modelos). O logo deve preencher o quadro sem distorcer.
+
+### Decisões aprovadas pelo usuário (respostas ao questionário)
+
+- **Capa sem vão:** **Herói flexível** — a área da imagem/herói cresce até um teto para ocupar a sobra; título, descrição e botões descem juntos, sem vão no meio. No conteúdo máximo (teste de estresse) o herói encolhe até o tamanho mínimo atual.
+- **Logo não quadrado:** **Cortar para preencher** — usar `object-fit: cover` com `width/height: 100%` nos quadros do logo (editor e 12 modelos), sem padding interno; sem distorção (pode recortar bordas do logo, escolha consciente do usuário). Monograma continua quando não há logo.
+
+### Plano de execução detalhado
+
+#### A. Capas fluidas nas 12 famílias (PDF + preview usam o mesmo CSS)
+- Trocar alturas fixas de herói por área flexível: `flex: 1 1 auto`, `min-height` = tamanho atual (seguro para o estresse máximo), `max-height`/teto por família (absorve a sobra). Remover o `margin-top:auto` do bloco `.bottom` como único distribuidor (manter apenas como fallback); identidade e ações descem junto com o herói, sem vão central.
+- **Apetite:** sair de foto absoluta + `padding-top: 600px` + `margin-top:auto` da identidade para layout em fluxo (flex/grade): palco da foto flexível (min ~420 px, max ~920 px), fade encontrando o conteúdo, identidade e bottom logo abaixo; vale para 1 e 2 colunas.
+- **Formas fixas** (Noir oval, Delicado orgânico, Cristal recorte, Confiança faixa, Bairro círculo, Editorial arco, Forno círculo, Café polaroid): crescer o palco e escalar a forma proporcionalmente até um teto, mantendo composição e sem estourar no conteúdo máximo.
+- **Testes:** manter a matriz de estresse 48 modelos × 3 presets; criar fixture de **conteúdo curto no preset Máximo** (ex.: 5 botões + catálogo, descrição curta, como o cartão do usuário) e verificar em todas as famílias que não há vão excessivo entre identidade e ações, que o rodapé respeita a margem e que o layout continua sem estouro. QA visual das 12 capas.
+
+#### B. Catálogo com altura real do conteúdo
+- CSS: remover `height` fixa de `.tp-item` e o `calc(var(--catalog-item-height) - 10px)` do variant `cards`; padding vertical enxuto; altura automática com mínimo suficiente para foto (88 px) / preço + CTA; barras laterais do variant `bold` acompanhando o conteúdo; margem dos cards sem compensação de altura fixa.
+- **Planejador:** estimativa de altura **por item** (linhas de nome/descrição conforme largura disponível, variante, preset e fonte conservadora — incluindo Sora), paginando pela soma real; fallback seguro para não estourar. Atualizar `layout-spec.ts`/`planner.ts`/`render-model.ts` e testes de contagem de páginas.
+- **Testes:** cartões com poucas linhas não podem ter sobra interna grande (verificação de altura do card vs. altura do conteúdo); conteúdo máximo de 160 caracteres continua sem corte/estouro em 48 modelos × 3 presets; atualizar `planner.test.ts`, `render-model.test.ts`, `layout.spec.ts`, `pdf-matrix.spec.ts`.
+
+#### C. Ajuste de foto com preview ao vivo e imagem contida
+- Auditar os 12 wrappers de foto de capa e garantir `overflow: hidden` + contenção do `transform: scale(zoom)` dentro do espaço dedicado (corrige o vazamento no Técnico e evita regressão nos demais).
+- **Desktop:** ajuste inline na aba Identidade (arrastar/setas + zoom abaixo de Imagens), sem modal cobrindo o palco; o preview à direita atualiza ao vivo. Escolher do banco/upload continua em modal; ao confirmar, fecha e abre o ajuste inline.
+- **Celular:** onde o preview não fica ao lado, abrir o ajuste com um preview compacto do cartão acima dos controles, sincronizado ao vivo.
+- Atualizar `editor-tweaks.spec.ts` e `upload.spec.ts` para o novo fluxo; manter teclado/Esc/remoção.
+
+#### D. Logo ocupando o quadro (recorte central)
+- Remover padding interno dos quadros de logo nas 12 famílias e no thumbnail do editor; usar `object-fit: cover` com `width/height: 100%` (sem distorção; recorte central). Para logos muito largos, o recorte corta laterais conforme decisão do usuário; `overflow: hidden` no wrapper.
+- **Teste:** enviar logo largo real e conferir no editor e nos modelos que a imagem preenche o quadro (sem faixa interna) e mantém a proporção sem distorção; monograma continua quando não há logo.
+
+#### E. Validação e fechamento da próxima rodada
+- `npm run verify`, `npm run test:db`, `npm run build`.
+- Matriz de layout: estresse máximo 48 × 3 + fixture curto em Máximo (todas as famílias/finishes); matriz de PDF 48/48.
+- E2E de editor/upload/jornada e suíte completa contra `next start`.
+- Regenerar capturas `docs/screenshots/`, miniaturas `public/gallery/`, exemplos `docs/examples/` e atualizar `README.md`/`RELATORIO.md`; commit e push.
+
+### Arquivos que devem ser tocados na próxima rodada
+- `src/templates/families/families.css` e `src/templates/families/*/index.tsx` (capas fluidas, heróis, logos cover, overflow de imagens), `editorial.module.css`.
+- `src/templates/styles/document.css` (itens do catálogo auto-height, variants cards/bold/menu/linen).
+- `src/templates/layout-spec.ts`, `src/templates/planner.ts`, `src/templates/render-model.ts` (estimativa/paginação variável), `src/templates/text-scale.ts` (se remover `--catalog-item-height`).
+- `src/templates/fixtures/sample-cards.ts` (fixture de conteúdo curto em Máximo).
+- `src/features/editor/panels/identity-panel.tsx`, `photo-dialog.tsx`, `cover-photo-adjuster.tsx`, possivelmente `preview-stage.tsx`/`editor-app.tsx` (ajuste inline e preview).
+- `tests/` e `e2e/` correspondentes; `README.md`, `RELATORIO.md`, `planejamento.md`; `docs/screenshots`, `public/gallery`, `docs/examples`.
+
+---
+
+## 8. Decisões operacionais e cuidados para continuar em outro computador
+
+- **Segredos:** `.env.local`, `.superpowers/`, logs, `.next/`, `test-results/`, `node_modules/` não são versionados. No novo computador, copiar `.env.example` para `.env.local` e preencher as chaves do Supabase local/hospedado + `PDF_RENDER_SECRET` (ver README seção 3).
+- **Banco:** as migrações SQL em `supabase/migrations/` criam tabelas, RLS, triggers, bucket privado `card-assets` e políticas; no local rodar `npx supabase db reset`; no hospedado `npx supabase link` + `npx supabase db push`.
+- **Supabase local instável:** se `fetch failed` em testes de Auth/DB, conferir Docker/`npx supabase start` e reexecutar; é transitório (aconteceu uma vez na suíte completa, passou na reexecução).
+- **Playwright:** configurado para canal `msedge`, com `webServer` `npm run dev` e `reuseExistingServer: true`; para testar produção, subir `next start` na porta 3000 com `ENABLE_SAMPLE_RENDER=1` (amostras) e rodar `npx playwright test`.
+- **Trabalho direto em `main`:** decisão mantida; commits por checkpoint; usuário pediu push para `https://github.com/josemelao/virtual-card`.
+- **Histórico detalhado de commits/testes:** ver `RELATORIO.md` (seções 8–10) e `README.md`.
