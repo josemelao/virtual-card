@@ -12,8 +12,8 @@ import { Spinner } from '@/components/ui/spinner';
 import type { Segment } from '@/features/cards/schema';
 import { SEGMENT_LABELS } from '@/features/cards/schema';
 import { cn } from '@/lib/utils';
-import { getFamily, listGalleryModels, UNIVERSE_LABELS, type GalleryModel } from '@/templates/registry';
-import type { FinishSummary } from '@/templates/types';
+import { listFamilies, UNIVERSE_LABELS } from '@/templates/registry';
+import type { FamilyDefinition } from '@/templates/types';
 
 const SEGMENT_OPTIONS: { id: Segment; description: string; icon: typeof Sparkles }[] = [
   { id: 'beauty', description: 'Manicure, salão, barbearia, maquiagem', icon: Sparkles },
@@ -25,19 +25,19 @@ const SEGMENT_OPTIONS: { id: Segment; description: string; icon: typeof Sparkles
 export function NewCardWizard() {
   const router = useRouter();
   const [segment, setSegment] = useState<Segment | null>(null);
-  const [selected, setSelected] = useState<GalleryModel | null>(null);
+  const [selected, setSelected] = useState<FamilyDefinition | null>(null);
   const [finishKey, setFinishKey] = useState<string>('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const models = useMemo(() => (segment ? listGalleryModels(segment) : []), [segment]);
-  const selectedFamily = selected ? getFamily(selected.familyKey) : undefined;
-  const activeFinish = selectedFamily?.finishes.find((finish) => finish.key === finishKey) ?? selectedFamily?.finishes[0];
-  const activeLabel = selectedFamily && activeFinish ? `${selectedFamily.name} ${activeFinish.name}` : '';
+  const families = useMemo(() => (segment ? listFamilies(segment) : []), [segment]);
+  const suggestedUniverse = segment && segment !== 'other' ? segment : null;
+  const activeFinish = selected?.finishes.find((finish) => finish.key === finishKey) ?? selected?.finishes[0];
+  const activeLabel = selected && activeFinish ? `${selected.name} ${activeFinish.name}` : '';
 
-  function openModel(model: GalleryModel) {
-    setSelected(model);
-    setFinishKey(model.finishKey);
+  function openFamily(family: FamilyDefinition) {
+    setSelected(family);
+    setFinishKey(family.finishes[0].key);
     setError(null);
   }
 
@@ -54,7 +54,7 @@ export function NewCardWizard() {
     setCreating(true);
     setError(null);
     try {
-      const result = await createCardAction({ segment, familyKey: selected.familyKey, finishKey });
+      const result = await createCardAction({ segment, familyKey: selected.key, finishKey });
       if (!result.ok) {
         setError(result.error);
         // Destrava o modal para a pessoa tentar outro modelo, fechar ou tentar de novo.
@@ -80,7 +80,7 @@ export function NewCardWizard() {
           Primeiro, para quem é o seu cartão?
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">
-          Escolha o ramo do seu negócio. A gente separa os modelos com a sua cara — mas você pode usar qualquer um dos 48.
+          Escolha o ramo do seu negócio. A gente separa os modelos com a sua cara — mas você pode usar qualquer um dos 12.
         </p>
       </div>
 
@@ -131,65 +131,67 @@ export function NewCardWizard() {
             <div>
               <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Passo 2 de 2</p>
               <h2 id="models-title" className="mt-1.5 font-display text-[30px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
-                Escolha um modelo para começar
+                Escolha uma família de layout
               </h2>
               <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
                 {segment === 'other'
-                  ? 'Todos os modelos estão liberados. Toque em um para ver de perto e escolher o acabamento.'
-                  : `Os sugeridos para ${UNIVERSE_LABELS[segment].toLowerCase()} aparecem primeiro. Toque em um para ver de perto e escolher o acabamento.`}
+                  ? 'Todos os modelos estão liberados. Toque em uma família para ver de perto e escolher entre os 4 acabamentos.'
+                  : `As sugeridas para ${UNIVERSE_LABELS[segment].toLowerCase()} aparecem primeiro. Toque em uma família para ver de perto e escolher entre os 4 acabamentos.`}
               </p>
             </div>
             <Badge tone="outline" className="shrink-0 px-3 py-1.5">
-              {models.length} modelos
+              {families.length} famílias
             </Badge>
           </div>
 
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-            {models.map((model) => (
-              <li key={model.id} className="min-w-0">
-                <button
-                  type="button"
-                  onClick={() => openModel(model)}
-                  className="group block w-full text-left"
-                  aria-label={`Ver modelo ${model.familyName} ${model.finishName}`}
-                >
-                  <span className="relative block overflow-hidden rounded-[22px] border border-line bg-paper-strong shadow-[0_14px_30px_-22px_rgba(30,27,23,0.5)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_22px_40px_-22px_rgba(30,27,23,0.55)]">
-                    <img
-                      src={model.thumbnail}
-                      alt={`Prévia do modelo ${model.familyName} ${model.finishName}`}
-                      width={540}
-                      height={960}
-                      loading="lazy"
-                      className="aspect-[9/16] w-full object-cover"
-                    />
-                    {model.suggested && (
-                      <span className="absolute left-2.5 top-2.5 rounded-full bg-sun px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink shadow-sm">
-                        Sugerido
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+            {families.map((family) => {
+              const suggested = suggestedUniverse !== null && family.universe === suggestedUniverse;
+              const previewFinish = family.finishes[0];
+              return (
+                <li key={family.key} className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => openFamily(family)}
+                    className="group block w-full text-left"
+                    aria-label={`Ver modelo ${family.name}`}
+                  >
+                    <span className="relative block overflow-hidden rounded-[22px] border border-line bg-paper-strong shadow-[0_14px_30px_-22px_rgba(30,27,23,0.5)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_22px_40px_-22px_rgba(30,27,23,0.55)]">
+                      <img
+                        src={`/gallery/${family.key}--${previewFinish.key}.webp`}
+                        alt={`Prévia do modelo ${family.name}`}
+                        width={540}
+                        height={960}
+                        loading="lazy"
+                        className="aspect-[9/16] w-full object-cover"
+                      />
+                      {suggested && (
+                        <span className="absolute left-2.5 top-2.5 rounded-full bg-sun px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink shadow-sm">
+                          Sugerido
+                        </span>
+                      )}
+                      <span className="absolute inset-x-2.5 bottom-2.5 flex h-9 translate-y-1 items-center justify-center gap-1 rounded-full bg-surface/95 text-[12.5px] font-bold text-ink opacity-0 shadow-sm backdrop-blur transition duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+                        Ver de perto <ArrowRight className="size-3.5" aria-hidden="true" />
                       </span>
-                    )}
-                    <span className="absolute inset-x-2.5 bottom-2.5 flex h-9 translate-y-1 items-center justify-center gap-1 rounded-full bg-surface/95 text-[12.5px] font-bold text-ink opacity-0 shadow-sm backdrop-blur transition duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-                      Ver de perto <ArrowRight className="size-3.5" aria-hidden="true" />
                     </span>
-                  </span>
-                  <span className="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
-                    <span className="truncate text-[14px] font-bold text-ink">{model.familyName}</span>
-                    <span className="shrink-0 text-[12px] font-medium text-muted">{model.finishName}</span>
-                  </span>
-                  <span className="mt-0.5 line-clamp-2 block px-0.5 text-[12px] leading-snug text-muted">{model.tagline}</span>
-                </button>
-              </li>
-            ))}
+                    <span className="mt-2.5 block truncate px-0.5 text-[14px] font-bold text-ink">{family.name}</span>
+                    <span className="mt-0.5 line-clamp-2 block px-0.5 text-[12px] leading-snug text-muted">{family.tagline}</span>
+                    <span className="mt-1 block px-0.5 text-[11px] font-semibold text-muted">4 acabamentos</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
 
       <Dialog open={Boolean(selected)} onOpenChange={closeModal}>
         <DialogContent className="max-w-3xl overflow-hidden p-0 sm:p-0">
-          {selected && selectedFamily && activeFinish && (
+          {selected && activeFinish && (
             <div className="grid md:grid-cols-[292px_minmax(0,1fr)]">
               <div className="flex items-center justify-center bg-[#EAE2D6] p-6 sm:p-8">
                 <img
-                  src={`/gallery/${selectedFamily.key}--${activeFinish.key}.webp`}
+                  src={`/gallery/${selected.key}--${activeFinish.key}.webp`}
                   alt={`Prévia do modelo ${activeLabel}`}
                   width={540}
                   height={960}
@@ -199,20 +201,20 @@ export function NewCardWizard() {
 
               <div className="p-6 sm:p-7 md:pl-6">
                 <p className="pr-8 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-                  {UNIVERSE_LABELS[selectedFamily.universe]} · {activeFinish.name}
+                  {UNIVERSE_LABELS[selected.universe]} · {activeFinish.name}
                 </p>
-                <DialogTitle className="mt-2 pr-8 text-[30px] sm:text-[34px]">{selectedFamily.name}</DialogTitle>
-                <DialogDescription className="mt-1.5">{selectedFamily.tagline}</DialogDescription>
+                <DialogTitle className="mt-2 pr-8 text-[30px] sm:text-[34px]">{selected.name}</DialogTitle>
+                <DialogDescription className="mt-1.5">{selected.tagline}</DialogDescription>
 
-                <p className="mt-4 text-sm leading-relaxed text-ink/85">{selectedFamily.description}</p>
+                <p className="mt-4 text-sm leading-relaxed text-ink/85">{selected.description}</p>
                 <p className="mt-3 text-[13px] leading-relaxed text-muted">
-                  <strong className="font-semibold text-ink">Combina com:</strong> {selectedFamily.bestFor}
+                  <strong className="font-semibold text-ink">Combina com:</strong> {selected.bestFor}
                 </p>
 
                 <div className="mt-6">
                   <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">Acabamento</p>
                   <div className="mt-2.5 grid grid-cols-2 gap-2">
-                    {selectedFamily.finishes.map((finish: FinishSummary) => {
+                    {selected.finishes.map((finish) => {
                       const active = finish.key === activeFinish.key;
                       return (
                         <button
@@ -227,8 +229,8 @@ export function NewCardWizard() {
                           )}
                         >
                           <span
-                            className="size-6 shrink-0 rounded-full border border-ink/10"
-                            style={{ background: `linear-gradient(135deg, ${finish.swatch[0]} 0 48%, ${finish.swatch[1]} 48% 78%, ${finish.swatch[2]} 78% 100%)` }}
+                            className="size-6 shrink-0 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)] ring-1 ring-inset ring-ink/10"
+                            style={{ background: `linear-gradient(135deg, ${finish.swatch[0]} 0%, ${finish.swatch[1]} 50%, ${finish.swatch[2]} 100%)` }}
                             aria-hidden="true"
                           />
                           <span className="truncate">{finish.name}</span>
@@ -249,7 +251,7 @@ export function NewCardWizard() {
                     {creating ? <Spinner label="Criando cartão" /> : <ArrowRight aria-hidden="true" />}
                     {creating ? 'Preparando seu editor…' : 'Usar este modelo'}
                   </Button>
-                  <p className="text-center text-[11.5px] text-muted">Você poderá trocar de modelo e acabamento quando quiser, sem perder o conteúdo.</p>
+                  <p className="text-center text-[11.5px] text-muted">Você poderá trocar de família e acabamento quando quiser, sem perder o conteúdo.</p>
                 </div>
               </div>
             </div>

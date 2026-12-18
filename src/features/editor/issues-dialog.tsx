@@ -24,7 +24,7 @@ export function IssuesDialog({
         </div>
         <DialogTitle className="mt-4">Falta pouco para gerar o PDF</DialogTitle>
         <DialogDescription>
-          Encontramos {issues.length === 1 ? 'um ponto para ajustar' : `${issues.length} pontos para ajustar`}. Corrija e toque em “Baixar PDF” de novo.
+          Encontramos {issues.length === 1 ? 'um ponto para ajustar' : `${issues.length} pontos para ajustar`}. Corrija e toque em “Baixar PDF” de novo. Todo botão ligado precisa estar preenchido — se você não usa um botão, desligue-o na aba Botões.
         </DialogDescription>
 
         <ul className="mt-5 space-y-2.5">

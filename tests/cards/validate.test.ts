@@ -131,6 +131,11 @@ describe('esquema e padrões', () => {
     expect(SEGMENTS).toEqual(['beauty', 'services', 'food', 'other']);
   });
 
+  it('começa com apenas o WhatsApp ligado por padrão', () => {
+    const content = createEmptyContent('beauty');
+    expect(content.actions.filter((action) => action.enabled).map((action) => action.type)).toEqual(['whatsapp']);
+  });
+
   it('rejeita mais de 5 botões ativos', () => {
     const content = validContent();
     content.actions = content.actions.map((action, index) => ({ ...action, enabled: index < 6 }));

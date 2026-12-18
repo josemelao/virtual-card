@@ -19,7 +19,7 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
   try {
     await page.goto('/cartoes/novo');
     await page.getByRole('button', { name: /Beleza e estética/ }).click();
-    await page.getByRole('button', { name: 'Ver modelo Editorial Marfim' }).click();
+    await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Usar este modelo' }).click();
     await page.waitForURL(/\/cartoes\/[0-9a-f-]{36}$/, { timeout: 30_000 });
 
@@ -64,7 +64,6 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     // Gera um PDF real com as imagens enviadas (o render usa service role e precisa assinar os arquivos do cartão).
     await page.getByRole('tab', { name: 'Botões' }).click();
     await page.locator('#action-whatsapp-value').fill('(11) 98765-4321');
-    await page.locator('#action-instagram-value').fill('@atelie.upload');
     await page.getByRole('tab', { name: 'Informações' }).click();
     await page.locator('#info-address').fill('Rua das Flores, 123 · Centro');
     await expect(page.getByText(/Salvo às|Tudo salvo/)).toBeVisible({ timeout: 15_000 });

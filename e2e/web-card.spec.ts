@@ -68,7 +68,7 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     // ---------------------------------------------------------------- criar cartão
     await page.goto('/cartoes/novo');
     await page.getByRole('button', { name: /Beleza e estética/ }).click();
-    await page.getByRole('button', { name: 'Ver modelo Editorial Marfim' }).click();
+    await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Usar este modelo' }).click();
     await page.waitForURL(/\/cartoes\/[0-9a-f-]{36}$/, { timeout: 30_000 });
     const cardId = new URL(page.url()).pathname.split('/').pop()!;
@@ -80,7 +80,9 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
 
     await page.getByRole('tab', { name: 'Botões' }).click();
     await page.locator('#action-whatsapp-value').fill('(11) 98765-4321');
+    await page.getByRole('switch', { name: 'Ativar botão Instagram' }).click();
     await page.locator('#action-instagram-value').fill('@studio.aurora');
+    await page.getByRole('switch', { name: 'Ativar botão Localização' }).click();
 
     await page.getByRole('tab', { name: 'Informações' }).click();
     await page.locator('#info-address').fill('Rua das Flores, 123 · Centro');

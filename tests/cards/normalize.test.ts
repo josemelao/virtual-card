@@ -42,6 +42,6 @@ describe('parseStoredContent', () => {
     }));
     const parsed = parseStoredContent('beauty', { businessName: 'X', actions: tooManyActions });
     expect(parsed.businessName).toBe('');
-    expect(parsed.actions.filter((action) => action.enabled)).toHaveLength(3);
+    expect(parsed.actions.filter((action) => action.enabled)).toHaveLength(1);
   });
 });

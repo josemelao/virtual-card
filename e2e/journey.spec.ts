@@ -70,9 +70,9 @@ test.describe.serial('Jornada completa do lojista', () => {
     await page.getByRole('button', { name: /Beleza e estética/ }).click();
 
     const modelButtons = page.getByRole('button', { name: /^Ver modelo / });
-    await expect(modelButtons).toHaveCount(48);
+    await expect(modelButtons).toHaveCount(12);
 
-    await page.getByRole('button', { name: 'Ver modelo Editorial Marfim' }).click();
+    await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('heading', { name: 'Editorial' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Rosé', exact: true }).click();
@@ -86,6 +86,16 @@ test.describe.serial('Jornada completa do lojista', () => {
     await expect(page.getByRole('tab', { name: 'Modelo' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByText('Prévia ao vivo')).toBeVisible();
     await expect(page.getByText(/Capa · 1 de 1/)).toBeVisible();
+    await expect(page.getByRole('tab')).toHaveText(['Modelo', 'Identidade', 'Informações', 'Botões', 'Catálogo']);
+
+    // Acabamentos aparecem só como paletas (sem nome cortado); o selecionado aparece no cabeçalho.
+    await expect(page.getByRole('button', { name: /^Acabamento / })).toHaveCount(4);
+    await expect(page.getByRole('button', { name: 'Acabamento Rosé' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Selecionado: Rosé')).toBeVisible();
+    await page.getByRole('button', { name: 'Acabamento Marfim' }).click();
+    await expect(page.getByText('Selecionado: Marfim')).toBeVisible();
+    await page.getByRole('button', { name: 'Acabamento Rosé' }).click();
+    await expect(page.getByText('Selecionado: Rosé')).toBeVisible();
 
     // Identidade
     await page.getByRole('tab', { name: 'Identidade' }).click();
@@ -102,18 +112,24 @@ test.describe.serial('Jornada completa do lojista', () => {
     await expect(page.locator('#identity-name')).toHaveValue('Studio Aurora');
     await expect(page.locator('#identity-category')).toHaveValue('Manicure & Estética');
 
-    // Botões: WhatsApp válido, Instagram ainda vazio e endereço vazio -> validação bloqueia o PDF.
+    // Botões: por padrão só o WhatsApp vem ligado; Instagram e Localização começam desligados.
     await page.getByRole('tab', { name: 'Botões' }).click();
-    await page.locator('#action-whatsapp-value').fill('(11) 98765-4321');
-    await page.getByRole('button', { name: /Baixar PDF/ }).click();
+    await expect(page.getByRole('switch', { name: 'Ativar botão WhatsApp' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('switch', { name: 'Ativar botão Instagram' })).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('switch', { name: 'Ativar botão Localização' })).toHaveAttribute('aria-checked', 'false');
 
+    // WhatsApp ainda vazio -> validação bloqueia o PDF e explica que botões desligados não entram.
+    await page.getByRole('button', { name: /Baixar PDF/ }).click();
     const issuesDialog = page.getByRole('dialog', { name: /Falta pouco para gerar o PDF/ });
     await expect(issuesDialog).toBeVisible();
-    await expect(issuesDialog.getByText(/Instagram/)).toBeVisible();
-    await expect(issuesDialog.getByText(/endereço/i)).toBeVisible();
+    await expect(issuesDialog.getByText(/Informe um número de telefone com DDD/)).toBeVisible();
+    await expect(issuesDialog.getByText(/Todo botão ligado precisa estar preenchido/)).toBeVisible();
+    await expect(issuesDialog.getByText(/Instagram/)).toHaveCount(0);
     await issuesDialog.getByRole('button', { name: 'Fechar', exact: true }).last().click();
 
-    // Corrige Instagram e endereço.
+    // Corrige WhatsApp e liga o Instagram (com valor válido).
+    await page.locator('#action-whatsapp-value').fill('(11) 98765-4321');
+    await page.getByRole('switch', { name: 'Ativar botão Instagram' }).click();
     await page.locator('#action-instagram-value').fill('@studio.aurora');
     await page.getByRole('tab', { name: 'Informações' }).click();
     await page.locator('#info-address').fill('Rua das Flores, 123 · Centro');
@@ -197,6 +213,14 @@ test.describe.serial('Jornada completa do lojista', () => {
     await page.goto('/cartoes');
     await expect(page.getByRole('heading', { level: 2, name: 'Studio Aurora', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Editar Studio Aurora' }).first()).toBeVisible();
+
+    // O card "Criar outro cartão" acompanha só a altura do preview (9:16), não a do cartão inteiro.
+    const coverBox = await page.locator('article[aria-label="Studio Aurora"]').first().locator('[data-card-cover]').boundingBox();
+    const newTileBox = await page.getByRole('link', { name: /Criar outro cartão/ }).boundingBox();
+    expect(coverBox && newTileBox).toBeTruthy();
+    expect(Math.abs(newTileBox!.height - coverBox!.height)).toBeLessThanOrEqual(2);
+    expect(newTileBox!.width / newTileBox!.height).toBeGreaterThan(0.54);
+    expect(newTileBox!.width / newTileBox!.height).toBeLessThan(0.58);
 
     await page.getByRole('button', { name: 'Duplicar Studio Aurora', exact: true }).click();
     await expect(page.getByText(/Cópia criada!/)).toBeVisible({ timeout: 15_000 });

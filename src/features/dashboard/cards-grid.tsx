@@ -89,7 +89,7 @@ function CardCoverPreview({ card, assetUrls }: { card: CardRecord; assetUrls: Re
   const coverPage = model.pages[0];
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-line bg-paper-strong shadow-[0_16px_34px_-24px_rgba(30,27,23,0.55)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(30,27,23,0.6)]">
+    <div className="relative overflow-hidden rounded-[22px] border border-line bg-paper-strong shadow-[0_16px_34px_-24px_rgba(30,27,23,0.55)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(30,27,23,0.6)]" data-card-cover>
       <ScaledPage fit="width">
         <RenderPage family={family} model={model} page={coverPage} />
       </ScaledPage>
@@ -269,12 +269,12 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
         <li className="min-w-0">
           <Link
             href="/cartoes/novo"
-            className="flex h-full min-h-[300px] flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-line bg-surface/40 px-5 text-center transition hover:border-accent/50 hover:bg-surface/80"
+            className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 self-start rounded-[22px] border border-dashed border-line bg-surface/40 px-4 text-center transition hover:border-accent/50 hover:bg-surface/80"
           >
             <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent">
               <Plus className="size-5" aria-hidden="true" />
             </span>
-            <span className="mt-1 font-display text-[20px] font-semibold text-ink">Criar outro cartão</span>
+            <span className="mt-1 font-display text-[20px] font-semibold leading-tight text-ink">Criar outro cartão</span>
             <span className="max-w-[24ch] text-[12.5px] leading-relaxed text-muted">Para outra promoção, outra marca ou outro negócio.</span>
           </Link>
         </li>

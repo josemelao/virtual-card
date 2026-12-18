@@ -20,8 +20,8 @@ export const DEFAULT_ACTION_LABELS: Record<ActionType, string> = {
   custom: 'Abrir link',
 };
 
-/** Quais botões vêm ligados por padrão num cartão novo. */
-const DEFAULT_ENABLED_ACTIONS: ActionType[] = ['whatsapp', 'instagram', 'location'];
+/** Quais botões vêm ligados por padrão num cartão novo (os demais ficam desligados e não bloqueiam o PDF). */
+const DEFAULT_ENABLED_ACTIONS: ActionType[] = ['whatsapp'];
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {

@@ -28,7 +28,7 @@ test('limite de 20 cartões mostra erro no modal e não trava a galeria', async 
     await signInViaUi(page, email, TEST_PASSWORD);
     await page.goto('/cartoes/novo');
     await page.getByRole('button', { name: /Beleza e estética/ }).click();
-    await page.getByRole('button', { name: 'Ver modelo Editorial Marfim' }).click();
+    await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();

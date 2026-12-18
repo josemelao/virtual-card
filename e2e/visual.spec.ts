@@ -44,14 +44,14 @@ test.describe('Captura visual', () => {
       await page.getByRole('button', { name: /Beleza e estética/ }).click();
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: join(screensDir, '04-galeria.png') });
-      await page.getByRole('button', { name: 'Ver modelo Urbano Mostarda' }).click();
+      await page.getByRole('button', { name: 'Ver modelo Urbano' }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await page.waitForTimeout(300);
       await page.screenshot({ path: join(screensDir, '05-modelo-modal.png') });
       await dialog.getByRole('button', { name: /Fechar/ }).last().click();
 
-      await page.getByRole('button', { name: 'Ver modelo Editorial Marfim' }).click();
+      await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Usar este modelo' }).click();
       await page.waitForURL(/\/cartoes\/[0-9a-f-]{36}$/, { timeout: 30_000 });
       await page.waitForLoadState('networkidle');
@@ -66,7 +66,9 @@ test.describe('Captura visual', () => {
 
       await page.getByRole('tab', { name: 'Botões' }).click();
       await page.locator('#action-whatsapp-value').fill('(11) 98765-4321');
+      await page.getByRole('switch', { name: 'Ativar botão Instagram' }).click();
       await page.locator('#action-instagram-value').fill('@studio.aurora');
+      await page.getByRole('switch', { name: 'Ativar botão Localização' }).click();
       await page.getByRole('tab', { name: 'Informações' }).click();
       await page.locator('#info-address').fill('Rua das Flores, 123 · Centro');
       await page.locator('#info-hours').fill('Seg a sáb · 9h às 19h');

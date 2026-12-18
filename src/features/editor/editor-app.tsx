@@ -45,9 +45,9 @@ type TabId = 'modelo' | 'identidade' | 'botoes' | 'catalogo' | 'informacoes';
 const TABS: { id: TabId; label: string; icon: typeof Palette }[] = [
   { id: 'modelo', label: 'Modelo', icon: Palette },
   { id: 'identidade', label: 'Identidade', icon: Store },
+  { id: 'informacoes', label: 'Informações', icon: Info },
   { id: 'botoes', label: 'Botões', icon: MousePointerClick },
   { id: 'catalogo', label: 'Catálogo', icon: BookOpen },
-  { id: 'informacoes', label: 'Informações', icon: Info },
 ];
 
 const SECTION_TAB: Record<ExportSection, TabId> = {
