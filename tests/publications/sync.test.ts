@@ -48,8 +48,13 @@ describe('sincronização rascunho × publicação', () => {
       },
       actions: content.actions.map((action) => ({ value: action.value, label: action.label, enabled: action.enabled, type: action.type })),
       coverPhoto: content.coverPhoto,
+      coverPhotoFocusX: content.coverPhotoFocusX,
+      coverPhotoFocusY: content.coverPhotoFocusY,
+      coverPhotoZoom: content.coverPhotoZoom,
       logo: content.logo,
       description: content.description,
+      signature: content.signature,
+      textScale: content.textScale,
       categoryLabel: content.categoryLabel,
       businessName: content.businessName,
     };

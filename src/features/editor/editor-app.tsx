@@ -358,7 +358,7 @@ export function EditorApp({
               aria-label="Ver Prévia do cartão"
             >
               <Smartphone aria-hidden="true" />
-              <span className="hidden sm:inline">Prévia</span>
+              <span>Prévia</span>
             </Button>
             <Button size="md" onClick={() => void downloadPdf()} disabled={downloading} className="px-4 sm:px-5">
               {downloading ? <Spinner className="size-[18px]" label="Gerando PDF" /> : <Download aria-hidden="true" />}
@@ -377,7 +377,7 @@ export function EditorApp({
         )}
       </header>
 
-      <main className="mx-auto grid max-w-[1500px] gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,540px)_minmax(0,1fr)]">
+      <main className="mx-auto grid max-w-[1240px] gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,46%)]">
         <div className="min-w-0">
           <div
             role="tablist"
@@ -397,7 +397,7 @@ export function EditorApp({
                   aria-controls="editor-panel"
                   onClick={() => changeTab(item.id)}
                   className={cn(
-                    'inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1 text-[10.5px] font-semibold leading-none transition sm:h-12 sm:text-[11.5px] xl:h-11 xl:flex-row xl:gap-1.5 xl:rounded-full xl:px-2 xl:text-[13px]',
+                    'inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1 text-[10.5px] font-semibold leading-none transition sm:h-12 sm:text-[11.5px] xl:h-12 xl:flex-row xl:gap-1.5 xl:rounded-full xl:px-1.5 xl:text-[12.5px]',
                     active ? 'bg-accent text-white shadow-[0_8px_16px_-10px_rgba(31,91,75,0.9)]' : 'text-muted hover:bg-ink/[0.05] hover:text-ink',
                   )}
                 >
@@ -427,6 +427,7 @@ export function EditorApp({
             {tab === 'identidade' && (
               <IdentityPanel
                 cardId={doc.id}
+                familyKey={family.key}
                 content={doc.content}
                 assetUrls={assetUrls}
                 update={update}
@@ -449,7 +450,7 @@ export function EditorApp({
           </section>
 
           <p className="mt-4 px-2 text-center text-xs leading-relaxed text-muted lg:hidden">
-            As alterações são salvas automaticamente. Toque em <strong className="font-semibold text-ink">PDF</strong> quando estiver pronto.
+            As alterações são salvas automaticamente. Toque em <strong className="font-semibold text-ink">Prévia</strong> para ver o cartão inteiro e em <strong className="font-semibold text-ink">PDF</strong> quando estiver pronto.
           </p>
         </div>
 

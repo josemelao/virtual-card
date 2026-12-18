@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Crosshair } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -141,7 +142,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
           <i className="f-tecnico__corner f-tecnico__corner--bl" aria-hidden="true" />
           <i className="f-tecnico__corner f-tecnico__corner--br" aria-hidden="true" />
           {cover.coverPhotoSrc ? (
-            <img className="f-tecnico__img" src={cover.coverPhotoSrc} alt="" />
+            <img className="f-tecnico__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
           ) : (
             <div className="f-tecnico__fallback">
               <span>{cover.monogram}</span>
@@ -163,7 +164,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
             </p>
           ) : null}
           <h1 className="f-tecnico__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-tecnico__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-tecnico__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-tecnico__bottom">

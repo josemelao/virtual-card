@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { TEXT_SCALES, type TextScale } from '@/features/cards/schema';
 import { PrintDocument } from '@/templates/print-document';
 import { buildSampleRecord, buildStressRecord, SAMPLE_ASSET_URLS } from '@/templates/fixtures/sample-cards';
 import { buildCardRenderModel } from '@/templates/render-model';
@@ -21,12 +22,12 @@ export default async function SampleRenderPage({
   searchParams,
 }: {
   params: Promise<{ family: string; finish: string }>;
-  searchParams: Promise<{ fixture?: string }>;
+  searchParams: Promise<{ fixture?: string; scale?: string; logo?: string; crop?: string }>;
 }) {
   if (!samplesEnabled()) notFound();
 
   const { family: familyKey, finish } = await params;
-  const { fixture } = await searchParams;
+  const { fixture, scale, logo, crop } = await searchParams;
   const family = getFamily(familyKey);
   if (!family || !family.finishes.some((item) => item.key === finish)) notFound();
 
@@ -34,6 +35,17 @@ export default async function SampleRenderPage({
     fixture === 'stress'
       ? buildStressRecord(family.universe, family.key, finish)
       : buildSampleRecord(family.universe, family.key, finish);
+  if (scale && (TEXT_SCALES as readonly string[]).includes(scale)) {
+    record.content.textScale = scale as TextScale;
+  }
+  if (logo === '1') {
+    record.content.logo = { path: 'sample/beauty-makeup.jpg', width: 700, height: 700 };
+  }
+  if (crop === '1') {
+    record.content.coverPhotoFocusX = 20;
+    record.content.coverPhotoFocusY = 80;
+    record.content.coverPhotoZoom = 1.8;
+  }
 
   const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
   return <PrintDocument family={family} model={model} />;

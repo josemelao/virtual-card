@@ -16,6 +16,27 @@ describe('getMonogram e rótulos', () => {
     expect(catalogCtaLabel('Menu')).toBe('Ver menu');
     expect(catalogCtaLabel('  ')).toBe('Ver catálogo');
   });
+
+  it('leva frase de assinatura, enquadramento da capa e escala de texto para o modelo', () => {
+    const record = buildSampleRecord('food', 'apetite', 'brasa');
+    const base = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+    expect(base.cover.signature).toBeNull();
+    expect(base.cover.coverPhotoFocus).toEqual({ x: 50, y: 50, zoom: 1 });
+    expect(base.textScale).toBe('padrao');
+
+    record.content.signature = 'Feito no capricho da Vila';
+    record.content.coverPhotoFocusX = 22;
+    record.content.coverPhotoFocusY = 78;
+    record.content.coverPhotoZoom = 1.6;
+    record.content.textScale = 'amplo';
+    const custom = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+    expect(custom.cover.signature).toBe('Feito no capricho da Vila');
+    expect(custom.cover.coverPhotoFocus).toEqual({ x: 22, y: 78, zoom: 1.6 });
+    expect(custom.textScale).toBe('amplo');
+
+    record.content.signature = '';
+    expect(buildCardRenderModel(record, SAMPLE_ASSET_URLS).cover.signature).toBe('');
+  });
 });
 
 describe('buildCardRenderModel', () => {

@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { resolveSignature } from '@/templates/signatures';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -116,6 +118,7 @@ function getFinish(key: string): TemplateFinish {
 
 function CafeCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
+  const signature = resolveSignature('cafe', cover.signature);
   return (
     <PageFrame id="capa" className={`f-page f-cafe tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
       <div className="f-cafe__rings" aria-hidden="true">
@@ -134,7 +137,7 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
             )}
             <span className="f-cafe__toplabel">
               <b>Cartão digital</b>
-              <small>feito com calma</small>
+              {signature ? <small>{signature}</small> : null}
             </span>
           </div>
           <span className="f-cafe__topstars" aria-hidden="true">
@@ -148,7 +151,7 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
             <span className="f-cafe__tape" aria-hidden="true" />
             <div className="f-cafe__photo">
               {cover.coverPhotoSrc ? (
-                <img src={cover.coverPhotoSrc} alt="" />
+                <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
               ) : (
                 <div className="f-cafe__fallback">
                   <span>{cover.monogram}</span>
@@ -164,7 +167,7 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
         <div className="f-cafe__identity">
           {cover.categoryLabel ? <p className="f-cafe__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-cafe__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-cafe__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-cafe__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-cafe__bottom">

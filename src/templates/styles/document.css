@@ -88,6 +88,16 @@
   line-clamp: 3;
 }
 
+/* Descrição da capa: nunca corta antes de 3 linhas (comporta os 120 caracteres). */
+.tp-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 /* Pré-visualização no editor: a página real é reduzida por transform. */
 .pdf-preview-frame {
   position: relative;
@@ -139,7 +149,7 @@
 
 .tp-eyebrow {
   font-family: var(--font-body), "Manrope", sans-serif;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.16em;
@@ -158,7 +168,7 @@
   border-top: 1.5px solid var(--line);
   color: var(--muted);
   font-family: var(--font-body), sans-serif;
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.1em;
@@ -610,7 +620,7 @@ img.tp-store__logo {
 
 .tp-item__desc {
   font-family: var(--font-body), sans-serif;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.3;
   color: var(--ink-soft);
@@ -628,7 +638,7 @@ img.tp-store__logo {
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--font-body), sans-serif;
-  font-size: 17px;
+  font-size: calc(17px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;

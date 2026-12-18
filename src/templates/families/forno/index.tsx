@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Flame } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -142,7 +143,7 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
           <div className="f-forno__dashring" aria-hidden="true" />
           <div className="f-forno__circle">
             {cover.coverPhotoSrc ? (
-              <img src={cover.coverPhotoSrc} alt="" />
+              <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
               <div className="f-forno__fallback">
                 <span>{cover.monogram}</span>
@@ -157,7 +158,7 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
         <div className="f-forno__identity">
           {cover.categoryLabel ? <p className="f-forno__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-forno__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-forno__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-forno__desc tp-desc">{cover.description}</p> : null}
           <p className="f-forno__script" aria-hidden="true">
             feito no forno, para dividir à mesa
           </p>

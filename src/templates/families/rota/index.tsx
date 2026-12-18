@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -146,7 +147,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
           <div className="f-rota__photoBack" aria-hidden="true" />
           <div className="f-rota__photo">
             {cover.coverPhotoSrc ? (
-              <img src={cover.coverPhotoSrc} alt="" />
+              <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
               <div className="f-rota__fallback">
                 <span>{cover.monogram}</span>
@@ -163,7 +164,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
             </p>
           ) : null}
           <h1 className="f-rota__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-rota__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-rota__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-rota__bottom">

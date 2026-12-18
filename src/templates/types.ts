@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from 'react';
-import type { ActionType, Segment } from '@/features/cards/schema';
+import type { ActionType, Segment, TextScale } from '@/features/cards/schema';
 
 export type Universe = 'beauty' | 'services' | 'food';
 
@@ -32,13 +32,25 @@ export interface CatalogCta {
   label: string;
 }
 
+export interface CoverPhotoFocus {
+  /** Ponto focal horizontal (0–100) usado como object-position. */
+  x: number;
+  /** Ponto focal vertical (0–100). */
+  y: number;
+  /** Zoom aplicado sobre a foto (1 = sem zoom). */
+  zoom: number;
+}
+
 export interface CoverModel {
   businessName: string;
   categoryLabel: string;
   description: string;
+  /** null = frase padrão da família; "" = escondida; texto = personalizada. */
+  signature: string | null;
   monogram: string;
   logoSrc: string | null;
   coverPhotoSrc: string | null;
+  coverPhotoFocus: CoverPhotoFocus;
   actions: RenderAction[];
   catalogCta: CatalogCta | null;
   hours: string;
@@ -111,6 +123,7 @@ export interface CardRenderModel {
   familyKey: string;
   finishKey: string;
   segment: Segment;
+  textScale: TextScale;
   cover: CoverModel;
   pages: CardPageModel[];
   totalPages: number;

@@ -16,10 +16,14 @@ export type ActionType = (typeof ACTION_TYPES)[number];
 export const CATALOG_VERBS = ['agendar', 'pedir'] as const;
 export type CatalogVerb = (typeof CATALOG_VERBS)[number];
 
+export const TEXT_SCALES = ['compacto', 'padrao', 'amplo'] as const;
+export type TextScale = (typeof TEXT_SCALES)[number];
+
 export const LIMITS = {
   businessName: 40,
   categoryLabel: 28,
   description: 120,
+  signature: 40,
   textLine: 80,
   address: 120,
   notes: 100,
@@ -105,8 +109,14 @@ export const cardContentSchema = z
     businessName: z.string().trim().max(LIMITS.businessName),
     categoryLabel: z.string().trim().max(LIMITS.categoryLabel),
     description: z.string().trim().max(LIMITS.description),
+    /** null = usa a frase padrão do modelo (quando existe); "" = esconde a frase. */
+    signature: z.string().trim().max(LIMITS.signature).nullable(),
+    textScale: z.enum(TEXT_SCALES),
     logo: assetRefSchema.nullable(),
     coverPhoto: assetRefSchema.nullable(),
+    coverPhotoFocusX: z.number().min(0).max(100),
+    coverPhotoFocusY: z.number().min(0).max(100),
+    coverPhotoZoom: z.number().min(1).max(2.5),
     actions: actionListSchema,
     catalog: catalogSchema,
     hours: z.string().trim().max(LIMITS.textLine),

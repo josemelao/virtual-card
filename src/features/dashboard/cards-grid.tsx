@@ -18,6 +18,7 @@ import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { RenderPage } from '@/templates/card-document';
 import { buildCardRenderModel } from '@/templates/render-model';
+import { textScaleCssVars } from '@/templates/text-scale';
 import { getFamilyOrFallback, resolveFinishKey } from '@/templates/registry';
 
 export interface DashboardItem {
@@ -91,7 +92,9 @@ function CardCoverPreview({ card, assetUrls }: { card: CardRecord; assetUrls: Re
   return (
     <div className="relative overflow-hidden rounded-[22px] border border-line bg-paper-strong shadow-[0_16px_34px_-24px_rgba(30,27,23,0.55)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(30,27,23,0.6)]" data-card-cover>
       <ScaledPage fit="width">
-        <RenderPage family={family} model={model} page={coverPage} />
+        <div style={textScaleCssVars(model.textScale)} data-text-scale={model.textScale}>
+          <RenderPage family={family} model={model} page={coverPage} />
+        </div>
       </ScaledPage>
       {card.content.businessName.trim().length < 2 && (
         <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#8a5a09] shadow-sm">

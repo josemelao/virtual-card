@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -138,7 +139,7 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-urbano__hero">
           {cover.coverPhotoSrc ? (
-            <img src={cover.coverPhotoSrc} alt="" />
+            <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
           ) : (
             <div className="f-urbano__fallback">
               <span>{cover.monogram}</span>
@@ -149,7 +150,7 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-urbano__identity">
           <h1 className="f-urbano__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-urbano__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-urbano__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-urbano__bottom">

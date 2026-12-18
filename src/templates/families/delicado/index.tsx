@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { resolveSignature } from '@/templates/signatures';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -116,6 +118,7 @@ function getFinish(key: string): TemplateFinish {
 
 function DelicadoCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
+  const signature = resolveSignature('delicado', cover.signature);
   return (
     <PageFrame id="capa" className={`f-page f-delicado tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
       <div className="f-delicado__blob f-delicado__blob--a" aria-hidden="true" />
@@ -143,7 +146,7 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
           <div className="f-delicado__blobback" aria-hidden="true" />
           <div className="f-delicado__photo">
             {cover.coverPhotoSrc ? (
-              <img src={cover.coverPhotoSrc} alt="" />
+              <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
               <div className="f-delicado__fallback">
                 <span>{cover.monogram}</span>
@@ -155,7 +158,7 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
         <div className="f-delicado__identity">
           <h1 className="f-delicado__name tp-clamp-2">{cover.businessName}</h1>
           {cover.categoryLabel ? <p className="f-delicado__category">{cover.categoryLabel}</p> : null}
-          {cover.description ? <p className="f-delicado__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-delicado__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-delicado__bottom">
@@ -189,7 +192,7 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} className="f-delicado__info" />
 
           <footer className="f-delicado__foot">
-            <span>Feito com carinho</span>
+            {signature ? <span>{signature}</span> : null}
             <span className="f-delicado__footdot" aria-hidden="true">
               ✿
             </span>

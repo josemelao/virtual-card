@@ -1,4 +1,5 @@
 import type { CardPageModel, CardRenderModel, FamilyDefinition } from './types';
+import { textScaleCssVars } from './text-scale';
 
 /** Renderiza uma única página do cartão (capa, sumário ou catálogo) com a família escolhida. */
 export function RenderPage({ family, model, page }: { family: FamilyDefinition; model: CardRenderModel; page: CardPageModel }) {
@@ -17,7 +18,7 @@ export function RenderPage({ family, model, page }: { family: FamilyDefinition; 
 /** Documento completo para pré-visualização (sem o sinal de pronto do PDF). */
 export function CardDocument({ family, model }: { family: FamilyDefinition; model: CardRenderModel }) {
   return (
-    <div className="pdf-document">
+    <div className="pdf-document" style={textScaleCssVars(model.textScale)} data-text-scale={model.textScale}>
       {model.pages.map((page) => (
         <RenderPage key={`${page.kind}-${page.anchorId}`} family={family} model={model} page={page} />
       ))}

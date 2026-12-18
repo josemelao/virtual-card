@@ -69,8 +69,13 @@ export function createEmptyContent(segment: Segment): CardContent {
     businessName: '',
     categoryLabel: '',
     description: '',
+    signature: null,
+    textScale: 'padrao',
     logo: null,
     coverPhoto: null,
+    coverPhotoFocusX: 50,
+    coverPhotoFocusY: 50,
+    coverPhotoZoom: 1,
     actions: createDefaultActions(),
     catalog: {
       enabled: false,

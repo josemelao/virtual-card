@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen, ShieldCheck } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -139,7 +140,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
 
         {hasPhoto ? (
           <div className="f-confianca__photo">
-            <img src={cover.coverPhotoSrc!} alt="" />
+            <img src={cover.coverPhotoSrc!} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
           </div>
         ) : (
           <div className="f-confianca__heroMono" aria-hidden="true">
@@ -158,7 +159,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
             </p>
           ) : null}
           <h1 className="f-confianca__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-confianca__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-confianca__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-confianca__bottom">

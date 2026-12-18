@@ -136,6 +136,24 @@ describe('esquema e padrões', () => {
     expect(content.actions.filter((action) => action.enabled).map((action) => action.type)).toEqual(['whatsapp']);
   });
 
+  it('novos campos de personalização começam nos padrões seguros', () => {
+    const content = createEmptyContent('beauty');
+    expect(content.signature).toBeNull();
+    expect(content.textScale).toBe('padrao');
+    expect([content.coverPhotoFocusX, content.coverPhotoFocusY, content.coverPhotoZoom]).toEqual([50, 50, 1]);
+  });
+
+  it('valida os limites dos novos campos de personalização', () => {
+    const content = validContent();
+    expect(cardContentSchema.safeParse(content).success).toBe(true);
+    expect(cardContentSchema.safeParse({ ...content, signature: 'x'.repeat(LIMITS.signature + 1) }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, textScale: 'gigante' }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, coverPhotoZoom: 0.5 }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, coverPhotoZoom: 4 }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, coverPhotoFocusX: 120 }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, signature: '', textScale: 'amplo', coverPhotoZoom: 1.8 }).success).toBe(true);
+  });
+
   it('rejeita mais de 5 botões ativos', () => {
     const content = validContent();
     content.actions = content.actions.map((action, index) => ({ ...action, enabled: index < 6 }));

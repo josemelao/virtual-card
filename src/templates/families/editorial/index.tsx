@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Clock, MapPin, Sparkles } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { IndexPageShell } from '@/templates/shared/index-shell';
@@ -130,7 +131,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
         <div className={styles.archBack} aria-hidden="true" />
         <div className={styles.arch}>
           {cover.coverPhotoSrc ? (
-            <img className={styles.archImg} src={cover.coverPhotoSrc} alt="" />
+            <img className={styles.archImg} src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
           ) : (
             <div className={styles.archFallback}>
               <span className={styles.archMono}>{cover.monogram}</span>
@@ -145,7 +146,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
       <div className={styles.identity}>
         {cover.categoryLabel ? <p className={styles.category}>{cover.categoryLabel}</p> : null}
         <h1 className={`${styles.name} tp-clamp-2`}>{cover.businessName}</h1>
-        {cover.description ? <p className={`${styles.description} tp-clamp-2`}>{cover.description}</p> : null}
+        {cover.description ? <p className={`${styles.description} tp-desc`}>{cover.description}</p> : null}
       </div>
 
       <div className={styles.bottom}>

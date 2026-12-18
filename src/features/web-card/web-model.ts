@@ -1,5 +1,6 @@
 import { anchorId } from '@/features/cards/format';
 import type { CardRecord } from '@/features/cards/schema';
+import type { TextScale } from '@/features/cards/schema';
 import { buildCardRenderModel, catalogCtaLabel } from '@/templates/render-model';
 import type { CatalogRenderItem, CoverModel } from '@/templates/types';
 
@@ -17,6 +18,7 @@ export interface WebCardModel {
   hasCatalog: boolean;
   catalogTitle: string;
   catalogCta: { href: '#catalogo'; label: string } | null;
+  textScale: TextScale;
 }
 
 export function webCategoryAnchor(categoryId: string): string {
@@ -55,5 +57,6 @@ export function buildWebCardModel(record: CardRecord, assetUrls: Record<string, 
     hasCatalog,
     catalogTitle,
     catalogCta: hasCatalog ? { href: '#catalogo', label: catalogCtaLabel(catalogTitle) } : null,
+    textScale: model.textScale,
   };
 }

@@ -30,6 +30,7 @@ import {
 import { Field, PanelIntro } from '@/features/editor/fields';
 import { ImageUpload } from '@/features/editor/image-upload';
 import { PriceInput } from '@/features/editor/price-input';
+import { StockPicker } from '@/features/editor/stock-picker';
 import { cn } from '@/lib/utils';
 import type { UpdateContent } from './identity-panel';
 
@@ -411,6 +412,12 @@ export function CatalogPanel({
                                         onChange={handleItemPhoto(category.id, item.id)}
                                         label="Adicionar foto"
                                         compact
+                                      />
+                                      <StockPicker
+                                        cardId={cardId}
+                                        usage="item"
+                                        dense
+                                        onPicked={(next) => handleItemPhoto(category.id, item.id)(next)}
                                       />
                                     </div>
                                   </div>

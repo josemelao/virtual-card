@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight, BookOpen, Clock, MapPin, Sparkles } from 'lucide-react';
 import { finishCssVars } from '@/templates/finish';
 import { ActionIcon, WhatsAppGlyph } from '@/templates/shared/action-icon';
+import { coverPhotoStyle, textScaleCssVars } from '@/templates/text-scale';
 import type { FamilyDefinition, TemplateFinish } from '@/templates/types';
 import type { WebCardModel } from './web-model';
 
@@ -20,9 +21,10 @@ export function WebCard({ family, finish, model }: { family: FamilyDefinition; f
   return (
     <div
       className={`wc wc--cat-${finish.catalogVariant} wc--deco-${finish.decoration}`}
-      style={finishCssVars(finish)}
+      style={{ ...finishCssVars(finish), ...textScaleCssVars(model.textScale) }}
       data-family={family.key}
       data-finish={finish.key}
+      data-text-scale={model.textScale}
       data-web-card
     >
       <div className="wc-shell">
@@ -48,7 +50,7 @@ export function WebCard({ family, finish, model }: { family: FamilyDefinition; f
 
           <div className="wc-heroMedia">
             {cover.coverPhotoSrc ? (
-              <img className="wc-heroImg" src={cover.coverPhotoSrc} alt="" fetchPriority="high" />
+              <img className="wc-heroImg" src={cover.coverPhotoSrc} alt="" fetchPriority="high" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
               <div className="wc-heroFallback" aria-hidden="true">
                 <span>{cover.monogram}</span>

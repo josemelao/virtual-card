@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUpRight, BookOpen, UtensilsCrossed } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { resolveSignature } from '@/templates/signatures';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -116,11 +118,12 @@ function getFinish(key: string): TemplateFinish {
 
 function ApetiteCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
+  const signature = resolveSignature('apetite', cover.signature);
   return (
     <PageFrame id="capa" className={`f-page f-apetite tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
       <div className="f-apetite__hero">
         {cover.coverPhotoSrc ? (
-          <img className="f-apetite__img" src={cover.coverPhotoSrc} alt="" />
+          <img className="f-apetite__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
         ) : (
           <div className="f-apetite__fallback" aria-hidden="true">
             <span>{cover.monogram}</span>
@@ -147,10 +150,8 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
         <div className="f-apetite__identity">
           {cover.categoryLabel ? <p className="f-apetite__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-apetite__name tp-clamp-2">{cover.businessName}</h1>
-          {cover.description ? <p className="f-apetite__desc tp-clamp-2">{cover.description}</p> : null}
-          <p className="f-apetite__script" aria-hidden="true">
-            feito com carinho, do jeitinho daqui
-          </p>
+          {cover.description ? <p className="f-apetite__desc tp-desc">{cover.description}</p> : null}
+          {signature ? <p className="f-apetite__script tp-clamp-1">{signature}</p> : null}
         </div>
 
         <div className="f-apetite__bottom">

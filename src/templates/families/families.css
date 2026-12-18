@@ -17,7 +17,7 @@
   gap: 6px;
   min-width: 0;
   font-family: var(--font-body), "Manrope", sans-serif;
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.35;
   color: var(--muted);
@@ -115,8 +115,8 @@
 .f-noir__logo {
   width: auto;
   height: auto;
-  max-width: 190px;
-  max-height: 50px;
+  max-width: 260px;
+  max-height: 70px;
   object-fit: contain;
 }
 
@@ -246,7 +246,7 @@
 .f-noir__desc {
   max-width: 720px;
   margin: 0 auto !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -310,7 +310,7 @@
 .f-noir__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 26px;
+  font-size: calc(26px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.005em;
@@ -470,8 +470,8 @@
 .f-delicado__logo {
   width: auto;
   height: auto;
-  max-width: 190px;
-  max-height: 52px;
+  max-width: 260px;
+  max-height: 72px;
   object-fit: contain;
 }
 
@@ -575,7 +575,7 @@
 .f-delicado__desc {
   max-width: 700px;
   margin: 12px auto 0 !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -639,7 +639,7 @@
 .f-delicado__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.2;
 }
@@ -736,8 +736,8 @@
 }
 
 .f-cristal__logoWrap {
-  width: 56px;
-  height: 56px;
+  width: 78px;
+  height: 78px;
   border-radius: 13px;
   background: var(--surface);
   border: 1.5px solid var(--line);
@@ -908,7 +908,7 @@
 .f-cristal__desc {
   max-width: 830px;
   margin-top: 14px !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -972,7 +972,7 @@
 .f-cristal__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 26px;
+  font-size: calc(26px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -991,7 +991,7 @@
 }
 
 .f-cristal__info {
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
 }
 
 .f-cristal__foot {
@@ -1095,8 +1095,8 @@
 }
 
 .f-confianca__logoWrap {
-  width: 62px;
-  height: 62px;
+  width: 84px;
+  height: 84px;
   border-radius: 16px;
   background: var(--surface);
   display: flex;
@@ -1239,7 +1239,7 @@
 .f-confianca__desc {
   max-width: 760px;
   margin: 12px auto 0 !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -1303,7 +1303,7 @@
 .f-confianca__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 26px;
+  font-size: calc(26px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.005em;
@@ -1399,8 +1399,8 @@
 }
 
 .f-rota__logoWrap {
-  max-width: 200px;
-  height: 54px;
+  max-width: 270px;
+  height: 72px;
   display: flex;
   align-items: center;
 }
@@ -1573,7 +1573,7 @@
 .f-rota__desc {
   max-width: 820px;
   margin-top: 10px !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -1631,7 +1631,7 @@
 .f-rota__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
 }
@@ -1648,7 +1648,7 @@
 }
 
 .f-rota__info {
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
   gap: 5px;
 }
 
@@ -1745,8 +1745,8 @@
 }
 
 .f-bairro__logoWrap {
-  width: 64px;
-  height: 64px;
+  width: 84px;
+  height: 84px;
   border-radius: 18px;
   background: var(--surface);
   border: 2.5px solid var(--ink);
@@ -1890,7 +1890,7 @@
 .f-bairro__desc {
   max-width: 730px;
   margin: 12px auto 0 !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.42;
   color: var(--ink-soft);
@@ -1955,7 +1955,7 @@
 .f-bairro__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -2052,8 +2052,8 @@
 }
 
 .f-tecnico__logoWrap {
-  width: 58px;
-  height: 58px;
+  width: 78px;
+  height: 78px;
   border-radius: 8px;
   background: var(--surface);
   border: 1.5px solid var(--ink);
@@ -2250,7 +2250,7 @@
 .f-tecnico__desc {
   max-width: 860px;
   margin-top: 10px !important;
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -2315,7 +2315,7 @@
   flex: 1;
   min-width: 0;
   font-family: var(--font-body), sans-serif;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.005em;
@@ -2329,7 +2329,7 @@
 }
 
 .f-tecnico__info {
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   gap: 5px;
 }
 
@@ -2435,9 +2435,9 @@
 }
 
 .f-apetite__logoWrap {
-  max-width: 220px;
-  max-height: 64px;
-  padding: 10px 16px;
+  max-width: 300px;
+  max-height: 88px;
+  padding: 12px 20px;
   border-radius: 20px;
   background: var(--surface);
   display: flex;
@@ -2448,8 +2448,8 @@
 .f-apetite__logoWrap img {
   width: auto;
   height: auto;
-  max-width: 188px;
-  max-height: 44px;
+  max-width: 258px;
+  max-height: 64px;
   object-fit: contain;
 }
 
@@ -2513,7 +2513,7 @@
 .f-apetite__desc {
   max-width: 760px;
   margin-top: 10px !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.42;
   color: var(--ink-soft);
@@ -2593,7 +2593,7 @@
 .f-apetite__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -2612,7 +2612,7 @@
 }
 
 .f-apetite__info {
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
   gap: 5px;
 }
 
@@ -2688,8 +2688,8 @@
 }
 
 .f-urbano__logoWrap {
-  width: 58px;
-  height: 54px;
+  width: 76px;
+  height: 72px;
   background: var(--surface);
   border: 3px solid var(--ink);
   display: flex;
@@ -2812,7 +2812,7 @@
 .f-urbano__desc {
   max-width: 850px;
   margin-top: 12px !important;
-  font-size: 26px;
+  font-size: calc(26px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink-soft);
@@ -2875,7 +2875,7 @@
 .f-urbano__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.005em;
@@ -2889,7 +2889,7 @@
 }
 
 .f-urbano__info {
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
   gap: 5px;
   color: var(--ink-soft);
 }
@@ -2991,8 +2991,8 @@
 }
 
 .f-cafe__logoWrap {
-  width: 60px;
-  height: 60px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   background: var(--surface);
   border: 1.5px solid var(--line);
@@ -3159,7 +3159,7 @@
 .f-cafe__desc {
   max-width: 720px;
   margin: 10px auto 0 !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -3223,7 +3223,7 @@
 .f-cafe__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 26px;
+  font-size: calc(26px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.2;
 }
@@ -3341,8 +3341,8 @@
 }
 
 .f-forno__logoWrap {
-  width: 56px;
-  height: 56px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
   background: var(--surface);
   border: 1.5px solid var(--line);
@@ -3479,7 +3479,7 @@
 .f-forno__desc {
   max-width: 720px;
   margin: 10px auto 0 !important;
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -3553,7 +3553,7 @@
 .f-forno__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.2;
 }

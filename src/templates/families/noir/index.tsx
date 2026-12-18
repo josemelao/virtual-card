@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
@@ -134,7 +135,7 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
           <div className="f-noir__ring" aria-hidden="true" />
           <div className="f-noir__oval">
             {cover.coverPhotoSrc ? (
-              <img className="f-noir__img" src={cover.coverPhotoSrc} alt="" />
+              <img className="f-noir__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
               <div className="f-noir__fallback">
                 <span>{cover.monogram}</span>
@@ -151,7 +152,7 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
             <b>◆</b>
             <i />
           </div>
-          {cover.description ? <p className="f-noir__desc tp-clamp-2">{cover.description}</p> : null}
+          {cover.description ? <p className="f-noir__desc tp-desc">{cover.description}</p> : null}
         </div>
 
         <div className="f-noir__bottom">

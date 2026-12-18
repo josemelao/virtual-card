@@ -732,7 +732,7 @@ html:has(.wc) {
   max-width: 46ch;
   margin-top: 12px !important;
   font-family: var(--font-body), sans-serif;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.55;
   color: var(--ink-soft);
@@ -918,7 +918,7 @@ html:has(.wc) {
   background: color-mix(in srgb, var(--surface) 68%, transparent);
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   font-family: var(--font-body), sans-serif;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text-scale, 1));
   font-weight: 600;
   line-height: 1.45;
   color: var(--muted);
@@ -1145,7 +1145,7 @@ html:has(.wc) {
 
 .wc-itemDesc {
   font-family: var(--font-body), sans-serif;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text-scale, 1));
   font-weight: 500;
   line-height: 1.5;
   color: var(--ink-soft);
