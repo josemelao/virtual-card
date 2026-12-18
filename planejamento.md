@@ -25,18 +25,18 @@ Instruções completas de instalação, banco local/hospedado, Auth, Storage, SM
 ## 2. Histórico de rodadas e commits
 
 ### Base + versão web
-- `0764cd3`, `6903506`, `418d1bf`: base do produto, página web pública por snapshot, OG image, share dialog.
-- `23923db`: documentação, créditos e capturas da rodada de ajustes de experiência.
+- `3cc21c0`, `2b3b967`, `4b8355b`: base do produto, página web pública por snapshot, OG image, share dialog.
+- `369b613`: documentação, créditos e capturas da rodada de ajustes de experiência.
 
 ### Rodada de ajustes de experiência (checkpoints A–E)
-- `3ab0a24` **A:** galeria com 12 famílias (acabamentos no modal em vez de 48 cartões), abas reordenadas (Informações antes de Botões), acabamentos em paleta, famílias em 2 colunas com descrição em até 3 linhas, tile “Criar outro cartão” 9:16, cartão novo nasce só com WhatsApp ligado, diálogo de pendências explica botão desligado.
-- `3e3c5f8` **B:** editor ~50/50 com palco limitado, zoom (−/Ajustar/+), prévia mobile em tela cheia com botão “Prévia”, frase de assinatura editável/ocultável (Apetite/Delicado/Café), descrição 120 sem corte, logos maiores, foco/zoom da foto de capa no PDF e na web, banco de fotos gratuitas do Unsplash via `/api/uploads/stock`, presets de texto (na época Compacto/Padrão/Amplo).
-- `aa9c6d0` **C:** vários links livres com ids próprios (contam no limite de 5 ativos), Apetite com 1/2 colunas e correção de ímpar, “Ver no mapa” com iframe do Google Maps + link externo, catálogo com descrição 160 à esquerda e preço/botão à direita.
-- `ceda333` **D:** página web em slides derivada do PDF (na época), CTA do catálogo abre sumário, índice navegável, chips com âncoras, pager com Anterior/Próxima, pontos e swipe.
-- `23923db` **E:** documentação, capturas, PDFs de exemplo, build e E2E contra produção.
+- `a3219ca` **A:** galeria com 12 famílias (acabamentos no modal em vez de 48 cartões), abas reordenadas (Informações antes de Botões), acabamentos em paleta, famílias em 2 colunas com descrição em até 3 linhas, tile “Criar outro cartão” 9:16, cartão novo nasce só com WhatsApp ligado, diálogo de pendências explica botão desligado.
+- `ee69e19` **B:** editor ~50/50 com palco limitado, zoom (−/Ajustar/+), prévia mobile em tela cheia com botão “Prévia”, frase de assinatura editável/ocultável (Apetite/Delicado/Café), descrição 120 sem corte, logos maiores, foco/zoom da foto de capa no PDF e na web, banco de fotos gratuitas do Unsplash via `/api/uploads/stock`, presets de texto (na época Compacto/Padrão/Amplo).
+- `57c17f3` **C:** vários links livres com ids próprios (contam no limite de 5 ativos), Apetite com 1/2 colunas e correção de ímpar, “Ver no mapa” com iframe do Google Maps + link externo, catálogo com descrição 160 à esquerda e preço/botão à direita.
+- `ce6c91a` **D:** página web em slides derivada do PDF (na época), CTA do catálogo abre sumário, índice navegável, chips com âncoras, pager com Anterior/Próxima, pontos e swipe.
+- `369b613` **E:** documentação, capturas, PDFs de exemplo, build e E2E contra produção.
 
 ### Rodada de polimento (checkpoints F–I, concluída)
-- `2014f7e` **F:**
+- `1cf69c3` **F:**
   - Editor compacto; dicas dos campos viraram tooltips/popovers acessíveis (`HelpTip`, clique/teclado/Esc/clique fora).
   - Pílula verde das abas deslizando até a aba clicada (`data-tab-indicator`, `ResizeObserver`, `translateX`+`width`).
   - Seção de Logo/Foto de capa compacta em cartões, com modais (`CoverPhotoDialog` com abas Ajustar/Banco gratuito; `ItemPhotoDialog`).
@@ -44,7 +44,7 @@ Instruções completas de instalação, banco local/hospedado, Auth, Storage, SM
   - Catálogo com itens **recolhidos por padrão**, colapso animado (grid rows 0fr/1fr, `inert`), item novo/duplicado/inicial expandido, botão **Duplicar** ao lado da lixeira em categoria e item, foto do item em modal.
   - CTA do item na web visível apenas **“Pedir”** ou **“Agendar”** (aria-label mantém “pelo WhatsApp”).
   - Contraste: causa raiz era especificidade de `.wc a`/`.wc button` sobrescrevendo botões; corrigido com `:where(.wc) a/button`; paletas dos 48 acabamentos ajustadas; teste `tests/templates/contrast.test.ts` cobre texto/botões em ≥4,5:1.
-- `bb92200` **G (legibilidade do PDF e conteúdo máximo):**
+- `fb08fd1` **G (legibilidade do PDF e conteúdo máximo):**
   - Presets renomeados/recalibrados: **Amplo (padrão/mínimo, 1×) / Maior (1,12×) / Máximo (1,25×)**; `compacto`/`padrao`/`amplo` antigos migram para `amplo` em `normalize.ts`.
   - Metas do Amplo: descrição da capa 36 px, informações 32 px, rótulos de botões 33 px, nome do item 36 px, descrição do item 32 px, preço 34 px, CTA 28 px, rodapé/sobretítulo 24 px; logo quadrado ~100–104 px / largo ~92 px.
   - Catálogo com escala própria (`--catalog-scale` 1 / 1,06 / 1,12), altura de item dinâmica (na época 360/430/460 px), descrição até 160 caracteres sem corte (até 7 linhas) e teto de 20 páginas (`LIMITS.maxPdfPages`).
@@ -53,12 +53,12 @@ Instruções completas de instalação, banco local/hospedado, Auth, Storage, SM
   - Fixture de estresse (`buildStressContent`) com todos os campos no limite do esquema: nome 40, categoria 28, descrição 120, assinatura 40, horário 80, endereço 120, observações 100, 5 botões de rótulo 24 + catálogo, título do catálogo 24, 6 categorias de nome 24, 40 itens com nome 48, descrição 160, preço máximo, foto em todos e logo.
   - Matriz de layout ampliada: 48 modelos × (amostra padrão + estresse em Amplo/Maior/Máximo), verificando estouro de página/área útil, texto cortado por `line-clamp` e rodapé invadindo margem inferior. Matriz de PDF mantida em 48/48.
   - Evidências: `npm run verify` 111 testes/15 arquivos, typecheck/lint; layout 48×3 ok (4,8 min); PDF matrix 48/48 (1,9 min).
-- `fdb52e1` **H (página web por categoria + transições):**
+- `cfe1bde` **H (página web por categoria + transições):**
   - `web-model` desacoplado do PDF: **Capa → Sumário (somente com 2+ categorias) → uma página por categoria** com todos os itens (sem continuações artificiais). CTA do catálogo abre sumário (ou direto a categoria quando só há 1).
   - `WebCard`: transição direcional slide+fade (280 ms), barra de progresso e pontos animados, teclado ←/→, swipe existente, rolagem ao topo e `prefers-reduced-motion` desligando animações/transições.
   - Testes atualizados: `web-model` (1 categoria sem sumário; estresse 6 categorias/40 itens → 8 slides), matriz web 48 combinações (5 páginas), estresse 12 famílias, `web-card.spec.ts` e `visual.spec.ts`.
   - Evidências: `web-card` + `web-layout` 4/4 (3,6 min).
-- `227079f` **I (fechamento):**
+- `62c0c0a` **I (fechamento):**
   - README/RELATORIO atualizados com pesquisa de legibilidade, presets, página web e checkpoints F–I.
   - Capturas `docs/screenshots/` regeneradas (25), miniaturas `public/gallery/` regeneradas (48), `docs/examples/` (PDFs de exemplo e `previa-whatsapp.png`) atualizados.
   - Verificação: `npm run verify` 111 testes; `npm run test:db` 18 testes; `npm run build` ok; Playwright contra `next start` 22 passando + 1 pulado (visual opcional) — na primeira passada completa, `limits.spec.ts` e `password-reset.spec.ts` falharam por um `fetch failed` transitório do Supabase local e passaram ao reexecutar; captura visual 25 telas ok.
@@ -193,4 +193,5 @@ O usuário testou o PDF/página no app com o cartão “Lanchonete do Gordão”
 - **Supabase local instável:** se `fetch failed` em testes de Auth/DB, conferir Docker/`npx supabase start` e reexecutar; é transitório (aconteceu uma vez na suíte completa, passou na reexecução).
 - **Playwright:** configurado para canal `msedge`, com `webServer` `npm run dev` e `reuseExistingServer: true`; para testar produção, subir `next start` na porta 3000 com `ENABLE_SAMPLE_RENDER=1` (amostras) e rodar `npx playwright test`.
 - **Trabalho direto em `main`:** decisão mantida; commits por checkpoint; usuário pediu push para `https://github.com/josemelao/virtual-card`.
+- **Histórico reescrito antes do primeiro push:** o arquivo local `supabase/.temp/start-secrets/.../docker.env` (segredo gerado pelo Supabase local) tinha ficado em um commit antigo e bloqueou o push pelo secret scanning do GitHub. O histórico foi filtrado para remover `supabase/.temp/` de todos os commits; por isso os hashes atuais diferem dos exibidos em conversas anteriores e já estão atualizados neste documento e no `RELATORIO.md`.
 - **Histórico detalhado de commits/testes:** ver `RELATORIO.md` (seções 8–10) e `README.md`.
