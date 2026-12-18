@@ -51,6 +51,7 @@ describe('sincronização rascunho × publicação', () => {
       coverPhotoFocusX: content.coverPhotoFocusX,
       coverPhotoFocusY: content.coverPhotoFocusY,
       coverPhotoZoom: content.coverPhotoZoom,
+      actionColumns: content.actionColumns,
       logo: content.logo,
       description: content.description,
       signature: content.signature,

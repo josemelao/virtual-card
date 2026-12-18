@@ -22,12 +22,12 @@ export default async function SampleRenderPage({
   searchParams,
 }: {
   params: Promise<{ family: string; finish: string }>;
-  searchParams: Promise<{ fixture?: string; scale?: string; logo?: string; crop?: string }>;
+  searchParams: Promise<{ fixture?: string; scale?: string; logo?: string; crop?: string; columns?: string }>;
 }) {
   if (!samplesEnabled()) notFound();
 
   const { family: familyKey, finish } = await params;
-  const { fixture, scale, logo, crop } = await searchParams;
+  const { fixture, scale, logo, crop, columns } = await searchParams;
   const family = getFamily(familyKey);
   if (!family || !family.finishes.some((item) => item.key === finish)) notFound();
 
@@ -45,6 +45,9 @@ export default async function SampleRenderPage({
     record.content.coverPhotoFocusX = 20;
     record.content.coverPhotoFocusY = 80;
     record.content.coverPhotoZoom = 1.8;
+  }
+  if (columns === '1' || columns === '2') {
+    record.content.actionColumns = columns === '1' ? 1 : 2;
   }
 
   const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);

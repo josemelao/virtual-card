@@ -32,8 +32,9 @@ export const LIMITS = {
   catalogTitle: 24,
   categoryName: 24,
   itemName: 48,
-  itemDescription: 90,
+  itemDescription: 160,
   maxActions: 5,
+  maxCustomActions: 5,
   maxCategories: 6,
   maxItems: 40,
   maxCardsPerAccount: 20,
@@ -51,12 +52,19 @@ export const assetRefSchema = z.object({
 export type AssetRef = z.infer<typeof assetRefSchema>;
 
 export const actionSchema = z.object({
+  /** Identificador único apenas para links livres adicionais (botões embutidos usam o próprio tipo). */
+  id: z.string().trim().min(1).max(64).optional(),
   type: z.enum(ACTION_TYPES),
   enabled: z.boolean(),
   label: z.string().trim().max(LIMITS.actionLabel),
   value: z.string().trim().max(LIMITS.actionValue),
 });
 export type ActionItem = z.infer<typeof actionSchema>;
+
+/** Chave estável de um botão: links livres extras usam o id; os demais usam o tipo. */
+export function actionKey(action: Pick<ActionItem, 'type' | 'id'>): string {
+  return action.type === 'custom' && action.id ? action.id : action.type;
+}
 
 export const itemSchema = z.object({
   id: z.string().min(1).max(64),
@@ -85,14 +93,32 @@ export type Catalog = z.infer<typeof catalogSchema>;
 
 const actionListSchema = z
   .array(actionSchema)
-  .max(ACTION_TYPES.length)
+  .max(ACTION_TYPES.length + LIMITS.maxCustomActions)
   .superRefine((actions, ctx) => {
-    const seen = new Set<string>();
+    const seenTypes = new Set<string>();
+    const seenCustomKeys = new Set<string>();
+    let customCount = 0;
     for (const action of actions) {
-      if (seen.has(action.type)) {
+      if (action.type === 'custom') {
+        customCount++;
+        const key = action.id ?? 'custom';
+        if (seenCustomKeys.has(key)) {
+          ctx.addIssue({ code: 'custom', message: `Link livre repetido: ${key}`, path: [] });
+        }
+        seenCustomKeys.add(key);
+        continue;
+      }
+      if (seenTypes.has(action.type)) {
         ctx.addIssue({ code: 'custom', message: `Botão repetido: ${action.type}`, path: [] });
       }
-      seen.add(action.type);
+      seenTypes.add(action.type);
+    }
+    if (customCount > LIMITS.maxCustomActions) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Você pode ter até ${LIMITS.maxCustomActions} links livres.`,
+        path: [],
+      });
     }
     const enabled = actions.filter((action) => action.enabled).length;
     if (enabled > LIMITS.maxActions) {
@@ -117,6 +143,8 @@ export const cardContentSchema = z
     coverPhotoFocusX: z.number().min(0).max(100),
     coverPhotoFocusY: z.number().min(0).max(100),
     coverPhotoZoom: z.number().min(1).max(2.5),
+    /** null = padrão do modelo (Apetite usa 2 colunas; os demais, 1). */
+    actionColumns: z.union([z.literal(1), z.literal(2)]).nullable(),
     actions: actionListSchema,
     catalog: catalogSchema,
     hours: z.string().trim().max(LIMITS.textLine),

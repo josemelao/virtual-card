@@ -76,7 +76,7 @@ export function WebCard({ family, finish, model }: { family: FamilyDefinition; f
                     const primary = index === 0 && !model.catalogCta;
                     return (
                       <a
-                        key={action.type}
+                        key={action.key}
                         href={action.href}
                         {...externalProps(action.href)}
                         className={`wc-action${primary ? ' wc-action--primary' : ''}`}

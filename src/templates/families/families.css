@@ -2486,6 +2486,7 @@
 
 .f-apetite__identity {
   flex: none;
+  margin-top: auto;
 }
 
 .f-apetite__category {
@@ -2532,7 +2533,7 @@
 
 .f-apetite__bottom {
   flex: none;
-  margin-top: auto;
+  margin-top: 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2542,6 +2543,19 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.f-apetite__body:has(.f-apetite__actions--single) {
+  padding-top: 850px;
+}
+
+.f-apetite__actions--single {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.f-apetite__actions--single .f-apetite__action {
+  height: 72px;
 }
 
 .f-apetite__action {

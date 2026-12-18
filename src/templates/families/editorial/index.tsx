@@ -154,7 +154,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
           <div className={styles.actions}>
             {cover.actions.map((action, index) => (
               <a
-                key={action.type}
+                key={action.key}
                 href={action.href}
                 className={`${styles.action} ${index === 0 && !cover.catalogCta ? styles.actionPrimary : ''}`}
               >

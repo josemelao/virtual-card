@@ -164,7 +164,7 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
             <div className="f-bairro__actions">
               {cover.actions.map((action, index) => (
                 <a
-                  key={action.type}
+                  key={action.key}
                   href={action.href}
                   className={`f-bairro__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}`}
                 >

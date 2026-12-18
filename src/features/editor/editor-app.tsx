@@ -61,7 +61,7 @@ function fieldIdForIssue(issue: ExportIssue): string | null {
   if (issue.path === 'businessName') return 'identity-name';
   if (issue.path === 'address') return 'info-address';
   if (issue.path === 'catalog.title') return 'catalog-title';
-  const action = /^actions\.([a-z]+)\.(value|label)$/.exec(issue.path);
+  const action = /^actions\.([a-z0-9-]+)\.(value|label)$/.exec(issue.path);
   if (action) return `action-${action[1]}-${action[2]}`;
   const category = /^catalog\.categories\.([^.]+)\.name$/.exec(issue.path);
   if (category) return `category-name-${category[1]}`;
@@ -434,7 +434,7 @@ export function EditorApp({
                 onAssetUrl={registerAssetUrl}
               />
             )}
-            {tab === 'botoes' && <ActionsPanel content={doc.content} update={update} onGoToInfo={goToInfo} />}
+            {tab === 'botoes' && <ActionsPanel content={doc.content} familyKey={family.key} update={update} onGoToInfo={goToInfo} />}
             {tab === 'catalogo' && (
               <CatalogPanel
                 cardId={doc.id}

@@ -17,7 +17,7 @@ describe('getMonogram e rótulos', () => {
     expect(catalogCtaLabel('  ')).toBe('Ver catálogo');
   });
 
-  it('leva frase de assinatura, enquadramento da capa e escala de texto para o modelo', () => {
+  it('expõe a frase de assinatura personalizada, nula (padrão) ou vazia (oculta)', () => {
     const record = buildSampleRecord('food', 'apetite', 'brasa');
     const base = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
     expect(base.cover.signature).toBeNull();
@@ -36,6 +36,24 @@ describe('getMonogram e rótulos', () => {
 
     record.content.signature = '';
     expect(buildCardRenderModel(record, SAMPLE_ASSET_URLS).cover.signature).toBe('');
+  });
+
+  it('mantém vários links livres com chaves únicas e leva a preferência de colunas para a capa', () => {
+    const record = buildSampleRecord('food', 'apetite', 'brasa');
+    record.content.actions = record.content.actions.map((action) =>
+      action.type === 'custom' ? { ...action, enabled: true, label: 'Cardápio', value: 'https://exemplo.com/menu' } : action,
+    );
+    record.content.actions.push({ type: 'custom', id: 'custom-2', enabled: true, label: 'Pix', value: 'https://exemplo.com/pix' });
+    record.content.actionColumns = 1;
+
+    const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
+    const customs = model.cover.actions.filter((action) => action.type === 'custom');
+    expect(customs.map((action) => [action.key, action.label, action.href])).toEqual([
+      ['custom', 'Cardápio', 'https://exemplo.com/menu'],
+      ['custom-2', 'Pix', 'https://exemplo.com/pix'],
+    ]);
+    expect(model.cover.actionColumns).toBe(1);
+    expect(new Set(model.cover.actions.map((action) => action.key)).size).toBe(model.cover.actions.length);
   });
 });
 

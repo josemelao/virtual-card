@@ -1,5 +1,5 @@
 import { resolveQuickAction } from './links';
-import { LIMITS, type CardContent } from './schema';
+import { actionKey, LIMITS, type CardContent } from './schema';
 
 export type ExportSection = 'identity' | 'actions' | 'catalog' | 'info';
 
@@ -41,10 +41,11 @@ export function validateForExport(input: { content: CardContent }): ExportIssue[
 
   for (const action of content.actions) {
     if (!action.enabled) continue;
+    const key = actionKey(action);
     const label = action.label.trim();
     if (!label) {
       add({
-        path: `actions.${action.type}.label`,
+        path: `actions.${key}.label`,
         section: 'actions',
         message: 'Dê um nome para o botão (ex.: “Falar no WhatsApp”).',
       });
@@ -55,7 +56,7 @@ export function validateForExport(input: { content: CardContent }): ExportIssue[
       if (action.type === 'location') {
         add({ path: 'address', section: 'info', message: resolved.error });
       } else {
-        add({ path: `actions.${action.type}.value`, section: 'actions', message: resolved.error });
+        add({ path: `actions.${key}.value`, section: 'actions', message: resolved.error });
       }
       continue;
     }

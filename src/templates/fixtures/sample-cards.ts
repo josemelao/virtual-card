@@ -402,9 +402,10 @@ export function buildSampleRecord(universe: Universe, familyKey: string, finishK
 }
 
 function longDescription(seed: number): string {
-  const base = 'Feito com ingredientes selecionados e cuidado em cada detalhe para você aproveitar o melhor do bairro.';
+  const base =
+    'Feito com ingredientes selecionados e cuidado em cada detalhe para você aproveitar o melhor do bairro, com opções para todos os gostos e um atendimento que acolhe.';
   const variant = `${base} Opção ${seed}.`;
-  return variant.slice(0, 90);
+  return variant.slice(0, 150);
 }
 
 /**

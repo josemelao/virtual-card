@@ -140,7 +140,49 @@ describe('esquema e padrões', () => {
     const content = createEmptyContent('beauty');
     expect(content.signature).toBeNull();
     expect(content.textScale).toBe('padrao');
+    expect(content.actionColumns).toBeNull();
     expect([content.coverPhotoFocusX, content.coverPhotoFocusY, content.coverPhotoZoom]).toEqual([50, 50, 1]);
+  });
+
+  it('permite vários links livres com ids próprios, dentro do limite de 5 ativos', () => {
+    const content = validContent();
+    content.actions = [
+      ...content.actions.map((action) => ({ ...action, enabled: action.type === 'whatsapp' })),
+      { type: 'custom', id: 'custom-1', enabled: true, label: 'Cardápio', value: 'https://exemplo.com/menu' },
+      { type: 'custom', id: 'custom-2', enabled: true, label: 'Pix', value: 'https://exemplo.com/pix' },
+    ];
+    const parsed = cardContentSchema.safeParse(content);
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.actions.filter((action) => action.type === 'custom')).toHaveLength(3);
+
+    const duplicated = {
+      ...content,
+      actions: content.actions.concat([{ type: 'custom', id: 'custom-1', enabled: false, label: 'Repetido', value: 'https://exemplo.com' }]),
+    };
+    expect(cardContentSchema.safeParse(duplicated).success).toBe(false);
+
+    const tooManyCustom = {
+      ...content,
+      actions: content.actions
+        .filter((action) => action.type !== 'custom')
+        .concat(
+          Array.from({ length: 6 }, (_, index) => ({
+            type: 'custom',
+            id: `custom-${index + 10}`,
+            enabled: false,
+            label: `Link ${index}`,
+            value: 'https://exemplo.com',
+          })),
+        ),
+    };
+    expect(cardContentSchema.safeParse(tooManyCustom).success).toBe(false);
+  });
+
+  it('aceita a preferência de 1 ou 2 colunas de botões (ou padrão do modelo)', () => {
+    const content = validContent();
+    expect(cardContentSchema.safeParse({ ...content, actionColumns: 1 }).success).toBe(true);
+    expect(cardContentSchema.safeParse({ ...content, actionColumns: 2 }).success).toBe(true);
+    expect(cardContentSchema.safeParse({ ...content, actionColumns: 3 }).success).toBe(false);
   });
 
   it('valida os limites dos novos campos de personalização', () => {

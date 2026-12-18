@@ -580,20 +580,30 @@ img.tp-store__logo {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  align-items: center;
+  gap: 18px;
 }
 
-.tp-item__headline {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+.tp-item__left {
+  flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.tp-item__side {
+  flex: 0 0 auto;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
 }
 
 .tp-item__name {
-  flex: 0 1 auto;
   min-width: 0;
   font-family: var(--font-heading), serif;
   font-weight: var(--fw-heading, 600);
@@ -603,18 +613,14 @@ img.tp-store__logo {
   color: var(--ink);
 }
 
-.tp-item__lead {
-  display: none;
-}
-
 .tp-item__price {
   flex: none;
-  margin-left: auto;
   font-family: var(--font-heading), serif;
   font-weight: 700;
   font-size: 26px;
   line-height: 1.1;
   white-space: nowrap;
+  text-align: right;
   color: var(--accent);
 }
 
@@ -627,12 +633,11 @@ img.tp-store__logo {
 }
 
 .tp-item__cta {
-  align-self: flex-start;
+  align-self: flex-end;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  margin-top: 3px;
+  height: 32px;
   padding: 0 12px;
   border-radius: 999px;
   background: var(--accent);
@@ -671,10 +676,18 @@ img.tp-store__logo {
   height: 138px;
   margin-bottom: 14px;
   padding: 10px 18px;
-  gap: 18px;
+  gap: 16px;
   background: var(--surface);
   border: 1.5px solid var(--line);
   border-radius: calc(var(--radius) + 8px);
+}
+
+.tp-cat-cards .tp-item__main {
+  gap: 12px;
+}
+
+.tp-cat-cards .tp-item__side {
+  gap: 5px;
 }
 
 .tp-cat-cards .tp-item:last-child {
@@ -714,18 +727,9 @@ img.tp-store__logo {
   line-height: 1.05;
 }
 
-.tp-cat-menu .tp-item__lead {
-  display: block;
-  flex: 1 1 24px;
-  min-width: 18px;
-  height: 0;
-  border-bottom: 3px dotted var(--line);
-  transform: translateY(-7px);
-}
-
 .tp-cat-menu .tp-item__price {
   margin-left: 0;
-  font-size: 31px;
+  font-size: 28px;
   font-weight: var(--fw-heading, 600);
 }
 

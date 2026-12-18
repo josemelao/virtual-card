@@ -158,7 +158,7 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
             <div className="f-urbano__actions">
               {cover.actions.map((action, index) => (
                 <a
-                  key={action.type}
+                  key={action.key}
                   href={action.href}
                   className={`f-urbano__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}`}
                 >

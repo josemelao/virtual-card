@@ -8,7 +8,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function toAction(raw: unknown): ActionItem | null {
   if (!isRecord(raw)) return null;
   if (typeof raw.type !== 'string' || !ACTION_TYPES.includes(raw.type as ActionType)) return null;
+  const id = raw.type === 'custom' && typeof raw.id === 'string' ? raw.id.trim().slice(0, 64) : '';
   return {
+    ...(id ? { id } : {}),
     type: raw.type as ActionType,
     enabled: Boolean(raw.enabled),
     label: typeof raw.label === 'string' ? raw.label : '',

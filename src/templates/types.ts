@@ -22,6 +22,8 @@ export interface FamilyMeta {
 }
 
 export interface RenderAction {
+  /** Identificador único para usar como key (links livres repetem o tipo). */
+  key: string;
   type: ActionType;
   label: string;
   href: string;
@@ -51,6 +53,7 @@ export interface CoverModel {
   logoSrc: string | null;
   coverPhotoSrc: string | null;
   coverPhotoFocus: CoverPhotoFocus;
+  actionColumns: 1 | 2 | null;
   actions: RenderAction[];
   catalogCta: CatalogCta | null;
   hours: string;

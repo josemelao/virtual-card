@@ -7,7 +7,7 @@ import {
   normalizeHttpUrl,
   resolveQuickAction,
 } from '@/features/cards/links';
-import { LIMITS, type CardRecord } from '@/features/cards/schema';
+import { actionKey, LIMITS, type CardRecord } from '@/features/cards/schema';
 import { CATALOG_INDEX_ANCHOR, planCatalog } from './planner';
 import type {
   CardPageModel,
@@ -63,7 +63,7 @@ export function buildCoverModel(
     if (!action.enabled) continue;
     const resolved = resolveQuickAction(action, content);
     if (resolved.ok) {
-      actions.push({ type: resolved.type, label: resolved.label, href: resolved.href });
+      actions.push({ key: actionKey(action), type: resolved.type, label: resolved.label, href: resolved.href });
     }
     if (actions.length >= LIMITS.maxActions) break;
   }
@@ -88,6 +88,7 @@ export function buildCoverModel(
       y: content.coverPhotoFocusY,
       zoom: content.coverPhotoZoom,
     },
+    actionColumns: content.actionColumns,
     actions,
     catalogCta,
     hours: content.hours.trim(),

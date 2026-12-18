@@ -119,6 +119,13 @@ function getFinish(key: string): TemplateFinish {
 function ApetiteCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const signature = resolveSignature('apetite', cover.signature);
+  const columns = cover.actionColumns === 1 ? 1 : 2;
+  const visibleActions = cover.actions;
+  let wideQuickIndex = -1;
+  if (columns === 2) {
+    const remainingInColumns = cover.catalogCta ? visibleActions.length : visibleActions.length - 1;
+    if (remainingInColumns > 0 && remainingInColumns % 2 === 1) wideQuickIndex = visibleActions.length - 1;
+  }
   return (
     <PageFrame id="capa" className={`f-page f-apetite tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
       <div className="f-apetite__hero">
@@ -156,12 +163,14 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-apetite__bottom">
           {cover.actions.length > 0 || cover.catalogCta ? (
-            <div className="f-apetite__actions">
+            <div className={`f-apetite__actions${columns === 1 ? ' f-apetite__actions--single' : ''}`}>
               {cover.actions.map((action, index) => (
                 <a
-                  key={action.type}
+                  key={action.key}
                   href={action.href}
-                  className={`f-apetite__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}`}
+                  className={`f-apetite__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}${
+                    columns === 2 && index === wideQuickIndex ? ' f-apetite__action--wide' : ''
+                  }`}
                 >
                   <span className="f-apetite__actionicon">
                     <ActionIcon type={action.type} />

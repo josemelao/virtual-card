@@ -76,6 +76,7 @@ export function createEmptyContent(segment: Segment): CardContent {
     coverPhotoFocusX: 50,
     coverPhotoFocusY: 50,
     coverPhotoZoom: 1,
+    actionColumns: null,
     actions: createDefaultActions(),
     catalog: {
       enabled: false,
@@ -89,18 +90,42 @@ export function createEmptyContent(segment: Segment): CardContent {
   };
 }
 
-/** Garante os 7 botões (na ordem salva, acrescentando os que faltarem no fim). */
+/** Mantém os 7 botões fixos (uma vez cada) e permite vários links livres (cada um com seu id). */
 export function ensureAllActions(actions: ActionItem[]): ActionItem[] {
-  const seen = new Set<ActionType>();
+  const seenBuiltIn = new Set<ActionType>();
+  const seenCustom = new Set<string>();
   const result: ActionItem[] = [];
+  let customCount = 0;
+
   for (const action of actions) {
-    if (ACTION_TYPES.includes(action.type) && !seen.has(action.type)) {
+    if (!ACTION_TYPES.includes(action.type)) continue;
+    if (action.type === 'custom') {
+      if (customCount >= LIMITS.maxCustomActions) continue;
+      const key = action.id ?? 'custom';
+      if (seenCustom.has(key)) continue;
+      seenCustom.add(key);
+      customCount++;
       result.push(action);
-      seen.add(action.type);
+      continue;
     }
+    if (seenBuiltIn.has(action.type)) continue;
+    seenBuiltIn.add(action.type);
+    result.push(action);
   }
+
   for (const type of ACTION_TYPES) {
-    if (!seen.has(type)) {
+    if (type === 'custom') {
+      if (customCount === 0) {
+        result.push({
+          type: 'custom',
+          enabled: false,
+          label: DEFAULT_ACTION_LABELS.custom,
+          value: '',
+        });
+      }
+      continue;
+    }
+    if (!seenBuiltIn.has(type)) {
       result.push({
         type,
         enabled: false,

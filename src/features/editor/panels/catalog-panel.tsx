@@ -380,14 +380,15 @@ export function CatalogPanel({
                                     htmlFor={`item-desc-${item.id}`}
                                     optional
                                     count={{ value: item.description.length, max: LIMITS.itemDescription }}
+                                    hint="Aparece no cartão em até 3 linhas."
                                   >
                                     <Textarea
                                       id={`item-desc-${item.id}`}
                                       value={item.description}
                                       onChange={(event) => patchItem(category.id, item.id, { description: event.target.value })}
                                       maxLength={LIMITS.itemDescription}
-                                      rows={2}
-                                      className="min-h-[68px]"
+                                      rows={3}
+                                      className="min-h-[82px]"
                                       placeholder="Ex.: Fibra de vidro, formato amendoado e acabamento impecável."
                                     />
                                   </Field>

@@ -172,7 +172,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
             <div className="f-rota__actions">
               {cover.actions.map((action, index) => (
                 <a
-                  key={action.type}
+                  key={action.key}
                   href={action.href}
                   className={`f-rota__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}`}
                 >

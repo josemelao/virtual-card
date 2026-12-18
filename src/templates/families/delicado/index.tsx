@@ -166,7 +166,7 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
             <div className="f-delicado__actions">
               {cover.actions.map((action, index) => (
                 <a
-                  key={action.type}
+                  key={action.key}
                   href={action.href}
                   className={`f-delicado__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}`}
                 >

@@ -169,7 +169,7 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
             <div className="f-forno__actions">
               {cover.actions.map((action, index) => (
                 <a
-                  key={action.type}
+                  key={action.key}
                   href={action.href}
                   className={`f-forno__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}`}
                 >

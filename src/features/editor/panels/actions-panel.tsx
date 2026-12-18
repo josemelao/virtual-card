@@ -1,17 +1,17 @@
 'use client';
 
-import { ArrowDown, ArrowUp, MapPin } from 'lucide-react';
+import { ArrowDown, ArrowUp, MapPin, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { DEFAULT_ACTION_LABELS } from '@/features/cards/defaults';
+import { DEFAULT_ACTION_LABELS, newId } from '@/features/cards/defaults';
 import {
   ACTION_INPUT_LABELS,
   ACTION_VALUE_HINTS,
   ACTION_VALUE_PLACEHOLDERS,
 } from '@/features/cards/links';
-import { LIMITS, type ActionItem, type ActionType, type CardContent } from '@/features/cards/schema';
+import { actionKey, LIMITS, type ActionItem, type ActionType, type CardContent } from '@/features/cards/schema';
 import { Field, PanelIntro } from '@/features/editor/fields';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { cn } from '@/lib/utils';
@@ -37,20 +37,23 @@ function moveAction(actions: ActionItem[], index: number, direction: -1 | 1): Ac
 
 export function ActionsPanel({
   content,
+  familyKey,
   update,
   onGoToInfo,
 }: {
   content: CardContent;
+  familyKey: string;
   update: UpdateContent;
   onGoToInfo: () => void;
 }) {
   const actions = content.actions;
   const enabledCount = actions.filter((action) => action.enabled).length;
+  const customActions = actions.filter((action) => action.type === 'custom');
 
-  const patchAction = (type: ActionType, patch: Partial<ActionItem>) => {
+  const patchAction = (key: string, patch: Partial<ActionItem>) => {
     update((current) => ({
       ...current,
-      actions: current.actions.map((action) => (action.type === type ? { ...action, ...patch } : action)),
+      actions: current.actions.map((action) => (actionKey(action) === key ? { ...action, ...patch } : action)),
     }));
   };
 
@@ -59,18 +62,47 @@ export function ActionsPanel({
       toast.error(`Você pode ativar até ${LIMITS.maxActions} botões rápidos. Desative um para ativar outro.`);
       return;
     }
-    patchAction(action.type, { enabled });
+    patchAction(actionKey(action), { enabled });
   };
 
   const reorder = (index: number, direction: -1 | 1) => {
     update((current) => ({ ...current, actions: moveAction(current.actions, index, direction) }));
   };
 
+  const addCustomLink = () => {
+    if (customActions.length >= LIMITS.maxCustomActions) {
+      toast.error(`Você pode ter até ${LIMITS.maxCustomActions} links livres.`);
+      return;
+    }
+    const id = `custom-${newId()}`;
+    const enabled = enabledCount < LIMITS.maxActions;
+    update((current) => ({
+      ...current,
+      actions: [
+        ...current.actions,
+        {
+          type: 'custom',
+          id,
+          enabled,
+          label: DEFAULT_ACTION_LABELS.custom,
+          value: '',
+        },
+      ],
+    }));
+  };
+
+  const removeCustomLink = (key: string) => {
+    update((current) => ({
+      ...current,
+      actions: current.actions.filter((action) => actionKey(action) !== key),
+    }));
+  };
+
   return (
     <div>
       <PanelIntro
         title="Botões de contato"
-        description="Ligue só os que fazem sentido para o seu negócio. O cliente toca no PDF e vai direto para o WhatsApp, mapa, Instagram ou site."
+        description="Ligue só os que fazem sentido para o seu negócio. O cliente toca no cartão e vai direto para o WhatsApp, mapa, Instagram ou site. Você também pode adicionar vários links livres."
       />
 
       <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-accent-soft/60 px-4 py-3 text-[13px] leading-relaxed text-accent-strong">
@@ -79,19 +111,64 @@ export function ActionsPanel({
         </span>
       </div>
 
+      {familyKey === 'apetite' ? (
+        <div className="mb-4 rounded-2xl border border-line bg-paper/60 p-3.5">
+          <span id="action-columns-label" className="block text-[13px] font-semibold text-ink">
+            Colunas dos botões
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby="action-columns-label"
+            className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1"
+          >
+            {([2, 1] as const).map((columns) => {
+              const active = (content.actionColumns ?? 2) === columns;
+              return (
+                <button
+                  key={columns}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() =>
+                    update((current) => ({
+                      ...current,
+                      actionColumns: columns === 2 && current.actionColumns === null ? null : columns,
+                    }))
+                  }
+                  className={cn(
+                    'h-10 rounded-lg text-[12.5px] font-bold transition',
+                    active ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink',
+                  )}
+                >
+                  {columns === 2 ? '2 colunas' : '1 coluna'}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">
+            Em 2 colunas, quando a quantidade de botões é ímpar o último ocupa a linha inteira. Em 1 coluna todos ficam empilhados.
+          </p>
+        </div>
+      ) : null}
+
       <ol className="space-y-3">
         {actions.map((action, index) => {
-          const info = ACTION_INFO[action.type];
-          const inputId = `action-${action.type}`;
+          const key = actionKey(action);
+          const customNumber = action.type === 'custom' ? customActions.findIndex((item) => actionKey(item) === key) + 1 : 0;
+          const baseInfo = ACTION_INFO[action.type];
+          const info =
+            action.type === 'custom' && customActions.length > 1 ? { ...baseInfo, title: `Link livre ${customNumber}` } : baseInfo;
+          const inputId = `action-${key}`;
+          const removable = action.type === 'custom' && Boolean(action.id);
           return (
             <li
-              key={action.type}
+              key={key}
               className={cn(
                 'rounded-2xl border bg-surface transition',
                 action.enabled ? 'border-line shadow-[0_8px_24px_-20px_rgba(30,27,23,0.45)]' : 'border-line/70 bg-surface/50',
               )}
             >
-              <div className="flex items-center gap-3 p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:flex-nowrap sm:gap-3 sm:p-4">
                 <span
                   className={cn(
                     'flex size-10 shrink-0 items-center justify-center rounded-xl transition',
@@ -105,6 +182,16 @@ export function ActionsPanel({
                   <p className="mt-0.5 text-xs leading-snug text-muted">{info.description}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5">
+                  {removable && (
+                    <button
+                      type="button"
+                      onClick={() => removeCustomLink(key)}
+                      aria-label={`Remover ${info.title}`}
+                      className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-danger-soft hover:text-danger"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => reorder(index, -1)}
@@ -155,7 +242,7 @@ export function ActionsPanel({
                         <Input
                           id={`${inputId}-label`}
                           value={action.label}
-                          onChange={(event) => patchAction(action.type, { label: event.target.value })}
+                          onChange={(event) => patchAction(key, { label: event.target.value })}
                           maxLength={LIMITS.actionLabel}
                           placeholder={info.placeholderLabel}
                         />
@@ -168,7 +255,7 @@ export function ActionsPanel({
                         <Input
                           id={`${inputId}-value`}
                           value={action.value}
-                          onChange={(event) => patchAction(action.type, { value: event.target.value })}
+                          onChange={(event) => patchAction(key, { value: event.target.value })}
                           maxLength={LIMITS.actionValue}
                           placeholder={ACTION_VALUE_PLACEHOLDERS[action.type]}
                           inputMode={
@@ -191,6 +278,19 @@ export function ActionsPanel({
           );
         })}
       </ol>
+
+      <Button
+        variant="secondary"
+        size="md"
+        onClick={addCustomLink}
+        disabled={customActions.length >= LIMITS.maxCustomActions}
+        className="mt-3 w-full border-dashed"
+      >
+        <Plus aria-hidden="true" /> Adicionar link livre
+      </Button>
+      <p className="mt-2 text-center text-xs leading-relaxed text-muted">
+        Até {LIMITS.maxCustomActions} links livres, contando no limite total de {LIMITS.maxActions} botões ativos.
+      </p>
 
       <p className="mt-4 text-xs leading-relaxed text-muted">
         Dica: o número de WhatsApp também é usado nos botões “Pedir” ou “Agendar” do catálogo, mesmo que o botão rápido esteja desligado.
