@@ -1,17 +1,17 @@
 import type { Segment } from '@/features/cards/schema';
-import { apetiteFamily } from './families/apetite';
-import { bairroFamily } from './families/bairro';
-import { cafeFamily } from './families/cafe';
-import { confiancaFamily } from './families/confianca';
-import { cristalFamily } from './families/cristal';
-import { delicadoFamily } from './families/delicado';
-import { editorialFamily } from './families/editorial';
-import { fornoFamily } from './families/forno';
-import { noirFamily } from './families/noir';
-import { rotaFamily } from './families/rota';
-import { tecnicoFamily } from './families/tecnico';
-import { urbanoFamily } from './families/urbano';
-import type { FamilyDefinition, Universe } from './types';
+import { apetiteFamily, apetiteFinishes } from './families/apetite';
+import { bairroFamily, bairroFinishes } from './families/bairro';
+import { cafeFamily, cafeFinishes } from './families/cafe';
+import { confiancaFamily, confiancaFinishes } from './families/confianca';
+import { cristalFamily, cristalFinishes } from './families/cristal';
+import { delicadoFamily, delicadoFinishes } from './families/delicado';
+import { editorialFamily, editorialFinishes } from './families/editorial';
+import { fornoFamily, fornoFinishes } from './families/forno';
+import { noirFamily, noirFinishes } from './families/noir';
+import { rotaFamily, rotaFinishes } from './families/rota';
+import { tecnicoFamily, tecnicoFinishes } from './families/tecnico';
+import { urbanoFamily, urbanoFinishes } from './families/urbano';
+import type { FamilyDefinition, TemplateFinish, Universe } from './types';
 
 /** Todas as famílias na ordem da galeria. Novas coleções entram aqui. */
 export const FAMILIES: FamilyDefinition[] = [
@@ -30,6 +30,30 @@ export const FAMILIES: FamilyDefinition[] = [
 ];
 
 export const FAMILY_MAP: ReadonlyMap<string, FamilyDefinition> = new Map(FAMILIES.map((family) => [family.key, family]));
+
+/** Tokens completos de cada acabamento (paleta, fontes, raio, motivo visual) por família. */
+export const FINISH_TOKENS: Readonly<Record<string, TemplateFinish[]>> = {
+  editorial: editorialFinishes,
+  noir: noirFinishes,
+  delicado: delicadoFinishes,
+  cristal: cristalFinishes,
+  confianca: confiancaFinishes,
+  rota: rotaFinishes,
+  bairro: bairroFinishes,
+  tecnico: tecnicoFinishes,
+  apetite: apetiteFinishes,
+  urbano: urbanoFinishes,
+  cafe: cafeFinishes,
+  forno: fornoFinishes,
+};
+
+/** Devolve os tokens do acabamento (ou o primeiro da família, se a chave não existir). */
+export function getFinishDefinition(familyKey: string, finishKey: string): TemplateFinish {
+  const family = getFamilyOrFallback(familyKey);
+  const finish = resolveFinishKey(family, finishKey);
+  const finishes = FINISH_TOKENS[family.key] ?? editorialFinishes;
+  return finishes.find((item) => item.key === finish) ?? finishes[0];
+}
 
 export const UNIVERSE_LABELS: Record<Universe, string> = {
   beauty: 'Beleza e estética',

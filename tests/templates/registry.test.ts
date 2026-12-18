@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_FAMILIES, TOTAL_MODELS } from '@/templates/catalog-data';
-import { FAMILIES, isValidModel, listGalleryModels, resolveFinishKey, getFamilyOrFallback } from '@/templates/registry';
+import { FAMILIES, getFinishDefinition, isValidModel, listGalleryModels, resolveFinishKey, getFamilyOrFallback } from '@/templates/registry';
 import { cardContentSchema, LIMITS } from '@/features/cards/schema';
 import {
   buildBeautySampleContent,
@@ -43,6 +43,29 @@ describe('registro de modelos', () => {
     expect(other).toHaveLength(48);
     expect(other.every((model) => !model.suggested)).toBe(true);
     expect(listGalleryModels().map((model) => model.id)).toHaveLength(48);
+  });
+
+  it('expõe os tokens completos de cada acabamento e mantém os 12 motivos visuais únicos', () => {
+    const decorations = new Set<string>();
+    for (const family of FAMILIES) {
+      for (const summary of family.finishes) {
+        const tokens = getFinishDefinition(family.key, summary.key);
+        expect(tokens.key, `${family.key}:${summary.key}`).toBe(summary.key);
+        expect(tokens.name).toBe(summary.name);
+        expect(tokens.palette.bg).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(tokens.palette.accent).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(tokens.palette.ink).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(tokens.radius).toBeGreaterThan(0);
+        expect(tokens.fonts.heading.length).toBeGreaterThan(0);
+        expect(tokens.fonts.body.length).toBeGreaterThan(0);
+      }
+      decorations.add(getFinishDefinition(family.key, family.finishes[0].key).decoration);
+    }
+    // Cada família tem um motivo visual próprio (arch, oval, blob, blocks, band, diagonal, hard-shadow, blueprint, fullbleed, street, polaroid, circle).
+    expect(decorations.size).toBe(12);
+    // Acabamento desconhecido cai no primeiro da família.
+    expect(getFinishDefinition('editorial', 'nao-existe').key).toBe('marfim');
+    expect(getFinishDefinition('inexistente', 'x').key).toBe('marfim');
   });
 
   it('valida família/acabamento e cai no primeiro acabamento quando necessário', () => {
