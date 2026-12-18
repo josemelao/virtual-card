@@ -95,6 +95,24 @@ test.describe('Captura visual', () => {
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: join(screensDir, '10-dashboard-com-cartao.png') });
 
+      // Versão web: publica o link pelo editor e captura o diálogo e a página pública.
+      await page.getByRole('link', { name: 'Editar Studio Aurora' }).first().click();
+      await page.waitForURL(/\/cartoes\/[0-9a-f-]{36}$/);
+      await page.getByRole('button', { name: 'Publicar link do cartão', exact: true }).click();
+      const shareDialog = page.getByRole('dialog');
+      await expect(shareDialog.getByText('Endereço disponível')).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: join(screensDir, '16-editor-publicar-link.png') });
+      await shareDialog.getByRole('button', { name: 'Publicar página' }).click();
+      await expect(shareDialog.getByText('Página publicada', { exact: true })).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: join(screensDir, '17-link-publicado-dialogo.png') });
+      await shareDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+
+      await page.goto('/c/studio-aurora');
+      await page.waitForLoadState('networkidle');
+      await page.screenshot({ path: join(screensDir, '18-web-card-desktop.png') });
+
       await page.goto('/conta');
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: join(screensDir, '11-conta.png'), fullPage: true });
@@ -123,6 +141,13 @@ test.describe('Captura visual', () => {
       await m.getByRole('button', { name: /Prévia/ }).click();
       await m.waitForTimeout(500);
       await m.screenshot({ path: join(screensDir, '15-editor-mobile-preview.png') });
+      await m.goto('/c/studio-aurora');
+      await m.waitForLoadState('networkidle');
+      await m.evaluate(async () => {
+        await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 4000))]);
+      });
+      await m.screenshot({ path: join(screensDir, '19-web-card-mobile.png') });
+      await m.screenshot({ path: join(screensDir, '20-web-card-mobile-pagina-inteira.png'), fullPage: true });
       await mobile.close();
     } finally {
       await desktop.close();

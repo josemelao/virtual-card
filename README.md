@@ -1,6 +1,6 @@
 # Cartão do Bairro
 
-Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cartão digital com **48 modelos**, personalizar contatos, catálogo com preços e baixar um **PDF vertical 9:16 com botões e sumário clicáveis** para compartilhar no WhatsApp.
+Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cartão digital com **48 modelos**, personalizar contatos, catálogo com preços, **publicar uma página web pública** para abrir direto no celular e também baixar um **PDF vertical 9:16 com botões e sumário clicáveis** para compartilhar no WhatsApp.
 
 > **Nome provisório.** O produto foi pensado para ser o brinde da futura vitrine do bairro. Marca, nome e contato ficam centralizados em `src/config/brand.ts` e nas páginas legais.
 
@@ -10,7 +10,7 @@ Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cart
 
 - **Site público:** landing page completa (hero, como funciona, vitrine com 12 modelos, recursos, públicos, FAQ, CTA final), Termos de Uso, Política de Privacidade, `sitemap.xml`, `robots.txt` e página 404.
 - **Contas:** cadastro com e-mail/senha (confirmação de e-mail quando ativada), login, logout, recuperação e redefinição de senha, login com Google (ativável por variável de ambiente), atualização de nome e exclusão definitiva da conta com limpeza de imagens.
-- **Painel “Meus cartões”:** miniaturas reais das capas, editar, baixar PDF, duplicar, excluir com confirmação; estado vazio ilustrado; estado de sucesso após redefinir a senha.
+- **Painel “Meus cartões”:** miniaturas reais das capas, editar, baixar PDF, duplicar, excluir com confirmação; selo com o link `/c/<slug>` e botão de copiar para cartões publicados; estado vazio ilustrado; estado de sucesso após redefinir a senha.
 - **Galeria de modelos:** escolha do ramo, 48 modelos (12 famílias × 4 acabamentos), sugestões por ramo, modal com prévia, troca de acabamento e criação do cartão.
 - **Editor guiado:**
   - **Modelo:** troca de acabamento e de família sem perder conteúdo.
@@ -20,6 +20,8 @@ Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cart
   - **Informações:** horário, endereço (também usado no mapa) e observações.
   - **Prévia ao vivo** paginada (desktop e celular) e **salvamento automático** com indicador de status.
 - **Download de PDF:** validação antes de gerar, diálogo de pendências que leva ao campo certo, PDF real 810×1440 pt (9:16), fontes incorporadas, imagens otimizadas, links `https://`, `tel:`, `mailto:` e âncoras internas (capa → sumário/catálogo; sumário → categoria).
+- **Página web pública `/c/<slug>`** (sem login, feita para o celular): mesma identidade visual do modelo (paleta, fontes e 12 identidades por família), botões nativos de WhatsApp/telefone/Instagram/Google Maps/site/e-mail/link livre, informações (horário, endereço, observações), catálogo com chips por categoria, âncoras reais, preço e botão “Pedir/Agendar no WhatsApp” por item. Inclui imagem Open Graph 1200×630 gerada no servidor para a prévia no WhatsApp, página 404 amigável para links inexistentes/despublicados e metadados canônicos.
+- **Publicação por snapshot manual:** o botão “Publicar” no editor abre o diálogo de compartilhar com sugestão automática de endereço (slug), verificação de disponibilidade em tempo real, publicação, cópia do link, abertura da página, compartilhamento no WhatsApp, atualização da página publicada e despublicação. Editar o rascunho **não** altera a página no ar; é preciso tocar em “Atualizar página publicada”.
 - **Páginas do cartão:** 12 famílias visuais distintas com 4 acabamentos cada, capa própria, sumário clicável e catálogo paginado automaticamente, com fallbacks gráficos quando não há foto/logo.
 - **Infraestrutura local completa:** Supabase local (Auth, Postgres com RLS, Storage privado), migrações, testes de RLS, geração de miniaturas e testes de PDF.
 
@@ -56,7 +58,7 @@ npm run fonts:setup   # opcional: as fontes já estão em public/fonts; recria a
 
 # 2. Supabase local (baixa as imagens na primeira vez)
 npx supabase start
-npx supabase db reset   # aplica supabase/migrations/20261217000001_init.sql
+npx supabase db reset   # aplica as migrações em supabase/migrations (inclui card_publications)
 
 # 3. Variáveis de ambiente
 Copy-Item .env.example .env.local
@@ -82,8 +84,10 @@ Abra **http://localhost:3000**.
 | Mailpit (e-mails de teste) | http://127.0.0.1:54324 |
 | Amostra de modelo (dev) | http://localhost:3000/render-sample/editorial/marfim |
 | Amostra em estresse | http://localhost:3000/render-sample/editorial/marfim?fixture=stress |
+| Amostra da página web (dev) | http://localhost:3000/web-sample/editorial/marfim |
+| Amostra web em estresse | http://localhost:3000/web-sample/editorial/marfim?fixture=stress |
 
-As rotas `/render-sample/...` só ficam disponíveis em desenvolvimento ou com `ENABLE_SAMPLE_RENDER=1`. Em produção, mantenha essa variável desligada.
+As rotas `/render-sample/...` e `/web-sample/...` só ficam disponíveis em desenvolvimento ou com `ENABLE_SAMPLE_RENDER=1`. Em produção, mantenha essa variável desligada. Um cartão publicado de verdade fica em `/c/<slug>` e continua funcionando em produção.
 
 ---
 
@@ -96,8 +100,8 @@ As rotas `/render-sample/...` só ficam disponíveis em desenvolvimento ou com `
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript sem emitir |
 | `npm test` | Testes unitários e de componentes (Vitest) |
-| `npm run test:db` | Testes de RLS, limites e Storage contra o Supabase local (requer `npx supabase start`) |
-| `npm run test:e2e` | Playwright: páginas públicas, jornada completa, recuperação de senha, matriz de layout e matriz de PDF dos 48 modelos |
+| `npm run test:db` | Testes de RLS, limites, Storage, posse de imagens e publicações (snapshot, slug único, RLS) contra o Supabase local (requer `npx supabase start`) |
+| `npm run test:e2e` | Playwright: páginas públicas, jornada completa, recuperação de senha, matriz de layout e de PDF dos 48 modelos, fluxo de publicar/atualizar/despublicar e matriz da página web |
 | `npm run test:e2e:visual` | Captura telas em `test-results/screens` (defina `CAPTURE_UI=1`) |
 | `npm run gallery:generate` | Regera as 48 miniaturas em `public/gallery` (requer servidor local rodando) |
 | `npm run pdf:smoke -- editorial marfim beauty` | Gera um PDF real via Supabase local e imprime caminho/tamanho/tempo |
@@ -116,9 +120,9 @@ $env:CAPTURE_UI='1'; npx playwright test e2e/visual.spec.ts; $env:CAPTURE_UI=$nu
 
 ### Testes automatizados
 
-- **Unitários (77):** links e mensagens (`wa.me`, telefone, Instagram, URL segura, e-mail, mapa), interpretação e formatação de preço em reais, nome de arquivo, regras de exportação, esquema, reparo de conteúdo salvo, processamento de imagens (incluindo SVG disfarçado e arquivo corrompido), planejador de paginação, modelo de renderização, catálogo puro × registro, fixtures, sanitização de redirecionamento e tradução de erros de autenticação.
-- **Banco (10):** dois usuários reais no Supabase local provam que ninguém lê/edita/exclui cartão alheio, que não é possível inserir em nome de outro, que o 21º cartão é bloqueado, que o bucket é privado (envio, listagem e URL assinada entre usuários), que excluir o cartão original não apaga imagens ainda usadas por uma cópia (e excluir a última cópia apaga) e que o cartão não aceita referências de imagem fora da própria pasta.
-- **E2E (16 + 1 opcional):**
+- **Unitários (94, em 13 arquivos):** links e mensagens (`wa.me`, telefone, Instagram, URL segura, e-mail, mapa), interpretação e formatação de preço em reais, nome de arquivo, regras de exportação, esquema, reparo de conteúdo salvo, processamento de imagens (incluindo SVG disfarçado e arquivo corrompido), planejador de paginação, modelo de renderização, catálogo puro × registro, fixtures, sanitização de redirecionamento e tradução de erros de autenticação; **slugs** (normalização, sugestão, validação, reservados e sufixo), **snapshot de publicação** (serialização e detecção de alterações pendentes), **registro de acabamentos** (12 `decoration` únicas) e **modelo da página web** (categorias, âncoras, itens, CTA de catálogo e links de WhatsApp).
+- **Banco (18, em 3 arquivos):** dois usuários reais no Supabase local provam que ninguém lê/edita/exclui cartão alheio, que não é possível inserir em nome de outro, que o 21º cartão é bloqueado, que o bucket é privado (envio, listagem e URL assinada entre usuários), que excluir o cartão original não apaga imagens ainda usadas por uma cópia (e excluir a última cópia apaga) e que o cartão não aceita referências de imagem fora da própria pasta. A suíte de **publicações** cobre: dono lê/grava apenas a própria publicação (RLS), slug único global (inclusive entre donos), formato/limites do slug, snapshot preservado, exclusão em cascata com cartão/usuário e trigger de `user_id`.
+- **E2E (20 + 1 opcional):**
   - `public.spec.ts` (5): landing, termos/privacidade, redirecionamento de área logada, login inválido, 404 de amostra.
   - `journey.spec.ts` (5): cadastro → galeria → criação → edição com autosave → recarregar página → validação bloqueando o PDF → correção → download real de PDF de 1 página → catálogo com 2 categorias e preço → PDF de 2 páginas com links internos e de item → painel (duplicar/excluir) → conta (pedir link de senha, atualizar nome e excluir conta).
   - `password-reset.spec.ts` (2): pedido de link, leitura do e-mail no Mailpit, definição de nova senha e login com a nova senha; link inválido/expirado.
@@ -126,9 +130,11 @@ $env:CAPTURE_UI='1'; npx playwright test e2e/visual.spec.ts; $env:CAPTURE_UI=$nu
   - `limits.spec.ts` (1): com 20 cartões salvos, a criação do 21º mostra o erro dentro do modal da galeria, destrava os controles e permite fechar normalmente.
   - `layout.spec.ts` (1): os 48 modelos com amostra padrão **e** com conteúdo de estresse (nome no limite, 5 botões + catálogo, 6 categorias, 40 itens) sem nenhum estouro de página ou de área útil do catálogo.
   - `pdf-matrix.spec.ts` (1): os 48 modelos geram PDFs reais com o conteúdo de estresse; confere nº de páginas, formato 810×1440 pt, texto, link de WhatsApp, link de mapa, link interno para o sumário e link de pedido no catálogo.
-  - `visual.spec.ts` (opcional): capturas de landing, cadastro, painel vazio, galeria, modal, editor (modelo/identidade/catálogo), painel com cartão, conta e telas móveis (landing, painel, editor, prévia).
+  - `web-card.spec.ts` (1): cria cartão real pela UI com identidade, botões, informações e 2 categorias de catálogo; testa slug já em uso (bloqueado), publica, copia o link, confere links de abrir/WhatsApp; abre a página pública sem login no celular (390×844) conferindo título, metadados canônicos/OG, imagem OG PNG, botões nativos com URLs e `target`, área de toque ≥52 px, âncoras de catálogo/chips, itens, preços e links de pedido; confirma o selo no painel; edita o rascunho e prova que a página no ar continua com o snapshot antigo; atualiza a página publicada e confere o novo conteúdo; despublica e confere 404 (inclusive da imagem OG); exclui a conta e confirma a limpeza em cascata.
+  - `web-layout.spec.ts` (3): matriz das **48 combinações** (12 famílias × 4 acabamentos) em viewport de celular sem rolagem horizontal, com nome do negócio sem corte, botões de ação e de item com área de toque adequada, 3 chips de categoria apontando para âncoras existentes, quantidade esperada de itens e fontes carregadas; conteúdo de estresse (nome no limite, 6 categorias, 40 itens); clique em âncora de catálogo/chip, links reais de WhatsApp com `target="_blank"` e coluna centralizada de até 600 px no desktop.
+  - `visual.spec.ts` (opcional): capturas de landing, cadastro, painel vazio, galeria, modal, editor (modelo/identidade/catálogo), painel com cartão, **diálogo de publicar, link publicado e página web no desktop e no celular**, conta e telas móveis (landing, painel, editor, prévia).
 
-Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf` e `cartao-com-catalogo.pdf`. Cópias de referência ficam versionadas em `docs/examples/` e as capturas de tela revisadas em `docs/screenshots/` (desktop e celular).
+Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf`, `cartao-com-catalogo.pdf` e `og-studio-aurora.png` (prévia Open Graph gerada no fluxo web). Cópias de referência ficam versionadas em `docs/examples/` (incluindo `previa-whatsapp.png`) e as capturas de tela revisadas em `docs/screenshots/` (desktop e celular, incluindo o diálogo de publicar e as telas da página web).
 
 ### Checklist manual rápido (para repetir antes de lançar)
 
@@ -139,9 +145,12 @@ Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf` e 
 5. Clicar em **Baixar PDF** com pendências e confirmar que o diálogo leva ao campo certo.
 6. Baixar o PDF e abri-lo no celular (Chrome Android, visualizador do WhatsApp, Arquivos do iOS): tocar em WhatsApp, Instagram, mapa e nos botões do catálogo; com 2+ categorias e mais de uma página, tocar no sumário.
 7. Recarregar o editor e confirmar que tudo foi salvo. Trocar de família e de acabamento e confirmar que o conteúdo permanece.
-8. Duplicar e excluir um cartão no painel.
-9. Pedir redefinição de senha, abrir o link no e-mail e entrar com a nova senha.
-10. Excluir a conta digitando `EXCLUIR` e confirmar que o login não funciona mais.
+8. Tocar em **Publicar** no editor: conferir o endereço sugerido, testar um slug já usado (deve bloquear), publicar, copiar o link e abri-lo no celular (sem login). Conferir botões, informações, chips do catálogo, botões “Pedir/Agendar” e a prévia do link no WhatsApp (imagem OG).
+9. Editar o nome do negócio e salvar: recarregar a página pública e confirmar que ainda mostra a versão anterior; voltar ao editor, tocar em **Link → Atualizar página publicada** e confirmar que a página muda.
+10. Despublicar e confirmar que o link passa a mostrar a página 404 amigável. Conferir o selo `/c/<slug>` e o botão de copiar no painel.
+11. Duplicar e excluir um cartão no painel (a publicação do cartão excluído sai em cascata).
+12. Pedir redefinição de senha, abrir o link no e-mail e entrar com a nova senha.
+13. Excluir a conta digitando `EXCLUIR` e confirmar que o login não funciona mais e que os links `/c/...` publicados deixaram de existir.
 
 ---
 
@@ -151,14 +160,27 @@ Artefatos dos testes de jornada: `test-results/artifacts/cartao-1-pagina.pdf` e 
 Navegador
   ├─ Landing / Termos / Privacidade           (Server Components estáticos)
   ├─ /criar-conta, /entrar, /recuperar-senha  (Supabase Auth via @supabase/ssr + Server Actions)
+  ├─ /c/[slug], /c/[slug]/opengraph-image  (página pública e prévia OG; leitura via admin no servidor)
   ├─ /cartoes, /cartoes/novo, /cartoes/[id]   (painel, galeria e editor)
-  │     └─ Server Actions: create/save/duplicate/delete (sempre com verificação de dono)
+  │     └─ Server Actions: create/save/duplicate/delete + publish/unpublish/checkSlug (sempre com verificação de dono)
   └─ /api/uploads, /api/cards/[id]/pdf        (Route Handlers autenticados)
 
 Supabase local ou hospedado
   ├─ auth.users + public.profiles             (trigger cria o perfil)
   ├─ public.cards                             (RLS por auth.uid(), limite de 20 por trigger)
+  ├─ public.card_publications                 (snapshot publicado, slug único, RLS por dono, cascade)
   └─ storage: card-assets (privado)           (paths usuário/cartão/arquivo.webp, políticas por pasta)
+
+Publicação web (snapshot)
+  Editor → “Publicar” → valida exportação → flush do autosave
+    → publishCardAction({ cardId, slug }) → valida dono, formato/reservados, unicidade e assets do próprio cartão
+    → grava em card_publications o snapshot (segmento, família, acabamento, conteúdo) + published_at
+  GET /c/[slug]
+    → getPublishedCard(slug) com client admin no servidor (nunca lê rascunhos)
+    → assina URLs das imagens no máximo por 3600 s, restritas a `${userId}/${cardId}/`
+    → buildWebCardModel + <WebCard> (mesmos tokens de acabamento e decoration do modelo)
+    → generateMetadata + /c/[slug]/opengraph-image (ImageResponse 1200×630)
+  Editar rascunho depois → nada muda no ar até “Atualizar página publicada” (novo upsert do snapshot)
 
 Geração de PDF
   POST /api/cards/[id]/pdf
@@ -201,6 +223,7 @@ Para adicionar uma família nova: crie a pasta com tokens + capa, registre em `r
 - Upload: limite de 5 MB, verificação real do formato pelo `sharp` (não confia no MIME/extensão), limite de 40 MP, correção de orientação e reencodagem para WebP; SVG é recusado.
 - Links: apenas `https`, `http`, `mailto`, `tel` e `wa.me`; `javascript:` e `data:` são rejeitados; botões inválidos não são renderizados.
 - Rota de impressão: token JWT HS256 com audiência/emissor e validade de 240 s; não indexável.
+- Publicações web: `card_publications` tem RLS por dono (ninguém lê/escreve a publicação de outro usuário); a leitura pública de `/c/[slug]` acontece somente no servidor com service role e consulta apenas a tabela de publicações (nunca `cards`), então rascunhos não vazam. Slug é normalizado (`[a-z0-9-]`, 3–40, sem hífen nas pontas, lista de reservados) e único globalmente; imagens no ar usam URLs assinadas de curta duração e restritas à pasta do cartão publicado; o `/c/[slug]` inexistente ou despublicado responde 404 (inclusive a imagem OG) e não é indexado. Páginas publicadas não permitem edição nem exibem dados privados da conta.
 - Rate limiting de PDF: não implementado nesta fase (há limite de 20 cartões/conta, 40 itens, 10 páginas e tamanho de upload). Recomenda-se um limite por conta/IP antes de abrir ao público em massa (ex.: Vercel Firewall ou tabela de contagem).
 - Dados: política de privacidade descreve coleta, finalidades, compartilhamento, retenção e direitos LGPD; exclusão de conta remove cartões, imagens e usuário.
 
@@ -210,14 +233,15 @@ Para adicionar uma família nova: crie a pasta com tokens + capa, registre em `r
 
 Nada disso foi configurado porque depende de contas/credenciais externas e não havia acesso a elas:
 
-1. **Supabase hospedado** (recomendado região `sa-east-1`, São Paulo): criar projeto, rodar `npx supabase link --project-ref <ref>` e `npx supabase db push`, copiar URL/anon key/service role para as variáveis de ambiente.
+1. **Supabase hospedado** (recomendado região `sa-east-1`, São Paulo): criar projeto, rodar `npx supabase link --project-ref <ref>` e `npx supabase db push` (aplica as duas migrações, inclusive `card_publications`), copiar URL/anon key/service role para as variáveis de ambiente.
 2. **SMTP próprio** no Supabase Auth (Resend, Brevo etc.) com domínio verificado e templates de confirmação/recuperação apontando para `{{ .SiteURL }}/auth/confirm?next=/cartoes` (ou equivalente). Sem isso, o envio de e-mails fica limitado ao SMTP de teste do Supabase.
-3. **Login com Google (opcional):** ativar o provedor no Supabase, cadastrar as credenciais OAuth e definir `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true`. O fluxo de código já está implementado em `/auth/callback`, mas não foi testado com credenciais reais.
-4. **Vercel:** importar o repositório, definir as variáveis do `.env.example` (em especial `PDF_RENDER_SECRET` com 32 bytes aleatórios, `NEXT_PUBLIC_SITE_URL` com o domínio final e `ENABLE_SAMPLE_RENDER` vazio). O código já seleciona `@sparticuz/chromium` quando detecta Vercel/Lambda. **O empacotamento do Chromium na Vercel não pôde ser testado neste ambiente local** — faça um smoke test do download de PDF logo após o primeiro deploy. Se a função exceder limite de tamanho/tempo, a rota `/api/cards/[id]/pdf` pode ser movida para um contêiner pequeno (Fly.io/Railway/VPS) com `playwright-core` + Chromium, mantendo o mesmo contrato.
-5. **Domínio e e-mail de suporte:** trocar `contato@cartaodobairro.com.br` em `src/config/brand.ts` pelo e-mail real e revisar as páginas legais com os dados empresariais definitivos (razão social, CNPJ, endereço e encarregado de dados).
-6. **Marca:** quando a vitrine for batizada, atualizar `src/config/brand.ts`, o wordmark em `src/components/brand/logo.tsx`, `public/icon.svg` e os textos de marca nas páginas públicas. Os modelos não dependem da marca.
-7. **Rate limiting e monitoramento:** adicionar limite de geração de PDF por conta/IP e um serviço de logs/erros (ex.: Sentry) antes de divulgar em massa.
-8. **Backups:** plano gratuito do Supabase não inclui backup de longo prazo; avaliar Pro ou rotina de `pg_dump` ao entrar em operação comercial.
+3. **`NEXT_PUBLIC_SITE_URL` com o domínio final:** usado nos links canônicos/OG, nos links de compartilhamento do diálogo de publicar e nos e-mails do Supabase. Sem ele, os links copiados usam `http://localhost:3000`. Ao trocar de domínio, links já publicados (`/c/<slug>`) continuam funcionando; apenas os links já copiados/enviados apontam para o endereço antigo.
+4. **Login com Google (opcional):** ativar o provedor no Supabase, cadastrar as credenciais OAuth e definir `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true`. O fluxo de código já está implementado em `/auth/callback`, mas não foi testado com credenciais reais.
+5. **Vercel:** importar o repositório, definir as variáveis do `.env.example` (em especial `PDF_RENDER_SECRET` com 32 bytes aleatórios, `NEXT_PUBLIC_SITE_URL` com o domínio final e `ENABLE_SAMPLE_RENDER` vazio). O código já seleciona `@sparticuz/chromium` quando detecta Vercel/Lambda. **O empacotamento do Chromium na Vercel não pôde ser testado neste ambiente local** — faça um smoke test do download de PDF logo após o primeiro deploy. Se a função exceder limite de tamanho/tempo, a rota `/api/cards/[id]/pdf` pode ser movida para um contêiner pequeno (Fly.io/Railway/VPS) com `playwright-core` + Chromium, mantendo o mesmo contrato.
+6. **Domínio e e-mail de suporte:** trocar `contato@cartaodobairro.com.br` em `src/config/brand.ts` pelo e-mail real e revisar as páginas legais com os dados empresariais definitivos (razão social, CNPJ, endereço e encarregado de dados).
+7. **Marca:** quando a vitrine for batizada, atualizar `src/config/brand.ts`, o wordmark em `src/components/brand/logo.tsx`, `public/icon.svg` e os textos de marca nas páginas públicas. Os modelos não dependem da marca.
+8. **Rate limiting e monitoramento:** adicionar limite de geração de PDF e de requisições à página pública por conta/IP e um serviço de logs/erros (ex.: Sentry) antes de divulgar em massa.
+9. **Backups:** plano gratuito do Supabase não inclui backup de longo prazo; avaliar Pro ou rotina de `pg_dump` ao entrar em operação comercial.
 
 ---
 
@@ -246,6 +270,13 @@ Nada disso foi configurado porque depende de contas/credenciais externas e não 
 - **Duplicação e exclusão:** um cartão duplicado compartilha os mesmos arquivos do original. A limpeza de storage é feita por caminho referenciado (e não apagando a pasta inteira): excluir o original mantém as imagens usadas pela cópia; excluir a última cópia que usa o arquivo remove o arquivo.
 - **Galeria:** se a criação do cartão falhar (limite de 20, sessão expirada etc.), o modal mostra o erro, reabilita os acabamentos e o botão “Usar este modelo” e pode ser fechado normalmente.
 - **Link de senha na conta:** o formulário de `/conta` redireciona para `/conta?senha=enviada` (ou `senha=erro`) e exibe a confirmação ali, já que o proxy mantém o usuário logado fora das telas de autenticação.
+- **Versão web primeiro, PDF preservado:** a página pública foi adicionada sem alterar o fluxo do PDF. O botão “Baixar PDF” continua no editor e no painel, e a publicação é opcional e gratuita.
+- **Publicação por snapshot manual:** `card_publications` guarda uma cópia do conteúdo (segmento, família, acabamento e `content`) no momento da publicação. Editar o rascunho não muda a página no ar; “Atualizar página publicada” regrava o snapshot. Vantagens: o que o cliente vê nunca fica pela metade, o link fica estável e não é preciso montar toda a página com dados vivos do cartão. O slug fica fixo depois de publicado; para trocar, despublica e publica de novo.
+- **Por que a versão web:** ao testar no celular, o PDF baixado era aberto pelo **visualizador de PDF do navegador do Redmi Note 13**, e não pelo WhatsApp, fazendo os botões parecerem não funcionar. A página web elimina essa dependência: os botões são links HTML nativos que abrem direto no navegador, e o link pode ser enviado por qualquer app.
+- **Reaproveitamento visual:** a página web usa os mesmos tokens de acabamento (`finishCssVars`) e as 12 identidades `decoration` de cada família (mais as classes `wc-*` para catálogo/chips), com 12 variantes visuais testadas em matriz. O layout é uma coluna de até 600 px centralizada, mobile-first, com botões de área de toque ≥ 48 px e âncoras reais (`#catalogo`, `#wc-cat-...`), sem JavaScript obrigatório.
+- **Imagens e privacidade:** o bucket continua privado; a página pública assina as URLs no servidor a cada visita (validade de 1 h, restritas à pasta do cartão). A leitura pública passa por um client admin no servidor e consulta só `card_publications` — rascunhos não são expostos. Excluir o cartão ou a conta remove a publicação em cascata.
+- **Prévia no WhatsApp:** `generateMetadata` gera título/descrição/canônico e `opengraph-image` (ImageResponse 1200×630) com monograma, nome, categoria e a paleta do acabamento. Sem cartão publicado, tanto a página quanto a imagem respondem 404.
+- **Amostras de desenvolvimento:** `/web-sample/[family]/[finish]` (e `?fixture=stress`) segue a mesma trava de `ENABLE_SAMPLE_RENDER`/não-produção das amostras de PDF e serve à matriz E2E e às capturas de tela.
 - **Nome do arquivo:** `cartao-<slug-do-negocio>.pdf`, com fallback `cartao.pdf`.
 
 ---
@@ -262,25 +293,33 @@ src/
     (legal)/                         termos, privacidade
     auth/confirm, auth/callback      troca de código/token do Supabase
     render/[token]/                  documento para o Chromium (token assinado)
-    render-sample/[family]/[finish]/ amostras para galeria e testes
+    render-sample/[family]/[finish]/ amostras de PDF para galeria e testes
+    web-sample/[family]/[finish]/    amostras da página web (matriz E2E e capturas)
+    c/[slug]/                        página pública do cartão + opengraph-image
     api/uploads/                     upload + processamento de imagem
     api/cards/[id]/pdf/              geração e download do PDF
     sitemap.ts, robots.ts, not-found.tsx, layout.tsx, globals.css
-  actions/                           auth.ts, cards.ts (Server Actions)
+  actions/                           auth.ts, cards.ts, publications.ts (Server Actions)
   components/                        UI (botões, inputs, dialog, switch…), marca, app shell, auth
   features/
     cards/                           schema, defaults, links, validate, format, data, assets, server
+    publications/                    slug, schema (snapshot), sync, data (DB), server (leitura pública)
+    web-card/                        WebCard (página pública) + web-model (categorias/âncoras)
     account/                         formulários da conta
-    dashboard/                       grade de cartões + ações
-    editor/                          EditorApp, autosave, prévia, painéis, upload, diálogo de pendências
+    dashboard/                       grade de cartões + ações (inclui selo do link publicado)
+    editor/                          EditorApp, autosave, prévia, painéis, upload, diálogo de pendências, share-card-dialog
     gallery/                         assistente de novo cartão
     preview/                         ScaledPage + medição por ResizeObserver
-  lib/                               Supabase (client/server/admin), auth, PDF (token, browser, render), conta
+  lib/                               Supabase (client/server/admin), auth, PDF (token, browser, render), conta, clipboard
   templates/                         layout-spec, planner, render-model, registry, catalog-data, fixtures
     families/                        12 famílias + families.css
     shared/                          PageFrame, shells de índice/catálogo, ícones, capa
     styles/document.css              estilos do documento PDF
-supabase/migrations/                 esquema, RLS, triggers, bucket
+    web/web-card.css                 estilos da página pública (paleta, 12 identidades e catálogo)
+supabase/migrations/                 esquema, RLS, triggers, bucket + card_publications
+public/{fonts,gallery,samples}       fontes OFL, miniaturas e fotos de exemplo
+tests/                               unitários, banco, publicações, página web e stubs
+e2e/                                 Playwright (público, jornada, senha, layout, PDF, web, visual)
 public/{fonts,gallery,samples}       fontes OFL, miniaturas e fotos de exemplo
 tests/                               unitários, banco e stubs
 e2e/                                 Playwright (público, jornada, senha, layout, PDF, visual)
