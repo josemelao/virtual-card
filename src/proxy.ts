@@ -58,6 +58,6 @@ export const config = {
      * Ignora assets estáticos, imagens, rotas de API, autenticação, renderização de PDF
      * e qualquer caminho com extensão de arquivo.
      */
-    '/((?!_next/static|_next/image|favicon.ico|fonts/|gallery/|samples/|api/|auth/|render/|render-sample/|icon.svg|robots.txt|sitemap.xml|.*\\..*).*)',
+    '/((?!_next/static|_next/image|favicon.ico|fonts/|gallery/|samples/|api/|auth/|render/|render-sample/|web-sample/|c/|icon.svg|robots.txt|sitemap.xml|.*\\..*).*)',
   ],
 };
