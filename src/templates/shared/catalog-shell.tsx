@@ -14,8 +14,8 @@ function ItemRow({ item }: { item: CatalogRenderItem }) {
       {item.photoSrc ? <img className="tp-item__photo" src={item.photoSrc} alt="" /> : null}
       <div className="tp-item__main">
         <div className="tp-item__left">
-          <h3 className="tp-item__name tp-clamp-1">{item.name}</h3>
-          {item.description ? <p className="tp-item__desc tp-clamp-3">{item.description}</p> : null}
+          <h3 className="tp-item__name tp-clamp-2">{item.name}</h3>
+          {item.description ? <p className="tp-item__desc tp-clamp-7">{item.description}</p> : null}
         </div>
         {hasSide ? (
           <div className="tp-item__side">
@@ -35,8 +35,9 @@ function ItemRow({ item }: { item: CatalogRenderItem }) {
 
 /**
  * Página de catálogo compartilhada. As alturas são fixas e batem com o planejador:
- * cabeçalho 148 + respiro 24 + conteúdo 1548 + respiro 16 + rodapé 56 + margens.
- * Cada item tem descrição (até 3 linhas) à esquerda e preço + botão à direita.
+ * cabeçalho 160 + respiro 24 + conteúdo 1536 + respiro 16 + rodapé 56 + margens.
+ * Cada item tem nome (até 2 linhas) e descrição (até 5 linhas) à esquerda, preço + botão à direita;
+ * a altura do item vem de --catalog-item-height conforme o preset de legibilidade.
  */
 export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tokens: TemplateFinish }) {
   return (
@@ -49,7 +50,7 @@ export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tok
       <header className="tp-catalog__head">
         <div className="tp-catalog__titleblock">
           <p className="tp-eyebrow tp-clamp-1">{page.storeName}</p>
-          <h1 className="tp-catalog__title tp-clamp-1">{page.catalogTitle}</h1>
+          <h1 className="tp-catalog__title tp-clamp-2">{page.catalogTitle}</h1>
         </div>
         <div className="tp-catalog__badge" aria-hidden="true">
           {page.logoSrc ? <img src={page.logoSrc} alt="" /> : <span>{page.monogram}</span>}
@@ -64,7 +65,7 @@ export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tok
             id={section.anchorId ?? undefined}
           >
             <div className={`tp-section__head${section.continuation ? ' tp-section__head--cont' : ''}`}>
-              <h2 className="tp-clamp-1">
+              <h2 className="tp-clamp-2">
                 {section.name}
                 {section.continuation ? <span className="tp-section__cont"> · continuação</span> : null}
               </h2>
@@ -79,9 +80,7 @@ export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tok
       </div>
 
       <footer className="tp-foot">
-        <span className="tp-clamp-1">
-          {page.storeName} · {page.catalogTitle}
-        </span>
+        <span className="tp-clamp-1">{page.storeName}</span>
         <span>
           {pad(page.pageNumber)} / {pad(page.totalPages)}
         </span>

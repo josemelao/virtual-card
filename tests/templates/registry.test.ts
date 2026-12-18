@@ -97,14 +97,27 @@ describe('fixtures de exemplo e estresse', () => {
     }
   });
 
-  it('o exemplo de estresse respeita os limites do esquema e tem 40 itens em 6 categorias', () => {
+  it('o exemplo de estresse respeita os limites do esquema e usa os campos no máximo', () => {
     const content = buildStressContent('beauty');
     const parsed = cardContentSchema.safeParse(content);
     expect(parsed.success, parsed.success ? '' : parsed.error.issues[0]?.message).toBe(true);
-    expect(content.businessName.length).toBeLessThanOrEqual(LIMITS.businessName);
-    expect(content.description.length).toBeLessThanOrEqual(LIMITS.description);
-    expect(content.actions.filter((action) => action.enabled)).toHaveLength(5);
-    expect(content.catalog.categories).toHaveLength(6);
-    expect(content.catalog.categories.flatMap((category) => category.items)).toHaveLength(40);
+    expect(content.businessName).toHaveLength(LIMITS.businessName);
+    expect(content.categoryLabel).toHaveLength(LIMITS.categoryLabel);
+    expect(content.description).toHaveLength(LIMITS.description);
+    expect(content.signature).toHaveLength(LIMITS.signature);
+    expect(content.hours).toHaveLength(LIMITS.textLine);
+    expect(content.address).toHaveLength(LIMITS.address);
+    expect(content.notes).toHaveLength(LIMITS.notes);
+    const enabled = content.actions.filter((action) => action.enabled);
+    expect(enabled).toHaveLength(LIMITS.maxActions);
+    expect(enabled.every((action) => action.label.length === LIMITS.actionLabel)).toBe(true);
+    expect(content.catalog.title).toHaveLength(LIMITS.catalogTitle);
+    expect(content.catalog.categories).toHaveLength(LIMITS.maxCategories);
+    expect(content.catalog.categories.every((category) => category.name.length === LIMITS.categoryName)).toBe(true);
+    const items = content.catalog.categories.flatMap((category) => category.items);
+    expect(items).toHaveLength(LIMITS.maxItems);
+    expect(items.every((item) => item.name.length === LIMITS.itemName)).toBe(true);
+    expect(items.every((item) => item.description.length === LIMITS.itemDescription)).toBe(true);
+    expect(items.every((item) => item.priceCents === LIMITS.maxPriceCents && item.photo !== null)).toBe(true);
   });
 });

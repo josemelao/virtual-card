@@ -179,7 +179,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-tecnico__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-tecnico__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-tecnico__actionlabel tp-clamp-2">{action.label}</span>
                   <ArrowUpRight className="f-tecnico__actionarrow" aria-hidden="true" />
                 </a>
               ))}
@@ -188,7 +188,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-tecnico__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-tecnico__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-tecnico__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowRight className="f-tecnico__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

@@ -171,7 +171,7 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-bairro__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-bairro__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-bairro__actionlabel tp-clamp-2">{action.label}</span>
                   <ArrowUpRight className="f-bairro__actionarrow" aria-hidden="true" />
                 </a>
               ))}
@@ -180,7 +180,7 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-bairro__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-bairro__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-bairro__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowRight className="f-bairro__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

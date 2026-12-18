@@ -55,6 +55,7 @@ const FINISHES: TemplateFinish[] = [
     fonts: { heading: 'Playfair Display', body: 'Sora' },
     headingWeight: 500,
     bodyWeight: 400,
+    style: { '--body-text-adjust': 0.94 },
     radius: 20,
     catalogVariant: 'linen',
     decoration: 'oval',
@@ -105,6 +106,7 @@ const FINISHES: TemplateFinish[] = [
     fonts: { heading: 'Fraunces', body: 'Sora' },
     headingWeight: 500,
     bodyWeight: 400,
+    style: { '--body-text-adjust': 0.94 },
     radius: 12,
     catalogVariant: 'cards',
     decoration: 'oval',
@@ -167,7 +169,7 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-noir__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-noir__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-noir__actionlabel tp-clamp-2">{action.label}</span>
                 </a>
               ))}
               {cover.catalogCta ? (
@@ -175,7 +177,7 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-noir__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-noir__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-noir__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowRight className="f-noir__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

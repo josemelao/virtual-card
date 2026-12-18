@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { CATALOG_FAMILIES } from '../src/templates/catalog-data';
+import { LIMITS } from '../src/features/cards/schema';
 
 /** Normaliza texto extraído do PDF: alguns modelos usam maiúsculas e espaçamento entre letras. */
 function normalizeText(value: string): string {
@@ -45,7 +46,7 @@ test('os 48 modelos geram PDFs válidos com o conteúdo de estresse', async ({ p
 
         const doc = await getDocument({ data: new Uint8Array(pdfBuffer), useSystemFonts: true, verbosity: 0 }).promise;
         if (doc.numPages !== domPages) failures.push(`${id}: PDF tem ${doc.numPages} páginas, DOM tinha ${domPages}`);
-        if (doc.numPages > 10) failures.push(`${id}: ${doc.numPages} páginas (máximo 10)`);
+        if (doc.numPages > LIMITS.maxPdfPages) failures.push(`${id}: ${doc.numPages} páginas (máximo ${LIMITS.maxPdfPages})`);
 
         const cover = await doc.getPage(1);
         const coverViewport = cover.getViewport({ scale: 1 });

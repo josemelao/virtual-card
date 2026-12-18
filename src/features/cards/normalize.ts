@@ -29,6 +29,10 @@ export function parseStoredContent(segment: Segment, raw: unknown): CardContent 
   const rawActions = Array.isArray(raw.actions) ? raw.actions.map(toAction).filter((a): a is ActionItem => a !== null) : [];
   const actions = rawActions.length ? ensureAllActions(rawActions) : base.actions;
 
-  const parsed = cardContentSchema.safeParse({ ...base, ...raw, actions });
+  // Presets antigos (compacto/padrao/amplo antigo) passam a usar o novo piso "Amplo";
+  // "maior" e "maximo" são preservados.
+  const textScale = raw.textScale === 'maior' || raw.textScale === 'maximo' ? raw.textScale : base.textScale;
+
+  const parsed = cardContentSchema.safeParse({ ...base, ...raw, actions, textScale });
   return parsed.success ? parsed.data : base;
 }

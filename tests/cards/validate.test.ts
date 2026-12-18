@@ -139,7 +139,7 @@ describe('esquema e padrões', () => {
   it('novos campos de personalização começam nos padrões seguros', () => {
     const content = createEmptyContent('beauty');
     expect(content.signature).toBeNull();
-    expect(content.textScale).toBe('padrao');
+    expect(content.textScale).toBe('amplo');
     expect(content.actionColumns).toBeNull();
     expect([content.coverPhotoFocusX, content.coverPhotoFocusY, content.coverPhotoZoom]).toEqual([50, 50, 1]);
   });
@@ -193,6 +193,9 @@ describe('esquema e padrões', () => {
     expect(cardContentSchema.safeParse({ ...content, coverPhotoZoom: 0.5 }).success).toBe(false);
     expect(cardContentSchema.safeParse({ ...content, coverPhotoZoom: 4 }).success).toBe(false);
     expect(cardContentSchema.safeParse({ ...content, coverPhotoFocusX: 120 }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, textScale: 'compacto' }).success).toBe(false);
+    expect(cardContentSchema.safeParse({ ...content, textScale: 'maximo' }).success).toBe(true);
+    expect(cardContentSchema.safeParse({ ...content, textScale: 'maior' }).success).toBe(true);
     expect(cardContentSchema.safeParse({ ...content, signature: '', textScale: 'amplo', coverPhotoZoom: 1.8 }).success).toBe(true);
   });
 

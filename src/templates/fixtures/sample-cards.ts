@@ -401,54 +401,71 @@ export function buildSampleRecord(universe: Universe, familyKey: string, finishK
   };
 }
 
-function longDescription(seed: number): string {
+/** Descrição de item com exatamente 160 caracteres (limite do esquema). */
+function maxItemDescription(seed: number): string {
   const base =
-    'Feito com ingredientes selecionados e cuidado em cada detalhe para você aproveitar o melhor do bairro, com opções para todos os gostos e um atendimento que acolhe.';
-  const variant = `${base} Opção ${seed}.`;
-  return variant.slice(0, 150);
+    'Feito com ingredientes selecionados e cuidado em cada detalhe pra você aproveitar o melhor do bairro, com opções pra todos e um atendimento que acolhe.';
+  return `${base} Opção ${String(seed).padStart(2, '0')}`;
 }
 
+const STRESS_CATEGORY_NAMES = [
+  'Categoria 1: unhas e pés', // 24
+  'Categoria 2: cor e corte', // 24
+  'Categoria 3: maquiagens!', // 24
+  'Categoria 4: combos plus', // 24
+  'Categoria 5: autocuidado', // 24
+  'Categoria 6: recordações', // 24
+];
+
 /**
- * Cartão de estresse: nome no limite, 5 botões + catálogo, 6 categorias e 40 itens.
+ * Cartão de estresse com todos os campos no limite do esquema:
+ * nome 40, categoria 28, descrição 120, assinatura 40, horário 80, endereço 120,
+ * observações 100, 5 botões com rótulos de 24 caracteres + botão do catálogo,
+ * título do catálogo 24, 6 categorias com nomes de até 24, 40 itens com nome 48,
+ * descrição 160, preço máximo e foto.
  * Usado nos testes de layout para garantir que nada estoura em nenhum dos 48 modelos.
  */
 export function buildStressContent(segment: Segment = 'beauty'): CardContent {
   const content = createEmptyContent(segment);
-  content.businessName = 'Studio de Beleza e Estética Bela Vida';
-  content.categoryLabel = 'Beleza, estética & bem-estar';
-  content.description = 'Cuidado completo para unhas, cabelo, cílios e sobrancelhas no coração do bairro, com horários que cabem na sua rotina.';
-  content.hours = 'Segunda a sábado · 9h às 20h · Domingo com agendamento';
-  content.address = 'Avenida das Palmeiras, 1234 · Sala 12 · Centro · CEP 00000-000';
-  content.notes = 'Pix, débito e crédito em até 6x · Estacionamento na porta';
+  content.businessName = 'Studio de Beleza e Estética Bela Vida ME'; // 40
+  content.categoryLabel = 'Beleza, estética & bem-estar'; // 28
+  content.description =
+    'Cuidado completo para unhas, cabelos, cílios e sobrancelhas no coração do bairro, com horários que caibam na sua rotina.'; // 120
+  content.signature = 'Feito com carinho, do jeitinho daqui né?'; // 40
+  content.logo = SAMPLES.beautyMakeup.ref;
+  content.coverPhoto = SAMPLES.beautyCover.ref;
+  content.hours = 'De segunda a sábado das 9h às 20h, domingos com agendamento e feriados especiais'; // 80
+  content.address =
+    'Avenida das Palmeiras, 12345, Sala 12B, Bloco B2, Centro, Cidade Exemplo, CEP 00000-000, bem ao lado da praça principal!'; // 120
+  content.notes = 'Pix, débito e crédito em 6x, estacionamento na porta, entrega no bairro e agendamento pelo WhatsApp.'; // 100
   content.actions = withActions({
-    whatsapp: { label: 'Agendar no WhatsApp', value: '(11) 98765-4321' },
-    phone: { label: 'Ligar para a loja', value: '(11) 3456-7890' },
-    instagram: { label: 'Ver Instagram', value: '@studio.belavida' },
-    location: { label: 'Como chegar' },
-    custom: { label: 'Tabela de preços', value: 'www.studio-belavida.com.br/tabela' },
+    whatsapp: { label: 'Agendar pelo WhatsApp já', value: '(11) 98765-4321' }, // 24
+    phone: { label: 'Ligar para a nossa loja!', value: '(11) 3456-7890' }, // 24
+    instagram: { label: 'Ver nosso Instagram hoje', value: '@studio.belavida' }, // 24
+    location: { label: 'Como chegar à nossa loja' }, // 24
+    custom: { label: 'Tabela de preços da casa', value: 'www.studio-belavida.com.br/tabela' }, // 24
   });
 
   const verb = segment === 'food' ? 'pedir' : 'agendar';
-  const title = segment === 'food' ? 'Menu completo' : segment === 'services' ? 'Serviços' : 'Serviços e combos';
   const categories = Array.from({ length: 6 }, (_, categoryIndex) => {
     const count = categoryIndex < 4 ? 7 : 6; // 7*4 + 6*2 = 40
     return createCategory({
       id: `stress-cat-${categoryIndex}`,
-      name: `Categoria ${categoryIndex + 1}`,
+      name: STRESS_CATEGORY_NAMES[categoryIndex],
       items: Array.from({ length: count }, (_, itemIndex) => {
         const n = categoryIndex * 7 + itemIndex + 1;
         return createItem({
           id: `stress-item-${categoryIndex}-${itemIndex}`,
-          name: `Item de exemplo ${n} com nome comprido`,
-          description: longDescription(n),
-          priceCents: 1500 + n * 137,
-          photo: n % 6 === 0 ? SAMPLES.beautyHands.ref : null,
+          name: `Item de exemplo ${String(n).padStart(2, '0')} bem comprido para o catálogo!`, // 48
+          description: maxItemDescription(n), // 160
+          priceCents: 9_999_999,
+          photo: n % 2 === 0 ? SAMPLES.beautyHands.ref : SAMPLES.beautyNails.ref,
         });
       }),
     });
   });
 
-  content.catalog = { enabled: true, title: title.slice(0, 24), verb, categories };
+  content.catalog = { enabled: true, title: 'Serviços, combos e mais!', verb, categories }; // 24
   return content;
 }
 

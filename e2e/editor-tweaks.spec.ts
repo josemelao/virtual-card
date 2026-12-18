@@ -112,17 +112,20 @@ test.describe('Editor — ajustes de identidade, prévia e banco de imagens', ()
     await expect(signatureInput).toHaveValue('feito com carinho, do jeitinho daqui');
     await signatureInput.fill('Feito no capricho da Vila');
 
-    // Presets de escala de texto alteram a tipografia secundária da capa.
-    await expect(page.getByRole('radio', { name: 'Padrão', exact: true })).toHaveAttribute('aria-checked', 'true');
+    // Presets de escala de texto: Amplo é o padrão; Maior e Máximo ampliam a tipografia.
+    await expect(page.getByRole('radio', { name: 'Amplo', exact: true })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.pdf-preview-scaler [data-text-scale]').first()).toHaveAttribute('data-text-scale', 'amplo');
     const baseFont = await previewDesc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    await page.getByRole('radio', { name: 'Maior', exact: true }).click();
+    await expect(page.locator('.pdf-preview-scaler [data-text-scale]').first()).toHaveAttribute('data-text-scale', 'maior');
+    const maiorFont = await previewDesc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(maiorFont).toBeGreaterThan(baseFont * 1.1);
+    await page.getByRole('radio', { name: 'Máximo', exact: true }).click();
+    await expect(page.locator('.pdf-preview-scaler [data-text-scale]').first()).toHaveAttribute('data-text-scale', 'maximo');
+    const maxFont = await previewDesc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(maxFont).toBeGreaterThan(maiorFont * 1.1);
     await page.getByRole('radio', { name: 'Amplo', exact: true }).click();
     await expect(page.locator('.pdf-preview-scaler [data-text-scale]').first()).toHaveAttribute('data-text-scale', 'amplo');
-    const ampFont = await previewDesc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(ampFont).toBeGreaterThan(baseFont * 1.1);
-    await page.getByRole('radio', { name: 'Compacto', exact: true }).click();
-    const compactFont = await previewDesc.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(compactFont).toBeLessThan(baseFont);
-    await page.getByRole('radio', { name: 'Amplo', exact: true }).click();
 
     // Banco de fotos gratuitas em modal: aplica uma capa sem upload manual.
     await page.getByRole('button', { name: 'Escolher foto', exact: true }).click();

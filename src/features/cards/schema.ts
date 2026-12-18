@@ -16,7 +16,7 @@ export type ActionType = (typeof ACTION_TYPES)[number];
 export const CATALOG_VERBS = ['agendar', 'pedir'] as const;
 export type CatalogVerb = (typeof CATALOG_VERBS)[number];
 
-export const TEXT_SCALES = ['compacto', 'padrao', 'amplo'] as const;
+export const TEXT_SCALES = ['amplo', 'maior', 'maximo'] as const;
 export type TextScale = (typeof TEXT_SCALES)[number];
 
 export const LIMITS = {
@@ -38,7 +38,7 @@ export const LIMITS = {
   maxCategories: 6,
   maxItems: 40,
   maxCardsPerAccount: 20,
-  maxPdfPages: 10,
+  maxPdfPages: 20,
   maxUploadBytes: 5 * 1024 * 1024,
   maxPriceCents: 9_999_999,
   maxImagePixels: 40_000_000,

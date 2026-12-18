@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_GRID, planCatalog } from '@/templates/planner';
+import { catalogGridFor } from '@/templates/layout-spec';
 import { createCategory, createItem } from '@/features/cards/defaults';
 import type { Catalog } from '@/features/cards/schema';
 
@@ -36,18 +37,18 @@ describe('planCatalog', () => {
     expect(withEmpty.pages[0].sections.map((s) => s.name)).toEqual(['OK']);
   });
 
-  it('uma categoria com 5 itens cabe em uma página, sem sumário', () => {
-    const plan = planCatalog(catalogOf([['Unhas', 5]]));
+  it('uma categoria com 4 itens cabe em uma página, sem sumário', () => {
+    const plan = planCatalog(catalogOf([['Unhas', 4]]));
     expect(plan.pages).toHaveLength(1);
     expect(plan.hasIndex).toBe(false);
     expect(plan.coverTargetAnchor).toBe('catalog-p-1');
     expect(plan.pages[0].anchorId).toBe('catalog-p-1');
     expect(plan.pages[0].sections[0]).toMatchObject({ anchorId: 'cat-cat-1', continuation: false });
-    expect(plan.indexEntries).toEqual([{ categoryId: 'cat-1', name: 'Unhas', href: '#cat-cat-1', itemCount: 5 }]);
+    expect(plan.indexEntries).toEqual([{ categoryId: 'cat-1', name: 'Unhas', href: '#cat-cat-1', itemCount: 4 }]);
   });
 
   it('duas categorias curtas cabem numa página e não geram sumário', () => {
-    const plan = planCatalog(catalogOf([['Hambúrgueres', 3], ['Bebidas', 3]]));
+    const plan = planCatalog(catalogOf([['Hambúrgueres', 2], ['Bebidas', 1]]));
     expect(plan.pages).toHaveLength(1);
     expect(plan.pages[0].sections).toHaveLength(2);
     expect(plan.hasIndex).toBe(false);
@@ -63,40 +64,59 @@ describe('planCatalog', () => {
     expect(anchors).toEqual(['cat-cat-1', 'cat-cat-2', 'cat-cat-3']);
   });
 
-  it('uma categoria com 10 itens quebra em 9 + 1 com cabeçalho de continuação', () => {
+  it('uma categoria longa quebra em páginas com cabeçalho de continuação', () => {
     const plan = planCatalog(catalogOf([['Serviços', 10]]));
-    expect(plan.pages).toHaveLength(2);
-    expect(plan.pages[0].sections[0].items).toHaveLength(9);
+    expect(plan.pages.length).toBe(3);
+    expect(plan.pages[0].sections[0].items).toHaveLength(4);
     expect(plan.pages[1].sections[0]).toMatchObject({ anchorId: null, continuation: true });
-    expect(plan.pages[1].sections[0].items).toHaveLength(1);
+    expect(plan.pages[1].sections[0].items).toHaveLength(4);
+    expect(plan.pages[2].sections[0]).toMatchObject({ anchorId: null, continuation: true });
+    expect(plan.pages[2].sections[0].items).toHaveLength(2);
     expect(plan.hasIndex).toBe(false);
     expect(plan.coverTargetAnchor).toBe('catalog-p-1');
   });
 
   it('não deixa cabeçalho de categoria órfão no fim da página', () => {
-    const plan = planCatalog(catalogOf([['A', 9], ['B', 2]]));
+    const plan = planCatalog(catalogOf([['A', 4], ['B', 2]]));
     expect(plan.pages).toHaveLength(2);
     expect(plan.pages[0].sections.map((s) => s.name)).toEqual(['A']);
     expect(plan.pages[1].sections[0]).toMatchObject({ name: 'B', continuation: false, anchorId: 'cat-cat-2' });
   });
 
-  it('mantém todos os 40 itens em ordem, sem duplicar nem perder nenhum, e respeita o teto de páginas', () => {
+  it('presets maiores aumentam a altura do item e reduzem quantos itens cabem por página', () => {
+    const amplo = planCatalog(catalogOf([['Unhas', 20]]), 'amplo');
+    const maior = planCatalog(catalogOf([['Unhas', 20]]), 'maior');
+    const maximo = planCatalog(catalogOf([['Unhas', 20]]), 'maximo');
+    const count = (plan: ReturnType<typeof planCatalog>) => plan.pages.reduce((total, page) => total + page.sections.reduce((sum, s) => sum + s.items.length, 0), 0);
+    expect(count(amplo)).toBe(20);
+    expect(count(maior)).toBe(20);
+    expect(count(maximo)).toBe(20);
+    expect(maximo.pages.length).toBeGreaterThanOrEqual(maior.pages.length);
+    expect(maior.pages.length).toBeGreaterThanOrEqual(amplo.pages.length);
+    expect(catalogGridFor('amplo').itemHeight).toBe(CATALOG_GRID.itemHeight);
+    expect(catalogGridFor('maximo').itemHeight).toBeGreaterThan(CATALOG_GRID.itemHeight);
+  });
+
+  it('mantém todos os 40 itens em ordem, sem duplicar nem perder nenhum, e respeita o teto de páginas em todos os presets', () => {
     const spec: [string, number][] = [['A', 8], ['B', 8], ['C', 8], ['D', 8], ['E', 4], ['F', 4]];
-    const plan = planCatalog(catalogOf(spec));
-    const ids = itemIds(plan.pages);
-    expect(ids).toHaveLength(40);
-    expect(new Set(ids).size).toBe(40);
-    const expected = catalogOf(spec).categories.flatMap((c) => c.items.map((i) => i.id));
-    expect(ids).toEqual(expected);
-    expect(plan.pages.length).toBeLessThanOrEqual(8);
-    for (const page of plan.pages) {
-      let used = 0;
-      for (const section of page.sections) {
-        used +=
-          (section.continuation ? CATALOG_GRID.continuationHeaderHeight : CATALOG_GRID.categoryHeaderHeight) +
-          section.items.length * CATALOG_GRID.itemHeight;
+    for (const scale of ['amplo', 'maior', 'maximo'] as const) {
+      const grid = catalogGridFor(scale);
+      const plan = planCatalog(catalogOf(spec), scale);
+      const ids = itemIds(plan.pages);
+      expect(ids).toHaveLength(40);
+      expect(new Set(ids).size).toBe(40);
+      const expected = catalogOf(spec).categories.flatMap((c) => c.items.map((i) => i.id));
+      expect(ids).toEqual(expected);
+      expect(plan.pages.length).toBeLessThanOrEqual(20 - 2);
+      for (const page of plan.pages) {
+        let used = 0;
+        for (const section of page.sections) {
+          used +=
+            (section.continuation ? grid.continuationHeaderHeight : grid.categoryHeaderHeight) +
+            section.items.length * grid.itemHeight;
+        }
+        expect(used).toBeLessThanOrEqual(grid.contentHeight);
       }
-      expect(used).toBeLessThanOrEqual(CATALOG_GRID.contentHeight);
     }
   });
 });

@@ -102,7 +102,7 @@ export function buildCoverModel(
 export function buildCardRenderModel(record: CardRecord, assetUrls: Record<string, string> = {}): CardRenderModel {
   const { content } = record;
 
-  const catalogPlan = content.catalog.enabled ? planCatalog(content.catalog) : null;
+  const catalogPlan = content.catalog.enabled ? planCatalog(content.catalog, content.textScale) : null;
   const hasCatalog = Boolean(catalogPlan && catalogPlan.pages.length > 0);
 
   const coverCta = hasCatalog && catalogPlan?.coverTargetAnchor

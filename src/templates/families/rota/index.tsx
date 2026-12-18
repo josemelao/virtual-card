@@ -179,7 +179,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-rota__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-rota__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-rota__actionlabel tp-clamp-2">{action.label}</span>
                   <ArrowUpRight className="f-rota__actionarrow" aria-hidden="true" />
                 </a>
               ))}
@@ -188,7 +188,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-rota__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-rota__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-rota__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowUpRight className="f-rota__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

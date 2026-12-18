@@ -55,6 +55,7 @@ const FINISHES: TemplateFinish[] = [
     fonts: { heading: 'Manrope', body: 'Sora' },
     headingWeight: 800,
     bodyWeight: 400,
+    style: { '--body-text-adjust': 0.94 },
     radius: 16,
     catalogVariant: 'bold',
     decoration: 'band',
@@ -174,7 +175,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-confianca__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-confianca__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-confianca__actionlabel tp-clamp-2">{action.label}</span>
                   <ArrowUpRight className="f-confianca__actionarrow" aria-hidden="true" />
                 </a>
               ))}
@@ -183,7 +184,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-confianca__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-confianca__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-confianca__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowRight className="f-confianca__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

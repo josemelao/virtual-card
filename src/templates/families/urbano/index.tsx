@@ -165,7 +165,7 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-urbano__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-urbano__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-urbano__actionlabel tp-clamp-2">{action.label}</span>
                   <ArrowUpRight className="f-urbano__actionarrow" aria-hidden="true" />
                 </a>
               ))}
@@ -174,7 +174,7 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-urbano__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-urbano__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-urbano__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowRight className="f-urbano__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

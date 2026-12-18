@@ -1,3 +1,5 @@
+import type { TextScale } from '@/features/cards/schema';
+
 /** Dimensões compartilhadas por TODOS os modelos. O planejador depende delas. */
 export const PAGE = {
   width: 1080,
@@ -7,9 +9,19 @@ export const PAGE = {
   paddingBottom: 56,
 } as const;
 
+/**
+ * Altura de cada item do catálogo conforme o preset de legibilidade.
+ * O CSS usa a mesma variável (--catalog-item-height) — mantenha em sincronia com text-scale.ts.
+ */
+export const CATALOG_ITEM_HEIGHTS: Record<TextScale, number> = {
+  amplo: 360,
+  maior: 430,
+  maximo: 460,
+};
+
 export const CATALOG_GRID = {
   /** Altura reservada para o cabeçalho da página de catálogo (kicker + título + respiro). */
-  headerHeight: 148,
+  headerHeight: 160,
   /** Altura reservada para o rodapé (marca + numeração). */
   footerHeight: 56,
   /** Respiro entre o cabeçalho e a primeira seção. */
@@ -18,13 +30,28 @@ export const CATALOG_GRID = {
   /** Avanço vertical de cada bloco (inclui os espaçamentos internos). */
   categoryHeaderHeight: 92,
   continuationHeaderHeight: 56,
-  itemHeight: 152,
-  /** Altura útil para seções + itens. Derivada: 1920 - 72 - 148 - 24 - 16 - 56 - 56 = 1548. */
-  contentHeight: 1920 - 72 - 148 - 24 - 16 - 56 - 56,
-  maxItemsPerPage: 9,
+  itemHeight: CATALOG_ITEM_HEIGHTS.amplo,
+  /** Altura útil para seções + itens. Derivada: 1920 - 72 - 160 - 24 - 16 - 56 - 56 = 1536. */
+  contentHeight: 1920 - 72 - 160 - 24 - 16 - 56 - 56,
+  maxItemsPerPage: 4,
   /** Índice: até 6 entradas cabem com folga em uma página. */
   indexEntryHeight: 150,
 } as const;
+
+export type CatalogGrid = { [K in keyof typeof CATALOG_GRID]: number };
+
+/** Grade efetiva do catálogo para o preset escolhido (itens mais altos = menos itens por página). */
+export function catalogGridFor(scale: TextScale | undefined): CatalogGrid {
+  const itemHeight = CATALOG_ITEM_HEIGHTS[scale ?? 'amplo'] ?? CATALOG_ITEM_HEIGHTS.amplo;
+  return {
+    ...CATALOG_GRID,
+    itemHeight,
+    maxItemsPerPage: Math.max(
+      1,
+      Math.floor((CATALOG_GRID.contentHeight - CATALOG_GRID.categoryHeaderHeight) / itemHeight),
+    ),
+  };
+}
 
 export const COVER_GRID = {
   paddingX: 72,
@@ -34,5 +61,3 @@ export const COVER_GRID = {
   actionGap: 18,
   maxActions: 5,
 } as const;
-
-export type CatalogGrid = typeof CATALOG_GRID;

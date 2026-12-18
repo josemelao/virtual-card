@@ -70,7 +70,7 @@ export function createEmptyContent(segment: Segment): CardContent {
     categoryLabel: '',
     description: '',
     signature: null,
-    textScale: 'padrao',
+    textScale: 'amplo',
     logo: null,
     coverPhoto: null,
     coverPhotoFocusX: 50,

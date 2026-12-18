@@ -33,6 +33,15 @@ describe('parseStoredContent', () => {
     expect(parsed.actions.find((action) => action.type === 'instagram')?.enabled).toBe(false);
   });
 
+  it('migra presets antigos de texto para Amplo e preserva Maior/Máximo', () => {
+    for (const legacy of ['compacto', 'padrao', 'amplo', undefined, 'desconhecido']) {
+      const parsed = parseStoredContent('beauty', { businessName: 'Studio', textScale: legacy });
+      expect(parsed.textScale).toBe('amplo');
+    }
+    expect(parseStoredContent('beauty', { businessName: 'Studio', textScale: 'maior' }).textScale).toBe('maior');
+    expect(parseStoredContent('beauty', { businessName: 'Studio', textScale: 'maximo' }).textScale).toBe('maximo');
+  });
+
   it('descarta conteúdo que viola limites graves e devolve o padrão do ramo', () => {
     const tooManyActions = Array.from({ length: 7 }, (_, index) => ({
       type: ACTION_TYPES[index],

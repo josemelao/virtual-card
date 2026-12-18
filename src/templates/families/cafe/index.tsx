@@ -182,7 +182,7 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-cafe__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
-                  <span className="f-cafe__actionlabel tp-clamp-1">{action.label}</span>
+                  <span className="f-cafe__actionlabel tp-clamp-2">{action.label}</span>
                   <ArrowUpRight className="f-cafe__actionarrow" aria-hidden="true" />
                 </a>
               ))}
@@ -191,7 +191,7 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
                   <span className="f-cafe__actionicon">
                     <BookOpen />
                   </span>
-                  <span className="f-cafe__actionlabel tp-clamp-1">{cover.catalogCta.label}</span>
+                  <span className="f-cafe__actionlabel tp-clamp-2">{cover.catalogCta.label}</span>
                   <ArrowRight className="f-cafe__actionarrow" aria-hidden="true" />
                 </a>
               ) : null}

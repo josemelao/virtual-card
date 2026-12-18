@@ -80,6 +80,7 @@ const FINISHES: TemplateFinish[] = [
     fonts: { heading: 'Fraunces', body: 'Sora' },
     headingWeight: 500,
     bodyWeight: 500,
+    style: { '--body-text-adjust': 0.94 },
     radius: 20,
     catalogVariant: 'linen',
     decoration: 'arch',
@@ -161,7 +162,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
                 <span className={styles.actionIcon}>
                   <ActionIcon type={action.type} />
                 </span>
-                <span className={`${styles.actionLabel} tp-clamp-1`}>{action.label}</span>
+                <span className={`${styles.actionLabel} tp-clamp-2`}>{action.label}</span>
                 <ArrowUpRight className={styles.actionArrow} aria-hidden="true" />
               </a>
             ))}
@@ -170,7 +171,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
                 <span className={styles.actionIcon}>
                   <BookOpen />
                 </span>
-                <span className={`${styles.actionLabel} tp-clamp-1`}>{cover.catalogCta.label}</span>
+                <span className={`${styles.actionLabel} tp-clamp-2`}>{cover.catalogCta.label}</span>
                 <ArrowRight className={styles.actionArrow} aria-hidden="true" />
               </a>
             ) : null}
@@ -182,25 +183,25 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
             {cover.hours ? (
               <p className={styles.infoLine}>
                 <Clock aria-hidden="true" />
-                <span className="tp-clamp-1">{cover.hours}</span>
+                <span className="tp-clamp-3">{cover.hours}</span>
               </p>
             ) : null}
             {cover.address ? (
               <p className={styles.infoLine}>
                 <MapPin aria-hidden="true" />
                 {cover.addressHref ? (
-                  <a className={`${styles.infoLink} tp-clamp-1`} href={cover.addressHref}>
+                  <a className={`${styles.infoLink} tp-clamp-3`} href={cover.addressHref}>
                     {cover.address}
                   </a>
                 ) : (
-                  <span className="tp-clamp-1">{cover.address}</span>
+                  <span className="tp-clamp-3">{cover.address}</span>
                 )}
               </p>
             ) : null}
             {cover.notes ? (
               <p className={styles.infoLine}>
                 <Sparkles aria-hidden="true" />
-                <span className="tp-clamp-1">{cover.notes}</span>
+                <span className="tp-clamp-3">{cover.notes}</span>
               </p>
             ) : null}
           </div>

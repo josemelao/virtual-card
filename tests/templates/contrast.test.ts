@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FINISH_TOKENS } from '@/templates/registry';
+import { accessibleAccentText } from '@/templates/finish';
 
 function channel(value: number): number {
   const s = value / 255;
@@ -49,5 +50,27 @@ describe('contraste dos acabamentos (WCAG AA para texto)', () => {
       }
     }
     expect(failures, `${failures.length} par(es) abaixo de ${TEXT}:1:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  it('a cor de destaque para textos grandes/ícones mantém ao menos 3:1 em todos os 48 acabamentos', () => {
+    const failures: string[] = [];
+    for (const [familyKey, finishes] of Object.entries(FINISH_TOKENS)) {
+      for (const finish of finishes) {
+        const p = finish.palette;
+        const id = `${familyKey}:${finish.key}`;
+        const accentText = accessibleAccentText(p);
+        const checks: [string, string][] = [
+          ['fundo', p.bg],
+          ['fundo alternativo', p.bgAlt],
+          ['superfície', p.surface],
+          ['accent-soft', p.accentSoft],
+        ];
+        for (const [label, bg] of checks) {
+          const ratio = contrast(accentText, bg);
+          if (ratio < 3) failures.push(`${id} · accent-text sobre ${label}: ${ratio.toFixed(2)}:1 (${accentText} sobre ${bg})`);
+        }
+      }
+    }
+    expect(failures, `${failures.length} par(es) abaixo de 3:1:\n${failures.join('\n')}`).toEqual([]);
   });
 });
