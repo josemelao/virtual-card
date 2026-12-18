@@ -115,6 +115,21 @@ test.describe('Captura visual', () => {
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: join(screensDir, '18-web-card-desktop.png') });
 
+      // Amostra com sumário e catálogo em páginas (desktop)
+      await page.goto('/web-sample/apetite/brasa');
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(async () => {
+        await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 4000))]);
+      });
+      await page.locator('.wc-action--catalog').click();
+      await expect(page.locator('.wc-pagerLabel')).toHaveText(/Sumário/);
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: join(screensDir, '24-web-card-desktop-sumario.png') });
+      await page.locator('.wc-indexItem').first().click();
+      await expect(page.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: join(screensDir, '25-web-card-desktop-catalogo.png') });
+
       await page.goto('/conta');
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: join(screensDir, '11-conta.png'), fullPage: true });
@@ -150,6 +165,25 @@ test.describe('Captura visual', () => {
       });
       await m.screenshot({ path: join(screensDir, '19-web-card-mobile.png') });
       await m.screenshot({ path: join(screensDir, '20-web-card-mobile-pagina-inteira.png'), fullPage: true });
+      await m.getByRole('button', { name: 'Próxima página' }).click();
+      await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
+      await m.waitForTimeout(200);
+      await m.screenshot({ path: join(screensDir, '21-web-card-mobile-catalogo.png'), fullPage: true });
+
+      // Sumário e catálogo na amostra de alimentação (rota de desenvolvimento com ENABLE_SAMPLE_RENDER=1)
+      await m.goto('/web-sample/apetite/brasa');
+      await m.waitForLoadState('networkidle');
+      await m.evaluate(async () => {
+        await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 4000))]);
+      });
+      await m.getByRole('button', { name: 'Próxima página' }).click();
+      await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'index');
+      await m.waitForTimeout(200);
+      await m.screenshot({ path: join(screensDir, '22-web-card-mobile-sumario.png'), fullPage: true });
+      await m.locator('.wc-indexItem').first().click();
+      await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
+      await m.waitForTimeout(200);
+      await m.screenshot({ path: join(screensDir, '23-web-card-mobile-catalogo-pizzas.png'), fullPage: true });
       await mobile.close();
     } finally {
       await desktop.close();

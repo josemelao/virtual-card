@@ -1,6 +1,6 @@
 # Fotos de exemplo — créditos
 
-As imagens em `public/samples/` são usadas apenas nas amostras dos modelos e nas páginas de divulgação. Fotos enviadas por lojistas ficam no bucket privado do Supabase e não se misturam com estas.
+As imagens em `public/samples/` são usadas nas amostras dos modelos, nas páginas de divulgação e no mini banco de fotos gratuitas do editor (capa e itens do catálogo). Ao aplicar uma foto do banco, o servidor copia e processa a imagem para o bucket privado do cartão do usuário. Fotos enviadas por lojistas ficam no bucket privado do Supabase e não se misturam com estas.
 
 Todas vêm do [Unsplash](https://unsplash.com) e são utilizadas conforme a [Unsplash License](https://unsplash.com/license) (uso gratuito, inclusive comercial, sem atribuição obrigatória — registramos a origem por transparência). Os arquivos foram redimensionados e recomprimidos para caber no repositório.
 

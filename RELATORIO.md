@@ -2,8 +2,8 @@
 
 **Data:** 18 de dezembro de 2026
 **Pasta:** `C:\Users\Usuario\Desktop\virtual card`
-**Repositório:** Git local (branch `main`), commits de base + revisão final + **rodada da versão web** em 3 checkpoints (`0764cd3`, `6903506`, `418d1bf`) + documentação
-**Estado:** aplicação local completa, testada e com **build de produção validado** (incluindo a nova página web pública). Configurações externas (Supabase hospedado, Vercel, SMTP, domínio) ficaram documentadas e prontas para serem feitas quando você tiver as contas.
+**Repositório:** Git local (branch `main`), commits de base + revisão final + **rodada da versão web** (`0764cd3`, `6903506`, `418d1bf`) + **rodada de ajustes de experiência** em 5 checkpoints (`3ab0a24`, `3e3c5f8`, `aa9c6d0`, `ceda333` + documentação final)
+**Estado:** aplicação local completa, testada e com **build de produção validado** (incluindo a página web pública em páginas). Configurações externas (Supabase hospedado, Vercel, SMTP, domínio) ficaram documentadas e prontas para serem feitas quando você tiver as contas.
 
 ---
 
@@ -12,6 +12,8 @@
 Construí a ferramenta web **Cartão do Bairro** (nome provisório) do zero: um lojista cria uma conta gratuita, escolhe entre **48 modelos** (12 famílias visuais × 4 acabamentos), monta o cartão com logo/foto, botões de contato, catálogo com preços, horário e endereço, vê a prévia ao vivo e baixa um **PDF vertical 9:16 com botões e links internos clicáveis** para compartilhar no WhatsApp.
 
 **Rodada de 18/12/2026 — versão web:** ao testar o PDF no celular, os botões não abriam: o arquivo estava sendo aberto pelo **visualizador de PDF do navegador do Redmi Note 13**, e não pelo WhatsApp. Como correção, foi adicionada uma **página web pública `/c/<slug>`** para cada cartão, com publicação manual por snapshot pelo editor, botões HTML nativos que abrem direto no navegador do celular, catálogo com âncoras, imagem de prévia para WhatsApp (Open Graph) e fluxo de atualizar/despublicar — mantendo o PDF exatamente como estava.
+
+**Rodada de ajustes de experiência (18/12/2026):** a partir do uso real do app, foram refinados galeria (12 famílias em vez de 48 cartões), editor (prévia ~50/50 com zoom, descrição sem corte, frase de assinatura, logos maiores, foco/zoom da capa, banco de fotos gratuitas, presets de texto), botões (vários links livres, colunas no Apetite, validação mais amigável com WhatsApp como único botão padrão), informações (aba antes de Botões, “Ver no mapa” com prévia), catálogo (3 linhas + preço/botão à direita), painel (tile de novo cartão do tamanho do preview) e página pública (passou a navegar em **páginas responsivas** com capa, sumário e catálogo, como no PDF).
 
 Tudo o que dependia de infraestrutura local foi feito de verdade: banco Postgres com RLS, autenticação, armazenamento privado de imagens, envio de e-mail de recuperação (Mailpit), geração de PDF com Chromium e inspeção dos arquivos gerados.
 
@@ -23,17 +25,17 @@ Tudo o que dependia de infraestrutura local foi feito de verdade: banco Postgres
 - **Landing page** completa e responsiva, com hero, explicação, vitrine de 12 modelos, recursos, públicos, FAQ e chamadas para cadastro.
 - **Cadastro e login** por e-mail/senha; confirmação de e-mail e recuperação/redefinição de senha; login com Google pronto para ser ligado por variável de ambiente; página de conta com alteração de nome e **exclusão definitiva**.
 - **Painel “Meus cartões”** com miniaturas reais das capas, editar, baixar PDF, duplicar, excluir e estado vazio ilustrado; para cartões publicados, selo com `/c/<slug>`, abrir página e copiar link.
-- **Galeria de criação** em duas etapas (ramo → 48 modelos → modal com prévia e troca de acabamento).
-- **Editor guiado** com cinco abas (Modelo, Identidade, Botões, Catálogo, Informações), prévia ao vivo paginada, prévia em tela cheia no celular e salvamento automático. No topo, botão **Publicar / Link** que abre o diálogo de compartilhar: sugere o endereço pelo nome do negócio, verifica disponibilidade em tempo real, avisa quando o slug está em uso, publica o snapshot, copia o link, abre a página, compartilha no WhatsApp, sinaliza alterações feitas depois de publicar, oferece “Atualizar página publicada” e permite despublicar com confirmação.
-- **Página web pública `/c/<slug>`** (sem login, mobile-first, coluna central de até 600 px): reaproveita a identidade visual do modelo (paleta, fontes e as 12 identidades `decoration`), traz botões nativos de WhatsApp, telefone, Instagram, Google Maps, site, e-mail e link livre, informações (horário/endereço/observações), catálogo com chips por categoria, âncoras reais, preço e botão “Pedir/Agendar no WhatsApp” por item. Publicação é um retrato do cartão: editar o rascunho não muda a página no ar. Inclui metadados canônicos, imagem Open Graph 1200×630 gerada no servidor (`next/og`) e página 404 amigável para links inexistentes ou despublicados.
+- **Galeria de criação** em duas etapas (ramo → **12 famílias** → modal com prévia e os 4 acabamentos em paletas).
+- **Editor guiado** com cinco abas (**Modelo, Identidade, Informações, Botões, Catálogo**), prévia ao vivo paginada com **zoom** e divisão equilibrada painel/palco em telas ≥1024 px, prévia em tela cheia no celular/tablet (botão “Prévia” rotulado) e salvamento automático. Identidade com descrição de 120 caracteres inteira (até 3 linhas), frase de assinatura editável (Apetite/Delicado/Café), presets de texto Compacto/Padrão/Amplo, logos maiores, banco de fotos gratuitas e ajuste de foco/zoom da foto de capa. Botões com vários links livres (até 5 no total), colunas 1/2 no Apetite e WhatsApp como único botão ligado por padrão. Catálogo com descrição até 160 caracteres (3 linhas) e preço/botão na coluna direita. Informações com prévia do endereço no Google Maps. No topo, botão **Publicar / Link** que abre o diálogo de compartilhar: sugere o endereço pelo nome do negócio, verifica disponibilidade em tempo real, avisa quando o slug está em uso, publica o snapshot, copia o link, abre a página, compartilha no WhatsApp, sinaliza alterações feitas depois de publicar, oferece “Atualizar página publicada” e permite despublicar com confirmação.
+- **Página web pública `/c/<slug>`** (sem login, mobile-first, coluna central de até 600 px): reaproveita a identidade visual do modelo (paleta, fontes, escala de texto e as 12 identidades `decoration`) e organiza o conteúdo em **páginas responsivas** na mesma sequência lógica do PDF — Capa → Sumário (quando há índice) → Catálogo — com Anterior/Próxima, indicador de página, pontos e swipe (sem mudar a URL). Capa com botões nativos de WhatsApp, telefone, Instagram, Google Maps, site, e-mail e links livres + informações; catálogo com chips que pulam para a página da categoria, âncoras, descrição completa e preço/botão “Pedir/Agendar no WhatsApp” (à direita em telas com espaço; abaixo da descrição no celular). Publicação é um retrato do cartão: editar o rascunho não muda a página no ar. Inclui metadados canônicos, imagem Open Graph 1200×630 gerada no servidor (`next/og`) e página 404 amigável para links inexistentes ou despublicados.
 - **48 modelos reais** (não é só troca de cor): 12 famílias com capas próprias e 4 acabamentos cada, capas, sumário clicável e catálogo paginado.
-- **PDF de verdade:** 810×1440 pt, fontes incorporadas, imagens otimizadas, links de WhatsApp com mensagem pronta, telefone, Instagram, Google Maps, site, e-mail e link livre; sumário e botões internos que pulam para a categoria certa; paginação sem cortar itens nem deixar cabeçalho órfão.
+- **PDF de verdade:** 810×1440 pt, fontes incorporadas, imagens otimizadas, links de WhatsApp com mensagem pronta, telefone, Instagram, Google Maps, site, e-mail e links livres; sumário e botões internos que pulam para a categoria certa; paginação sem cortar itens nem deixar cabeçalho órfão; itens com descrição em até 3 linhas e preço + botão à direita.
 - **Páginas legais** (Termos de Uso e Política de Privacidade) em português, com observação transparente sobre o nome provisório e os dados empresariais a completar.
 
 ### Qualidade e infraestrutura
-- **Testes unitários:** 94 (em 13 arquivos), incluindo slugs, snapshot/sincronização da publicação, registro de acabamentos com 12 `decoration` e modelo da página web.
-- **Testes de banco/RLS/Storage:** 18 (em 3 arquivos): dois usuários reais no Supabase local provam isolamento de cartões, limite de 20 cartões/conta, bucket privado, limpeza de imagens compartilhadas entre cartões duplicados, bloqueio de referências de imagem de outro cartão e, na nova tabela `card_publications`, RLS por dono, slug único global, validação de formato, preservação do snapshot e exclusão em cascata com cartão/usuário.
-- **Testes E2E (Playwright):** 20 (+1 de captura visual opcional), incluindo jornada completa com download e inspeção de PDF, upload real de imagens, limite de cartões, recuperação de senha via e-mail local, **matriz de layout dos 48 modelos**, **matriz de PDF dos 48 modelos**, **fluxo completo de publicar/editar rascunho/atualizar/despublicar** e **matriz da página web nas 48 combinações no celular** (além de conteúdo de estresse e checagem de desktop).
+- **Testes unitários:** 103 (em 14 arquivos), incluindo slugs, snapshot/sincronização da publicação, registro de acabamentos com 12 `decoration`, modelo da página web em slides (capa → sumário → catálogo), novos campos de personalização (frase, escala de texto, foco/zoom, colunas, múltiplos links livres) e banco de imagens gratuitas.
+- **Testes de banco/RLS/Storage:** 18 (em 3 arquivos): dois usuários reais no Supabase local provam isolamento de cartões, limite de 20 cartões/conta, bucket privado, limpeza de imagens compartilhadas entre cartões duplicados, bloqueio de referências de imagem de outro cartão e, na tabela `card_publications`, RLS por dono, slug único global, validação de formato, preservação do snapshot e exclusão em cascata com cartão/usuário.
+- **Testes E2E (Playwright):** 22 (+1 de captura visual opcional), incluindo jornada completa com download e inspeção de PDF, upload real de imagens, limite de cartões, recuperação de senha via e-mail local, **matriz de layout dos 48 modelos**, **matriz de PDF dos 48 modelos**, **fluxo completo de publicar/editar rascunho/atualizar/despublicar**, **matriz da página web em páginas nas 48 combinações no celular** (além de estresse e checagem de desktop), **editor-tweaks** (prévia/zoom, frase, descrição 120, presets, foto gratuita, foco/zoom da capa) e **catalog-tweaks** (links livres, colunas no Apetite, mapa, catálogo em 3 linhas e coluna direita).
 - **Build de produção** (`next build`) e suíte E2E completa rodando contra `next start` na porta 3000.
 - **Miniaturas** dos 48 modelos geradas automaticamente a partir das amostras reais.
 - **Documentação:** `README.md` (instalação, testes, arquitetura da página web, produção, custos), créditos de fontes/fotos, PDFs de exemplo, imagem OG de exemplo e capturas de tela desktop/celular (incluindo diálogo de publicar e página web).
@@ -44,19 +46,21 @@ Tudo o que dependia de infraestrutura local foi feito de verdade: banco Postgres
 
 | Verificação | Resultado |
 | --- | --- |
-| `npm run verify` (lint + typecheck + testes unitários) | ✅ 13 arquivos, **94 testes** passando, sem erros de lint/tipo |
+| `npm run verify` (lint + typecheck + testes unitários) | ✅ 14 arquivos, **103 testes** passando, sem erros de lint/tipo |
 | `npm run test:db` (RLS, limite de 20 cartões, bucket privado, limpeza de cópias, posse de imagens, publicações) | ✅ 3 arquivos, **18 testes** passando |
-| `npm run build` | ✅ compilado sem erros; rotas novas `/c/[slug]`, `/c/[slug]/opengraph-image` e `/web-sample/[family]/[finish]` no build |
-| `npx playwright test` contra `next start` (produção) | ✅ **20 passando, 1 pulado** (captura visual opcional), em ~2,5 min |
-| Matriz de layout dos 48 modelos (PDF) | ✅ 48/48 sem estouro de página ou de catálogo (amostra padrão + estresse) |
-| Matriz de PDF: 48 modelos com conteúdo de estresse | ✅ 48/48 PDFs válidos; maior arquivo 0,80 MB; formato, texto, links e âncoras conferidos |
-| Matriz da página web: 48 modelos no celular (390×844) | ✅ 48/48 sem rolagem horizontal, botões/ícones tocáveis, 3 chips com âncoras válidas, itens e fontes carregados; estresse (6 categorias, 40 itens) ok; desktop centralizado |
-| Fluxo web E2E (`web-card.spec.ts`) | ✅ slug em uso bloqueado → publicar → copiar link/WhatsApp → página sem login com metadados/OG PNG → selo no painel → rascunho não altera o ar → “Atualizar página publicada” → despublicar remove página e OG (404) |
-| Jornada do lojista (PDF) | ✅ cadastro → galeria → editor → autosave → validação → PDF 1 página → catálogo → PDF 2 páginas → painel → conta/exclusão |
+| `npm run build` | ✅ compilado sem erros; inclui `/c/[slug]`, `/c/[slug]/opengraph-image`, `/web-sample/[family]/[finish]` e `/api/uploads/stock` |
+| `npx playwright test` contra `next start` (produção) | ✅ **22 passando, 1 pulado** (captura visual opcional) |
+| Matriz de layout dos 48 modelos (PDF) | ✅ 48/48 sem estouro de página ou de catálogo (amostra padrão + estresse com itens de 150 caracteres) |
+| Matriz de PDF: 48 modelos com conteúdo de estresse | ✅ 48/48 PDFs válidos; formato, texto, links e âncoras conferidos |
+| Matriz da página web em páginas: 48 modelos no celular (390×844) | ✅ 48/48 navegando capa → sumário → catálogo sem rolagem horizontal, botões/CTAs tocáveis, 3 chips por página de catálogo, âncoras válidas, itens e fontes carregados; estresse (6 categorias, 40 itens, até 10 páginas) ok; desktop centralizado |
+| Fluxo web E2E (`web-card.spec.ts`) | ✅ slug em uso bloqueado → publicar → copiar link/WhatsApp → capa com metadados/OG PNG → CTA abre catálogo → chips/âncoras/itens → paginação Anterior/Próxima sem mudar URL → selo no painel → rascunho não altera o ar → “Atualizar página publicada” → despublicar remove página e OG (404) |
+| Ajustes do editor (`editor-tweaks.spec.ts`) | ✅ preview ~50/50 e limitado, zoom 1×→1,5×→ajustar, frase padrão/personalizada/oculta/restaurada, descrição de 120 sem corte, presets Compacto/Padrão/Amplo alterando a fonte, capa do banco gratuito assinada no bucket, foco/zoom persistidos após recarregar, prévia mobile em tela cheia |
+| Botões, mapa e catálogo (`catalog-tweaks.spec.ts`) | ✅ 2 links livres adicionais na prévia e no PDF, Apetite 2↔1 colunas, link + iframe do mapa, item com descrição de 150 caracteres sem corte, preço acima do botão à direita, foto gratuita assinada, PDF de 2 páginas conferido |
+| Jornada do lojista (PDF) | ✅ cadastro → galeria (12 famílias) → editor → autosave → validação (WhatsApp padrão) → PDF 1 página → catálogo → PDF 2 páginas → painel (tile novo do tamanho do preview) → conta/exclusão |
 | Recuperação de senha | ✅ pedido → e-mail no Mailpit → nova senha → login com a nova senha |
-| Build de produção / captura visual | ✅ 17 páginas estáticas geradas sem erros; capturas revisadas em `docs/screenshots/` |
+| Build de produção / captura visual | ✅ sem erros; capturas revisadas em `docs/screenshots/` (incluindo 21–25: catálogo mobile, sumário mobile, catálogo mobile, sumário desktop e catálogo desktop) |
 
-Os PDFs de exemplo da jornada ficam em `test-results/artifacts/cartao-1-pagina.pdf` e `cartao-com-catalogo.pdf` após rodar `npm run test:e2e`; a imagem Open Graph gerada fica em `test-results/artifacts/og-studio-aurora.png`. Cópias de referência estão versionadas em `docs/examples/` (incluindo `previa-whatsapp.png`), e as capturas de tela em `docs/screenshots/` (incluindo `16`–`20`, com o diálogo de publicar e a página web no desktop e no celular).
+Os PDFs de exemplo da jornada ficam em `test-results/artifacts/cartao-1-pagina.pdf` e `cartao-com-catalogo.pdf` após rodar `npm run test:e2e`; a imagem Open Graph gerada fica em `test-results/artifacts/og-studio-aurora.png`. Cópias de referência estão versionadas em `docs/examples/` (incluindo `previa-whatsapp.png`), e as capturas de tela em `docs/screenshots/` (incluindo `16`–`25`, com diálogo de publicar, página web em páginas e catálogo).
 
 ---
 
@@ -96,7 +100,8 @@ Nada disso foi feito porque exige contas e credenciais suas:
 - **Fotos de exemplo:** a geração de imagens por IA falhou por credencial; usei fotos do Unsplash (licença livre, créditos em `public/samples/CREDITS.md`). Todas as amostras são apenas ilustrativas.
 - **O que ficou fora de propósito:** QR Code, carrinho/pagamento, editor livre estilo Canva, formatos A4/impressão, cobrança e funções da vitrine.
 - **Página web — limites conhecidos:** o endereço (slug) fica fixo depois de publicado; para trocar é preciso despublicar e publicar de novo (o diálogo explica). A página publicada não tem edição, analytics nem domínio próprio. Ainda não há rate limiting específico para requisições à página pública/OG além dos limites da hospedagem. Publicar é opcional; o PDF continua sendo gerado e baixado normalmente.
-- **Página web — decisões:** snapshot em tabela própria (`card_publications`) para o link no ar nunca mostrar edição pela metade; leitura pública somente no servidor via service role e apenas da tabela de publicações; imagens seguem no bucket privado com URLs assinadas de 1 h e restritas à pasta do cartão; slug normalizado (`[a-z0-9-]`, 3–40 caracteres, sem hífen nas pontas, com lista de reservados) e único globalmente; visual reaproveita os tokens de acabamento e as 12 identidades `decoration` de cada família; `<WebCard>` renderiza links HTML nativos, sem JavaScript obrigatório.
+- **Página web — decisões:** snapshot em tabela própria (`card_publications`) para o link no ar nunca mostrar edição pela metade; leitura pública somente no servidor via service role e apenas da tabela de publicações; imagens seguem no bucket privado com URLs assinadas de 1 h e restritas à pasta do cartão; slug normalizado (`[a-z0-9-]`, 3–40 caracteres, sem hífen nas pontas, com lista de reservados) e único globalmente; visual reaproveita os tokens de acabamento, a escala de texto e as 12 identidades `decoration` de cada família; `WebCard` é componente cliente com links HTML nativos e navegação em slides responsivos por estado local (sem mudar a URL), mantendo os dados renderizados no servidor para SEO/metadados.
+- **Ajustes de experiência — decisões e limites conhecidos:** o logo do app continua apontando para `/cartoes` (início logado), como escolhido; a troca de **família de fonte** não foi oferecida (os presets Compacto/Padrão/Amplo alteram escala, não a tipografia curada de cada modelo); o banco de imagens usa as fotos livres já embarcadas do Unsplash (capa e itens, não logo), copiadas para o bucket do usuário; o ajuste da foto de capa é feito pelo quadro “Ajustar foto de capa” na Identidade (arrasto/setas + zoom) com reflexo ao vivo na prévia, não arrastando diretamente sobre o palco principal; o mapa oferece link + prévia embutida do Google Maps, sem seletor de pin/geocodificação (evita chave/API paga); no celular os itens do catálogo na página web empilham o botão abaixo da descrição (em telas ≥560 px vão para a coluna da direita, como no PDF); a página pública em slides não oferece link direto por URL para cada página nem animações elaboradas (transições ficaram para depois); o “Criar outro cartão” no painel tem a altura só do preview, alinhado à capa; os cartões publicados antes desta rodada ganham os padrões novos via normalização e aparecem como “desatualizados” até tocar em “Atualizar página publicada”.
 - **Preço:** digitado em reais de forma natural (`120`, `120,5`, `120,00`, `1.234,56`); o valor é guardado em centavos e a prévia atualiza a cada tecla. Ao sair do campo, o valor aparece formatado (`R$ 120,00`). Coberto por testes unitários e E2E.
 - **Lixeira de imagens:** ao trocar uma logo/foto, o arquivo antigo pode ficar órfão no bucket até o cartão/conta ser excluído (a limpeza definitiva ocorre ao excluir o cartão ou a conta). Não afeta o PDF.
 - **Imagens grandes:** o upload aceita até 5 MB e reencoda para WebP; limites de 40 MP e formato real validado pelo `sharp`.
@@ -128,7 +133,39 @@ Em produção, defina `NEXT_PUBLIC_SITE_URL` com o domínio final (é ele que ap
 
 ---
 
-## 8. Revisão final independente
+## 8. Rodada de ajustes de experiência (18/12/2026)
+
+### O que motivou
+Após testar o app no PC, você listou percepções de uso: navegação pelo logo, preview que sumia/ocupava espaço demais, nomes de acabamento cortados, descrições truncadas, rigidez de personalização (frase, banco de imagens, foco da capa, fontes, logo, links livres, colunas, letras pequenas), ordem das abas, mapa no endereço, catálogo com mais linhas, zoom na prévia, página online em páginas com sumário, tile “Criar outro cartão”, galeria repetindo acabamentos e critério de obrigatoriedade do PDF. As decisões de escopo foram confirmadas antes da execução (logo mantido em `/cartoes`, presets de escala em vez de trocar fontes, até 5 links livres, 2 colunas só no Apetite, mapa com link + prévia, página em slides responsivos).
+
+### Entregue por checkpoint
+1. **Checkpoint A — `3ab0a24` (navegação, painel, galeria, modelo e validação):** galeria com 12 famílias (modal escolhe acabamento); abas reordenadas (Informações antes de Botões); acabamentos só em paletas com gradiente suave e nome do selecionado no cabeçalho; famílias em 2 colunas com descrições em até 3 linhas; tile “Criar outro cartão” em proporção 9:16 alinhado só à capa; cartão novo nasce só com WhatsApp ligado e o diálogo de pendências explica que botão desligado não bloqueia.
+2. **Checkpoint B — `3e3c5f8` (editor e identidade):** layout do editor em ~50/50 com palco limitado e centralizado; zoom (−/Ajustar/+) no preview e na prévia mobile; botão “Prévia” rotulado no celular; frase de assinatura editável (padrão do modelo, personalizada ou oculta) em Apetite/Delicado/Café; descrição de 120 caracteres inteira (até 3 linhas); logos maiores nas 12 famílias; foco + zoom da foto de capa (arrasto/setas + slider) aplicado nos 12 modelos e na página web; banco de fotos gratuitas (Unsplash) para capa e itens via `/api/uploads/stock`; presets de texto Compacto/Padrão/Amplo.
+3. **Checkpoint C — `aa9c6d0` (botões, mapa e catálogo):** vários links livres com ids próprios, contando no limite de 5 ativos; Apetite com escolha 1/2 colunas, correção de ímpares e bloco de identidade mais próximo dos botões; “Ver no mapa” com iframe do Google Maps sob demanda + link externo; catálogo redesenhado (descrição até 160 caracteres em 3 linhas à esquerda; preço em cima e botão embaixo à direita), com planejador e testes de matriz revalidados.
+4. **Checkpoint D — `ceda333` (página pública em páginas):** `WebCard` cliente + `web-model` derivando slides da mesma paginação do PDF (Capa → Sumário quando há índice → Catálogo); CTA do catálogo abre o sumário; índice lista categorias com contagem e leva à página de cada uma; chips viram botões com âncora; pager fixo com Anterior/Próxima, indicador e pontos; swipe; itens com preço/botão à direita no desktop e empilhados no celular.
+5. **Checkpoint E — documentação e evidências:** `README.md`, `RELATORIO.md`, créditos do banco de imagens, capturas de tela atualizadas (incluindo 21–25) e prévia OG, build de produção e suíte completa rodados contra `next start`.
+
+### Evidências desta rodada
+- `npm run verify`: lint + typecheck + **103 testes unitários** (14 arquivos).
+- `npm run test:db`: **18 testes** (3 arquivos), sem nova migração SQL nesta rodada.
+- `npx playwright test` contra produção (`next start`): **22 passando, 1 pulado** (visual opcional). Inclui as novas specs `editor-tweaks.spec.ts` e `catalog-tweaks.spec.ts`, além das matrizes atualizadas de PDF e da página web em páginas.
+- QA visual próprio: amostras dos 12 modelos com logo + foco/zoom extremo + escala Amplo + estresse (capa e catálogo) sem estouro/corte; capturas novas em `docs/screenshots/` (`21`–`25`).
+
+### Para experimentar
+```powershell
+npm run dev
+# /cartoes/novo: escolha o ramo, uma das 12 famílias e o acabamento no modal
+# no editor: alterne Modelo/Família, teste zoom na prévia, mude o Tamanho dos textos,
+# edite a Frase de assinatura (Apetite/Delicado/Café), use uma foto gratuita de capa e arraste/ajuste o zoom
+# Botões: adicione links livres (no Apetite, alterne 1/2 colunas); Informações: preencha o endereço e clique em "Ver no mapa"
+# Catálogo: adicione item com descrição longa e preço; veja a página 2 da prévia (preço acima do botão à direita)
+# salve, publique e abra /c/<slug> no celular: navegue Capa → Sumário → Catálogo com Anterior/Próxima e chips
+```
+No celular físico, para testar em `localhost`: use o modo dispositivo do navegador, o IP da máquina na mesma Wi‑Fi (a página pública funciona; login/upload exigem o Supabase acessível ao celular) ou `adb reverse tcp:3000 tcp:3000` e `adb reverse tcp:54321 tcp:54321` em Android com depuração USB.
+
+---
+
+## 9. Revisão final independente
 
 Um revisor independente leu o código e apontou 3 achados importantes e 4 menores, sem nenhum crítico. Os 3 importantes foram corrigidos com teste falhando antes e passando depois:
 
