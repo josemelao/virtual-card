@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -101,6 +101,8 @@ export function EditorApp({
   const [issues, setIssues] = useState<ExportIssue[]>([]);
   const [issuesOpen, setIssuesOpen] = useState(false);
   const panelRef = useRef<HTMLElement | null>(null);
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+  const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number; ready: boolean }>({ left: 0, width: 0, ready: false });
 
   const save = useCallback(async (current: CardRecord): Promise<SaveResult> => {
     const result = await saveCardAction({
@@ -140,6 +142,32 @@ export function EditorApp({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobilePreviewOpen]);
+
+  // Pílula verde deslizante das abas: mede o botão ativo e anima posição/largura até ele.
+  useLayoutEffect(() => {
+    const update = () => {
+      const list = tablistRef.current;
+      if (!list) return;
+      const activeButton = list.querySelector<HTMLButtonElement>(`[data-tab="${tab}"]`);
+      if (!activeButton) return;
+      const listRect = list.getBoundingClientRect();
+      const buttonRect = activeButton.getBoundingClientRect();
+      setTabIndicator({
+        left: buttonRect.left - listRect.left - list.clientLeft,
+        width: buttonRect.width,
+        ready: true,
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    if (tablistRef.current) observer.observe(tablistRef.current);
+    window.addEventListener('resize', update);
+    document.fonts?.ready.then(update).catch(() => undefined);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [tab]);
 
   const update = useCallback((updater: (content: CardContent) => CardContent) => {
     setDoc((current) => ({ ...current, content: updater(current.content) }));
@@ -380,10 +408,20 @@ export function EditorApp({
       <main className="mx-auto grid max-w-[1240px] gap-6 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,46%)]">
         <div className="min-w-0">
           <div
+            ref={tablistRef}
             role="tablist"
             aria-label="Seções do cartão"
-            className="grid grid-cols-5 gap-1 rounded-[24px] border border-line bg-surface p-1.5 shadow-sm"
+            className="relative grid grid-cols-5 gap-1 rounded-[24px] border border-line bg-surface p-1.5 shadow-sm"
           >
+            <span
+              aria-hidden="true"
+              data-tab-indicator
+              className={cn(
+                'pointer-events-none absolute bottom-1.5 left-0 top-1.5 z-0 rounded-[17px] bg-accent shadow-[0_8px_16px_-10px_rgba(31,91,75,0.9)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,0.8,0.28,1)] motion-reduce:transition-none xl:rounded-full',
+                tabIndicator.ready ? 'opacity-100' : 'opacity-0',
+              )}
+              style={{ transform: `translateX(${tabIndicator.left}px)`, width: tabIndicator.width }}
+            />
             {TABS.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -393,12 +431,13 @@ export function EditorApp({
                   type="button"
                   role="tab"
                   id={`tab-${item.id}`}
+                  data-tab={item.id}
                   aria-selected={active}
                   aria-controls="editor-panel"
                   onClick={() => changeTab(item.id)}
                   className={cn(
-                    'inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1 text-[10.5px] font-semibold leading-none transition sm:h-12 sm:text-[11.5px] xl:h-12 xl:flex-row xl:gap-1.5 xl:rounded-full xl:px-1.5 xl:text-[12.5px]',
-                    active ? 'bg-accent text-white shadow-[0_8px_16px_-10px_rgba(31,91,75,0.9)]' : 'text-muted hover:bg-ink/[0.05] hover:text-ink',
+                    'relative z-10 inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1 text-[10.5px] font-semibold leading-none transition-colors duration-200 sm:h-12 sm:text-[11.5px] xl:h-12 xl:flex-row xl:gap-1.5 xl:rounded-full xl:px-1.5 xl:text-[12.5px]',
+                    active ? 'text-white' : 'text-muted hover:bg-ink/[0.05] hover:text-ink',
                   )}
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -413,7 +452,7 @@ export function EditorApp({
             id="editor-panel"
             role="tabpanel"
             aria-labelledby={`tab-${tab}`}
-            className="mt-4 scroll-mt-24 rounded-[28px] border border-line bg-surface p-5 shadow-card sm:mt-5 sm:p-6"
+            className="mt-3.5 scroll-mt-24 rounded-[28px] border border-line bg-surface p-4 shadow-card sm:mt-4 sm:p-5"
           >
             {tab === 'modelo' && (
               <ModelPanel

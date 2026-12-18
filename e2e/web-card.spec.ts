@@ -236,7 +236,9 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     await expect(firstItem.locator('.wc-itemName')).toHaveText('Alongamento em gel');
     await expect(firstItem.locator('.wc-itemPrice')).toHaveText('R$ 120,00');
     const firstItemCta = firstItem.locator('.wc-itemCta');
-    await expect(firstItemCta).toContainText('Agendar no WhatsApp');
+    await expect(firstItemCta).toContainText('Agendar');
+    await expect(firstItemCta).not.toContainText('no WhatsApp');
+    await expect(firstItemCta).toHaveAttribute('aria-label', /Agendar Alongamento em gel pelo WhatsApp/);
     const itemHref = (await firstItemCta.getAttribute('href')) ?? '';
     expect(itemHref).toContain('https://wa.me/5511987654321?text=');
     expect(decodeURIComponent(itemHref)).toContain('Gostaria de agendar: Alongamento em gel (R$ 120,00).');

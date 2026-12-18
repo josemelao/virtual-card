@@ -54,19 +54,29 @@ export function ModelPanel({
                 aria-label={`Acabamento ${finish.name}`}
                 title={finish.name}
                 className={cn(
-                  'flex items-center justify-center rounded-2xl border p-2.5 transition sm:p-3',
+                  'relative flex items-center justify-center rounded-2xl border p-2.5 transition sm:p-3',
                   selected
                     ? 'border-accent bg-surface shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_16%,transparent)]'
                     : 'border-line bg-surface/70 hover:border-ink/25 hover:bg-surface',
                 )}
               >
-                <span
-                  className="flex size-10 items-center justify-center rounded-full shadow-[inset_0_1px_2px_rgba(255,255,255,0.45)] ring-1 ring-inset ring-ink/10 sm:size-11"
-                  style={{ background: `linear-gradient(135deg, ${finish.swatch[0]} 0%, ${finish.swatch[1]} 50%, ${finish.swatch[2]} 100%)` }}
-                  aria-hidden="true"
-                >
-                  {selected && <Check className="size-5 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]" />}
+                <span className="flex items-center -space-x-1.5" aria-hidden="true">
+                  {finish.swatch.map((color) => (
+                    <span
+                      key={color}
+                      className="size-4 rounded-full ring-2 ring-surface sm:size-[18px]"
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
                 </span>
+                {selected && (
+                  <span
+                    className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-accent text-white shadow-sm ring-2 ring-surface"
+                    aria-hidden="true"
+                  >
+                    <Check className="size-2.5" strokeWidth={3} />
+                  </span>
+                )}
               </button>
             );
           })}

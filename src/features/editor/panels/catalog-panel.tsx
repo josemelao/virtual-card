@@ -6,6 +6,8 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronRight,
+  Copy,
+  ImagePlus,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -16,7 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { createCategory, createItem, defaultCatalogConfig } from '@/features/cards/defaults';
+import { createCategory, createItem, defaultCatalogConfig, newId } from '@/features/cards/defaults';
+import { formatPrice } from '@/features/cards/format';
 import { normalizeBrPhone } from '@/features/cards/links';
 import {
   LIMITS,
@@ -28,9 +31,8 @@ import {
   type Segment,
 } from '@/features/cards/schema';
 import { Field, PanelIntro } from '@/features/editor/fields';
-import { ImageUpload } from '@/features/editor/image-upload';
+import { ItemPhotoDialog } from '@/features/editor/photo-dialog';
 import { PriceInput } from '@/features/editor/price-input';
-import { StockPicker } from '@/features/editor/stock-picker';
 import { cn } from '@/lib/utils';
 import type { UpdateContent } from './identity-panel';
 
@@ -41,6 +43,8 @@ function swap<T>(list: T[], index: number, direction: -1 | 1): T[] {
   [next[index], next[target]] = [next[target], next[index]];
   return next;
 }
+
+const collapseTransition = 'grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,0.8,0.28,1)] motion-reduce:transition-none';
 
 export function CatalogPanel({
   cardId,
@@ -60,6 +64,8 @@ export function CatalogPanel({
   onGoToActions: () => void;
 }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
+  const [photoTarget, setPhotoTarget] = useState<{ categoryId: string; itemId: string } | null>(null);
   const catalog = content.catalog;
   const totalItems = catalog.categories.reduce((total, category) => total + category.items.length, 0);
   const allItems = catalog.categories.flatMap((category) => category.items);
@@ -77,12 +83,10 @@ export function CatalogPanel({
       patchCatalog({ enabled: false });
       return;
     }
+    const initialCategory = catalog.categories.length === 0 ? createCategory({ name: '', items: [createItem()] }) : null;
     update((current) => {
       const defaults = defaultCatalogConfig(segment);
-      const categories =
-        current.catalog.categories.length > 0
-          ? current.catalog.categories
-          : [createCategory({ name: '', items: [createItem()] })];
+      const categories = current.catalog.categories.length > 0 ? current.catalog.categories : [initialCategory!];
       return {
         ...current,
         catalog: {
@@ -94,6 +98,13 @@ export function CatalogPanel({
         },
       };
     });
+    if (initialCategory) {
+      setCollapsed((prev) => ({ ...prev, [initialCategory.id]: false }));
+      setExpandedItems((prev) => ({
+        ...prev,
+        ...Object.fromEntries(initialCategory.items.map((item) => [item.id, true])),
+      }));
+    }
   };
 
   const changeVerb = (verb: CatalogVerb) => patchCatalog({ verb });
@@ -105,6 +116,31 @@ export function CatalogPanel({
     }
     const category = createCategory({ name: '', items: [createItem()] });
     patchCatalog({ categories: [...catalog.categories, category] });
+    setCollapsed((prev) => ({ ...prev, [category.id]: false }));
+    setExpandedItems((prev) => ({ ...prev, [category.items[0].id]: true }));
+  };
+
+  const duplicateCategory = (categoryId: string) => {
+    if (catalog.categories.length >= LIMITS.maxCategories) {
+      toast.error(`O catálogo permite no máximo ${LIMITS.maxCategories} categorias.`);
+      return;
+    }
+    const index = catalog.categories.findIndex((category) => category.id === categoryId);
+    if (index < 0) return;
+    const source = catalog.categories[index];
+    if (totalItems + source.items.length > LIMITS.maxItems) {
+      toast.error(`O catálogo permite no máximo ${LIMITS.maxItems} itens.`);
+      return;
+    }
+    const copy: CatalogCategory = {
+      ...source,
+      id: newId(),
+      items: source.items.map((item) => ({ ...item, id: newId() })),
+    };
+    const next = [...catalog.categories];
+    next.splice(index + 1, 0, copy);
+    patchCatalog({ categories: next });
+    setCollapsed((prev) => ({ ...prev, [copy.id]: false }));
   };
 
   const removeCategory = (categoryId: string) => {
@@ -126,11 +162,33 @@ export function CatalogPanel({
       toast.error(`O catálogo permite no máximo ${LIMITS.maxItems} itens.`);
       return;
     }
+    const item = createItem();
     patchCatalog({
       categories: catalog.categories.map((category) =>
-        category.id === categoryId ? { ...category, items: [...category.items, createItem()] } : category,
+        category.id === categoryId ? { ...category, items: [...category.items, item] } : category,
       ),
     });
+    setCollapsed((prev) => ({ ...prev, [categoryId]: false }));
+    setExpandedItems((prev) => ({ ...prev, [item.id]: true }));
+  };
+
+  const duplicateItem = (categoryId: string, itemId: string) => {
+    if (totalItems >= LIMITS.maxItems) {
+      toast.error(`O catálogo permite no máximo ${LIMITS.maxItems} itens.`);
+      return;
+    }
+    const category = catalog.categories.find((entry) => entry.id === categoryId);
+    if (!category) return;
+    const index = category.items.findIndex((item) => item.id === itemId);
+    if (index < 0) return;
+    const copy: CatalogItem = { ...category.items[index], id: newId() };
+    const nextItems = [...category.items];
+    nextItems.splice(index + 1, 0, copy);
+    patchCatalog({
+      categories: catalog.categories.map((entry) => (entry.id === categoryId ? { ...entry, items: nextItems } : entry)),
+    });
+    setCollapsed((prev) => ({ ...prev, [categoryId]: false }));
+    setExpandedItems((prev) => ({ ...prev, [copy.id]: true }));
   };
 
   const removeItem = (categoryId: string, itemId: string) => {
@@ -164,6 +222,11 @@ export function CatalogPanel({
     patchItem(categoryId, itemId, { photo: next ? next.ref : null });
   };
 
+  const photoItem = photoTarget
+    ? catalog.categories.find((category) => category.id === photoTarget.categoryId)?.items.find((item) => item.id === photoTarget.itemId)
+    : null;
+  const photoItemUrl = photoItem?.photo ? assetUrls[photoItem.photo.path] ?? null : null;
+
   return (
     <div>
       <PanelIntro
@@ -171,12 +234,12 @@ export function CatalogPanel({
         description="Mostre seus serviços, produtos e preços em páginas organizadas por categoria. Cada item pode ter um botão que abre o WhatsApp com a mensagem já pronta."
       />
 
-      <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-surface p-3.5">
         <div className="min-w-0">
           <label htmlFor="catalog-enabled" className="cursor-pointer text-sm font-bold text-ink">
             Incluir catálogo no cartão
           </label>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
+          <p className="mt-0.5 text-xs leading-relaxed text-muted">
             O catálogo vira páginas extras no PDF. Se houver várias categorias e mais de uma página, criamos um sumário clicável automaticamente.
           </p>
         </div>
@@ -184,15 +247,15 @@ export function CatalogPanel({
       </div>
 
       {!catalog.enabled ? (
-        <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-8 text-center">
+        <div className="mt-4 rounded-2xl border border-dashed border-line px-5 py-7 text-center">
           <p className="text-sm font-semibold text-ink">Catálogo desligado</p>
-          <p className="mx-auto mt-1 max-w-[38ch] text-[13px] leading-relaxed text-muted">
+          <p className="mx-auto mt-1 max-w-[38ch] text-[12.5px] leading-relaxed text-muted">
             Ligue a opção acima para cadastrar categorias, itens, preços e fotos. Você pode desligar quando quiser: o conteúdo fica guardado.
           </p>
         </div>
       ) : (
-        <div className="mt-5 space-y-5">
-          <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr]">
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr]">
             <Field label="Título do catálogo" htmlFor="catalog-title" count={{ value: catalog.title.length, max: LIMITS.catalogTitle }}>
               <Input
                 id="catalog-title"
@@ -202,8 +265,8 @@ export function CatalogPanel({
                 placeholder={segment === 'food' ? 'Ex.: Menu' : 'Ex.: Serviços'}
               />
             </Field>
-            <div className="space-y-1.5">
-              <span className="block text-[13px] font-semibold text-ink" id="catalog-verb-label">
+            <div className="space-y-1">
+              <span className="block text-[12.5px] font-semibold text-ink" id="catalog-verb-label">
                 Verbo dos botões
               </span>
               <div role="radiogroup" aria-labelledby="catalog-verb-label" className="grid h-11 grid-cols-2 gap-1 rounded-xl border border-line bg-paper p-1">
@@ -226,12 +289,12 @@ export function CatalogPanel({
                   );
                 })}
               </div>
-              <p className="text-xs leading-relaxed text-muted">Aparece no botão de cada item: “{verbLabel}”.</p>
+              <p className="text-[11.5px] leading-relaxed text-muted">Aparece no botão de cada item: “{verbLabel}”.</p>
             </div>
           </div>
 
           {needsWhatsApp && (
-            <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#e8b04b]/50 bg-[#fff4dc] p-4 text-[13px] leading-relaxed text-[#6b4608] sm:flex-row sm:items-center sm:justify-between">
+            <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#e8b04b]/50 bg-[#fff4dc] p-3.5 text-[12.5px] leading-relaxed text-[#6b4608] sm:flex-row sm:items-center sm:justify-between">
               <span className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -245,21 +308,21 @@ export function CatalogPanel({
           )}
 
           {catalog.categories.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
+            <div className="rounded-2xl border border-dashed border-line px-5 py-7 text-center">
               <p className="text-sm font-semibold text-ink">Nenhuma categoria ainda</p>
-              <p className="mt-1 text-[13px] text-muted">Comece com uma categoria, como “Unhas”, “Hambúrgueres” ou “Serviços”.</p>
-              <Button variant="secondary" size="sm" onClick={addCategory} className="mt-4">
+              <p className="mt-1 text-[12.5px] text-muted">Comece com uma categoria, como “Unhas”, “Hambúrgueres” ou “Serviços”.</p>
+              <Button variant="secondary" size="sm" onClick={addCategory} className="mt-3">
                 <Plus aria-hidden="true" /> Adicionar categoria
               </Button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {catalog.categories.map((category, categoryIndex) => {
                 const isCollapsed = Boolean(collapsed[category.id]);
                 const categoryTitle = category.name.trim() || `Categoria ${categoryIndex + 1}`;
                 return (
-                  <section key={category.id} className="overflow-hidden rounded-2xl border border-line bg-paper/50" aria-label={categoryTitle}>
-                    <div className="flex items-center gap-1.5 border-b border-line/70 bg-surface/70 px-2.5 py-2 sm:px-3">
+                  <section key={category.id} className="rounded-2xl border border-line bg-paper/50" aria-label={categoryTitle}>
+                    <div className="flex items-center gap-1.5 rounded-t-2xl border-b border-line/70 bg-surface/70 px-2 py-1.5 sm:px-2.5">
                       <button
                         type="button"
                         onClick={() => setCollapsed((prev) => ({ ...prev, [category.id]: !prev[category.id] }))}
@@ -277,6 +340,15 @@ export function CatalogPanel({
                         </Badge>
                       </button>
                       <div className="flex shrink-0 items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => duplicateCategory(category.id)}
+                          aria-label={`Duplicar categoria ${categoryTitle}`}
+                          title="Duplicar categoria"
+                          className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.05] hover:text-ink"
+                        >
+                          <Copy className="size-4" aria-hidden="true" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => moveCategory(categoryIndex, -1)}
@@ -306,157 +378,205 @@ export function CatalogPanel({
                       </div>
                     </div>
 
-                    {!isCollapsed && (
-                      <div className="space-y-3.5 p-3.5 sm:p-4">
-                        <Field
-                          label="Nome da categoria"
-                          htmlFor={`category-name-${category.id}`}
-                          count={{ value: category.name.length, max: LIMITS.categoryName }}
-                        >
-                          <Input
-                            id={`category-name-${category.id}`}
-                            value={category.name}
-                            onChange={(event) => patchCategory(category.id, { name: event.target.value })}
-                            maxLength={LIMITS.categoryName}
-                            placeholder={segment === 'food' ? 'Ex.: Hambúrgueres' : 'Ex.: Unhas'}
-                          />
-                        </Field>
+                    <div data-state={isCollapsed ? 'closed' : 'open'} className={cn(collapseTransition, isCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')}>
+                      <div className="min-h-0 overflow-hidden" inert={isCollapsed}>
+                        <div className="space-y-3 p-3 sm:p-3.5">
+                          <Field
+                            label="Nome da categoria"
+                            htmlFor={`category-name-${category.id}`}
+                            count={{ value: category.name.length, max: LIMITS.categoryName }}
+                          >
+                            <Input
+                              id={`category-name-${category.id}`}
+                              value={category.name}
+                              onChange={(event) => patchCategory(category.id, { name: event.target.value })}
+                              maxLength={LIMITS.categoryName}
+                              placeholder={segment === 'food' ? 'Ex.: Hambúrgueres' : 'Ex.: Unhas'}
+                            />
+                          </Field>
 
-                        {category.items.length === 0 ? (
-                          <p className="rounded-xl border border-dashed border-line px-3 py-4 text-center text-xs text-muted">
-                            Esta categoria está vazia. Adicione um item ou remova a categoria.
-                          </p>
-                        ) : (
-                          <ul className="space-y-3">
-                            {category.items.map((item, itemIndex) => (
-                              <li key={item.id} className="rounded-2xl border border-line bg-surface p-3.5 sm:p-4">
-                                <div className="mb-3 flex items-center justify-between gap-2">
-                                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-                                    Item {itemIndex + 1}
-                                  </span>
-                                  <div className="flex items-center gap-0.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => moveItem(category.id, itemIndex, -1)}
-                                      disabled={itemIndex === 0}
-                                      aria-label={`Mover item ${itemIndex + 1} para cima`}
-                                      className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.05] hover:text-ink disabled:opacity-25"
-                                    >
-                                      <ArrowUp className="size-4" aria-hidden="true" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => moveItem(category.id, itemIndex, 1)}
-                                      disabled={itemIndex === category.items.length - 1}
-                                      aria-label={`Mover item ${itemIndex + 1} para baixo`}
-                                      className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.05] hover:text-ink disabled:opacity-25"
-                                    >
-                                      <ArrowDown className="size-4" aria-hidden="true" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => removeItem(category.id, item.id)}
-                                      aria-label={`Remover item ${itemIndex + 1}`}
-                                      className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-danger-soft hover:text-danger"
-                                    >
-                                      <Trash2 className="size-4" aria-hidden="true" />
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="space-y-3.5">
-                                  <Field label="Nome do item" htmlFor={`item-name-${item.id}`} count={{ value: item.name.length, max: LIMITS.itemName }}>
-                                    <Input
-                                      id={`item-name-${item.id}`}
-                                      value={item.name}
-                                      onChange={(event) => patchItem(category.id, item.id, { name: event.target.value })}
-                                      maxLength={LIMITS.itemName}
-                                      placeholder={segment === 'food' ? 'Ex.: Clássico da Praça' : 'Ex.: Alongamento em gel'}
-                                    />
-                                  </Field>
-
-                                  <Field
-                                    label="Descrição"
-                                    htmlFor={`item-desc-${item.id}`}
-                                    optional
-                                    count={{ value: item.description.length, max: LIMITS.itemDescription }}
-                                    hint="Aparece no cartão em até 3 linhas."
-                                  >
-                                    <Textarea
-                                      id={`item-desc-${item.id}`}
-                                      value={item.description}
-                                      onChange={(event) => patchItem(category.id, item.id, { description: event.target.value })}
-                                      maxLength={LIMITS.itemDescription}
-                                      rows={3}
-                                      className="min-h-[82px]"
-                                      placeholder="Ex.: Fibra de vidro, formato amendoado e acabamento impecável."
-                                    />
-                                  </Field>
-
-                                  <div className="grid gap-4 sm:grid-cols-2">
-                                    <Field label="Preço" htmlFor={`item-price-${item.id}`} optional hint="Em reais. Ex.: 120 ou 29,90. Em branco = sem preço.">
-                                      <PriceInput
-                                        id={`item-price-${item.id}`}
-                                        value={item.priceCents}
-                                        onChange={(cents) => patchItem(category.id, item.id, { priceCents: cents })}
-                                      />
-                                    </Field>
-                                    <div>
-                                      <p className="mb-1.5 text-[13px] font-semibold text-ink">
-                                        Foto <span className="font-normal text-muted">(opcional)</span>
-                                      </p>
-                                      <ImageUpload
-                                        cardId={cardId}
-                                        usage="item"
-                                        value={item.photo}
-                                        url={item.photo ? assetUrls[item.photo.path] : null}
-                                        onChange={handleItemPhoto(category.id, item.id)}
-                                        label="Adicionar foto"
-                                        compact
-                                      />
-                                      <StockPicker
-                                        cardId={cardId}
-                                        usage="item"
-                                        dense
-                                        onPicked={(next) => handleItemPhoto(category.id, item.id)(next)}
-                                      />
+                          {category.items.length === 0 ? (
+                            <p className="rounded-xl border border-dashed border-line px-3 py-4 text-center text-xs text-muted">
+                              Esta categoria está vazia. Adicione um item ou remova a categoria.
+                            </p>
+                          ) : (
+                            <ul className="space-y-2.5">
+                              {category.items.map((item, itemIndex) => {
+                                const isOpen = Boolean(expandedItems[item.id]);
+                                const itemTitle = item.name.trim() || `Item ${itemIndex + 1}`;
+                                const itemPhotoUrl = item.photo ? assetUrls[item.photo.path] ?? null : null;
+                                return (
+                                  <li key={item.id} className="rounded-2xl border border-line bg-surface">
+                                    <div className="flex items-center gap-1.5 rounded-t-2xl px-2 py-1.5 sm:px-2.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => setExpandedItems((prev) => ({ ...prev, [item.id]: !isOpen }))}
+                                        aria-expanded={isOpen}
+                                        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-2 text-left transition hover:bg-ink/[0.04]"
+                                      >
+                                        {isOpen ? (
+                                          <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                                        ) : (
+                                          <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden="true" />
+                                        )}
+                                        <span className="truncate text-[13px] font-bold text-ink">{itemTitle}</span>
+                                        {item.priceCents !== null ? (
+                                          <span className="ml-auto shrink-0 text-[11.5px] font-semibold tabular-nums text-accent">
+                                            {formatPrice(item.priceCents)}
+                                          </span>
+                                        ) : null}
+                                      </button>
+                                      <div className="flex shrink-0 items-center gap-0.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => duplicateItem(category.id, item.id)}
+                                          aria-label={`Duplicar item ${itemIndex + 1}`}
+                                          title="Duplicar item"
+                                          className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.05] hover:text-ink"
+                                        >
+                                          <Copy className="size-4" aria-hidden="true" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => moveItem(category.id, itemIndex, -1)}
+                                          disabled={itemIndex === 0}
+                                          aria-label={`Mover item ${itemIndex + 1} para cima`}
+                                          className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.05] hover:text-ink disabled:opacity-25"
+                                        >
+                                          <ArrowUp className="size-4" aria-hidden="true" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => moveItem(category.id, itemIndex, 1)}
+                                          disabled={itemIndex === category.items.length - 1}
+                                          aria-label={`Mover item ${itemIndex + 1} para baixo`}
+                                          className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.05] hover:text-ink disabled:opacity-25"
+                                        >
+                                          <ArrowDown className="size-4" aria-hidden="true" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => removeItem(category.id, item.id)}
+                                          aria-label={`Remover item ${itemIndex + 1}`}
+                                          className="flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-danger-soft hover:text-danger"
+                                        >
+                                          <Trash2 className="size-4" aria-hidden="true" />
+                                        </button>
+                                      </div>
                                     </div>
-                                  </div>
 
-                                  <div className="flex items-start justify-between gap-4 border-t border-line/70 pt-3.5">
-                                    <div className="min-w-0">
-                                      <label htmlFor={`item-action-${item.id}`} className="cursor-pointer text-[13px] font-semibold text-ink">
-                                        Mostrar botão “{verbLabel}”
-                                      </label>
-                                      <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                                        Abre o WhatsApp com o nome e o preço deste item na mensagem.
-                                      </p>
+                                    <div data-state={isOpen ? 'open' : 'closed'} className={cn(collapseTransition, isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+                                      <div className="min-h-0 overflow-hidden" inert={!isOpen}>
+                                        <div className="space-y-3 border-t border-line/70 p-3 sm:p-3.5">
+                                          <Field
+                                            label="Nome do item"
+                                            htmlFor={`item-name-${item.id}`}
+                                            count={{ value: item.name.length, max: LIMITS.itemName }}
+                                          >
+                                            <Input
+                                              id={`item-name-${item.id}`}
+                                              value={item.name}
+                                              onChange={(event) => patchItem(category.id, item.id, { name: event.target.value })}
+                                              maxLength={LIMITS.itemName}
+                                              placeholder={segment === 'food' ? 'Ex.: Clássico da Praça' : 'Ex.: Alongamento em gel'}
+                                            />
+                                          </Field>
+
+                                          <Field
+                                            label="Descrição"
+                                            htmlFor={`item-desc-${item.id}`}
+                                            optional
+                                            count={{ value: item.description.length, max: LIMITS.itemDescription }}
+                                            hint="Aparece no cartão em até 3 linhas."
+                                          >
+                                            <Textarea
+                                              id={`item-desc-${item.id}`}
+                                              value={item.description}
+                                              onChange={(event) => patchItem(category.id, item.id, { description: event.target.value })}
+                                              maxLength={LIMITS.itemDescription}
+                                              rows={3}
+                                              className="min-h-[82px]"
+                                              placeholder="Ex.: Fibra de vidro, formato amendoado e acabamento impecável."
+                                            />
+                                          </Field>
+
+                                          <div className="grid gap-3 sm:grid-cols-2">
+                                            <Field label="Preço" htmlFor={`item-price-${item.id}`} optional hint="Em reais. Ex.: 120 ou 29,90. Em branco = sem preço.">
+                                              <PriceInput
+                                                id={`item-price-${item.id}`}
+                                                value={item.priceCents}
+                                                onChange={(cents) => patchItem(category.id, item.id, { priceCents: cents })}
+                                              />
+                                            </Field>
+                                            <div>
+                                              <p className="mb-1 text-[12.5px] font-semibold text-ink">
+                                                Foto <span className="font-normal text-muted">(opcional)</span>
+                                              </p>
+                                              <div className="flex items-center gap-2">
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setPhotoTarget({ categoryId: category.id, itemId: item.id })}
+                                                  className="inline-flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-2.5 text-left text-[12.5px] font-semibold text-ink transition hover:border-accent/50"
+                                                >
+                                                  {itemPhotoUrl ? (
+                                                    <img src={itemPhotoUrl} alt="" className="size-8 shrink-0 rounded-lg object-cover" />
+                                                  ) : (
+                                                    <ImagePlus className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                                                  )}
+                                                  <span className="truncate">{itemPhotoUrl ? 'Foto do item' : 'Adicionar foto'}</span>
+                                                </button>
+                                                {item.photo ? (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => handleItemPhoto(category.id, item.id)(null)}
+                                                    aria-label={`Remover foto do item ${itemIndex + 1}`}
+                                                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-danger-soft hover:text-danger"
+                                                  >
+                                                    <Trash2 className="size-4" aria-hidden="true" />
+                                                  </button>
+                                                ) : null}
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-start justify-between gap-4 border-t border-line/70 pt-3">
+                                            <div className="min-w-0">
+                                              <label htmlFor={`item-action-${item.id}`} className="cursor-pointer text-[12.5px] font-semibold text-ink">
+                                                Mostrar botão “{verbLabel}”
+                                              </label>
+                                              <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                                                Abre o WhatsApp com o nome e o preço deste item na mensagem.
+                                              </p>
+                                            </div>
+                                            <Switch
+                                              id={`item-action-${item.id}`}
+                                              checked={item.action}
+                                              onCheckedChange={(checked) => patchItem(category.id, item.id, { action: checked })}
+                                              aria-label={`Mostrar botão ${verbLabel} no item ${itemIndex + 1}`}
+                                              className="mt-0.5"
+                                            />
+                                          </div>
+                                        </div>
+                                      </div>
                                     </div>
-                                    <Switch
-                                      id={`item-action-${item.id}`}
-                                      checked={item.action}
-                                      onCheckedChange={(checked) => patchItem(category.id, item.id, { action: checked })}
-                                      aria-label={`Mostrar botão ${verbLabel} no item ${itemIndex + 1}`}
-                                      className="mt-0.5"
-                                    />
-                                  </div>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
 
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => addItem(category.id)}
-                          disabled={totalItems >= LIMITS.maxItems}
-                          className="w-full border-dashed"
-                        >
-                          <Plus aria-hidden="true" /> Adicionar item
-                        </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => addItem(category.id)}
+                            disabled={totalItems >= LIMITS.maxItems}
+                            className="w-full border-dashed"
+                          >
+                            <Plus aria-hidden="true" /> Adicionar item
+                          </Button>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </section>
                 );
               })}
@@ -478,6 +598,20 @@ export function CatalogPanel({
           )}
         </div>
       )}
+
+      {photoTarget && photoItem ? (
+        <ItemPhotoDialog
+          open={Boolean(photoTarget)}
+          onOpenChange={(open) => {
+            if (!open) setPhotoTarget(null);
+          }}
+          cardId={cardId}
+          currentUrl={photoItemUrl}
+          itemName={photoItem.name}
+          onPicked={handleItemPhoto(photoTarget.categoryId, photoTarget.itemId)}
+          onRemove={() => handleItemPhoto(photoTarget.categoryId, photoTarget.itemId)(null)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -105,15 +105,15 @@ export function ActionsPanel({
         description="Ligue só os que fazem sentido para o seu negócio. O cliente toca no cartão e vai direto para o WhatsApp, mapa, Instagram ou site. Você também pode adicionar vários links livres."
       />
 
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-accent-soft/60 px-4 py-3 text-[13px] leading-relaxed text-accent-strong">
+      <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-accent-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-accent-strong">
         <span>
           <strong className="font-bold">{enabledCount} de {LIMITS.maxActions}</strong> botões rápidos ativos. O botão do catálogo entra à parte, na capa.
         </span>
       </div>
 
       {familyKey === 'apetite' ? (
-        <div className="mb-4 rounded-2xl border border-line bg-paper/60 p-3.5">
-          <span id="action-columns-label" className="block text-[13px] font-semibold text-ink">
+        <div className="mb-3 rounded-2xl border border-line bg-paper/60 p-3">
+          <span id="action-columns-label" className="block text-[12.5px] font-semibold text-ink">
             Colunas dos botões
           </span>
           <div
@@ -151,7 +151,7 @@ export function ActionsPanel({
         </div>
       ) : null}
 
-      <ol className="space-y-3">
+      <ol className="space-y-2.5">
         {actions.map((action, index) => {
           const key = actionKey(action);
           const customNumber = action.type === 'custom' ? customActions.findIndex((item) => actionKey(item) === key) + 1 : 0;
@@ -168,7 +168,7 @@ export function ActionsPanel({
                 action.enabled ? 'border-line shadow-[0_8px_24px_-20px_rgba(30,27,23,0.45)]' : 'border-line/70 bg-surface/50',
               )}
             >
-              <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:flex-nowrap sm:gap-3 sm:p-4">
+              <div className="flex flex-wrap items-center gap-2.5 p-3 sm:flex-nowrap sm:gap-3 sm:p-3.5">
                 <span
                   className={cn(
                     'flex size-10 shrink-0 items-center justify-center rounded-xl transition',
@@ -220,7 +220,7 @@ export function ActionsPanel({
               </div>
 
               {action.enabled && (
-                <div className="border-t border-line/70 px-3.5 pb-4 pt-3.5 sm:px-4">
+                <div className="border-t border-line/70 px-3 pb-3 pt-3 sm:px-3.5">
                   {action.type === 'location' ? (
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-start gap-2.5">
@@ -237,7 +237,7 @@ export function ActionsPanel({
                       </Button>
                     </div>
                   ) : (
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-2.5 sm:grid-cols-2">
                       <Field label="Texto do botão" htmlFor={`${inputId}-label`} count={{ value: action.label.length, max: LIMITS.actionLabel }}>
                         <Input
                           id={`${inputId}-label`}
@@ -284,15 +284,15 @@ export function ActionsPanel({
         size="md"
         onClick={addCustomLink}
         disabled={customActions.length >= LIMITS.maxCustomActions}
-        className="mt-3 w-full border-dashed"
+        className="mt-2.5 w-full border-dashed"
       >
         <Plus aria-hidden="true" /> Adicionar link livre
       </Button>
-      <p className="mt-2 text-center text-xs leading-relaxed text-muted">
+      <p className="mt-1.5 text-center text-[11.5px] leading-relaxed text-muted">
         Até {LIMITS.maxCustomActions} links livres, contando no limite total de {LIMITS.maxActions} botões ativos.
       </p>
 
-      <p className="mt-4 text-xs leading-relaxed text-muted">
+      <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
         Dica: o número de WhatsApp também é usado nos botões “Pedir” ou “Agendar” do catálogo, mesmo que o botão rápido esteja desligado.
       </p>
     </div>

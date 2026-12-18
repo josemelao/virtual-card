@@ -40,8 +40,13 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     await expect(logoPreview).toBeVisible({ timeout: 20_000 });
     await expect(logoPreview).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/card-assets\//);
 
-    // 3) Foto de capa JPG válida.
-    await page.getByLabel('Enviar foto de capa').setInputFiles(join(process.cwd(), 'public', 'samples', 'beauty-cover.jpg'));
+    // 3) Foto de capa JPG válida (pelo modal de foto de capa).
+    await page.getByRole('button', { name: 'Escolher foto', exact: true }).click();
+    const coverDialog = page.getByRole('dialog');
+    await expect(coverDialog.getByRole('heading', { name: 'Foto de capa' })).toBeVisible();
+    await coverDialog.getByLabel('Enviar foto de capa').setInputFiles(join(process.cwd(), 'public', 'samples', 'beauty-cover.jpg'));
+    await coverDialog.getByRole('button', { name: 'Concluir', exact: true }).click();
+    await expect(coverDialog).toHaveCount(0);
     const coverPreview = page.getByAltText('Prévia de enviar foto de capa');
     await expect(coverPreview).toBeVisible({ timeout: 20_000 });
 

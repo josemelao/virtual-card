@@ -306,7 +306,7 @@ export function WebCard({
                                     aria-label={`${item.orderLabel ?? 'Pedir'} ${item.name} pelo WhatsApp`}
                                   >
                                     <WhatsAppGlyph aria-hidden="true" />
-                                    <span>{item.orderLabel ?? 'Pedir'} no WhatsApp</span>
+                                    <span>{item.orderLabel ?? 'Pedir'}</span>
                                     <ArrowUpRight aria-hidden="true" />
                                   </a>
                                 ) : null}

@@ -65,8 +65,32 @@ test.describe('Editor — ajustes de identidade, prévia e banco de imagens', ()
     await page.getByRole('button', { name: 'Redefinir zoom' }).click();
     await expect(previewZoom).toHaveAttribute('data-preview-zoom', '1');
 
+    // Pílula verde das abas desliza até a aba clicada.
+    const tabIndicator = page.locator('[data-tab-indicator]');
+    const modelTab = page.getByRole('tab', { name: 'Modelo' });
+    const indicatorBefore = await tabIndicator.boundingBox();
+    expect(indicatorBefore).not.toBeNull();
+
     // Identidade
-    await page.getByRole('tab', { name: 'Identidade' }).click();
+    const identityTab = page.getByRole('tab', { name: 'Identidade' });
+    await identityTab.click();
+    await expect(identityTab).toHaveAttribute('aria-selected', 'true');
+    await page.waitForTimeout(380);
+    const indicatorAfter = await tabIndicator.boundingBox();
+    const identityTabBox = await identityTab.boundingBox();
+    expect(indicatorAfter && identityTabBox).toBeTruthy();
+    expect(Math.abs(indicatorAfter!.x - identityTabBox!.x)).toBeLessThan(3);
+    expect(Math.abs(indicatorAfter!.width - identityTabBox!.width)).toBeLessThan(3);
+    expect(Math.abs(indicatorAfter!.x - indicatorBefore!.x)).toBeGreaterThan(20);
+    await expect(modelTab).toHaveAttribute('aria-selected', 'false');
+
+    // Dicas viraram ajuda contextual (tooltip/popover) em vez de texto fixo embaixo do campo.
+    await expect(page.getByText('Aparece como uma etiqueta para o cliente entender rápido o que você faz.')).toHaveCount(0);
+    await page.locator('button[title="Ajuda: Categoria ou especialidade"]').click();
+    await expect(page.getByRole('dialog', { name: 'Ajuda: Categoria ou especialidade' })).toContainText('Aparece como uma etiqueta');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Ajuda: Categoria ou especialidade' })).toHaveCount(0);
+
     await page.locator('#identity-name').fill('Burger do Bairro');
     await page.locator('#identity-description').fill(LONG_DESCRIPTION);
     const previewDesc = page.locator('.pdf-preview-scaler .tp-desc');
@@ -82,7 +106,9 @@ test.describe('Editor — ajustes de identidade, prévia e banco de imagens', ()
     await expect(page.locator('.pdf-preview-scaler .f-apetite__script')).toHaveText('Feito no capricho da Vila');
     await signatureInput.fill('');
     await expect(page.locator('.pdf-preview-scaler .f-apetite__script')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Usar frase padrão' }).click();
+    await page.locator('button[title="Ajuda: Frase de assinatura"]').click();
+    await page.getByRole('dialog', { name: 'Ajuda: Frase de assinatura' }).getByRole('button', { name: 'Usar frase padrão' }).click();
+    await page.keyboard.press('Escape');
     await expect(signatureInput).toHaveValue('feito com carinho, do jeitinho daqui');
     await signatureInput.fill('Feito no capricho da Vila');
 
@@ -98,24 +124,30 @@ test.describe('Editor — ajustes de identidade, prévia e banco de imagens', ()
     expect(compactFont).toBeLessThan(baseFont);
     await page.getByRole('radio', { name: 'Amplo', exact: true }).click();
 
-    // Banco de fotos gratuitas: aplica uma capa sem upload manual.
-    await page.getByText('Usar foto gratuita de capa').click();
-    await page.getByRole('button', { name: 'Usar foto gratuita Alimentação' }).click();
-    await expect(page.getByAltText('Prévia de enviar foto de capa')).toBeVisible({ timeout: 20_000 });
+    // Banco de fotos gratuitas em modal: aplica uma capa sem upload manual.
+    await page.getByRole('button', { name: 'Escolher foto', exact: true }).click();
+    const coverDialog = page.getByRole('dialog');
+    await expect(coverDialog.getByRole('heading', { name: 'Foto de capa' })).toBeVisible();
+    await expect(coverDialog.getByRole('tab', { name: 'Ajustar', exact: true })).toBeDisabled();
+    await coverDialog.getByRole('button', { name: 'Usar foto gratuita Alimentação' }).click();
+    await expect(coverDialog.getByRole('tab', { name: 'Ajustar' })).toHaveAttribute('aria-selected', 'true');
     const coverPreview = page.locator('.pdf-preview-scaler [data-cover-photo]').first();
     await expect(coverPreview).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/card-assets\//);
 
     // Ajuste de foco (teclado) e zoom da foto de capa refletem na prévia.
-    const adjust = page.locator('[data-cover-adjust]');
+    const adjust = coverDialog.locator('[data-cover-adjust]');
     await adjust.focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await expect(coverPreview).toHaveAttribute('style', /object-position: 56% 50%/);
-    const range = page.locator('#cover-zoom');
+    const range = coverDialog.locator('#cover-zoom');
     await range.focus();
     for (let index = 0; index < 10; index++) await range.press('ArrowRight');
-    await expect(page.locator('#cover-zoom')).toHaveValue('1.5');
+    await expect(range).toHaveValue('1.5');
     await expect(coverPreview).toHaveAttribute('style', /scale\(1\.5\)/);
+    await coverDialog.getByRole('button', { name: 'Concluir', exact: true }).click();
+    await expect(coverDialog).toHaveCount(0);
+    await expect(page.getByAltText('Prévia de enviar foto de capa')).toBeVisible();
     await waitSaved(page);
 
     // Persistência após recarregar.

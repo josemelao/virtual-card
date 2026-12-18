@@ -95,7 +95,7 @@ const FINISHES: TemplateFinish[] = [
       ink: '#2B1B15',
       inkSoft: '#554036',
       muted: '#7C6658',
-      accent: '#C9512E',
+      accent: '#BD4C2B',
       accentInk: '#FFF8EE',
       accentSoft: '#F1D9C7',
       line: '#E0C8B3',

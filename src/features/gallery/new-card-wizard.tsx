@@ -228,11 +228,15 @@ export function NewCardWizard() {
                             active ? 'border-accent bg-accent-soft/50 text-ink' : 'border-line bg-surface text-muted hover:border-ink/25 hover:text-ink',
                           )}
                         >
-                          <span
-                            className="size-6 shrink-0 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)] ring-1 ring-inset ring-ink/10"
-                            style={{ background: `linear-gradient(135deg, ${finish.swatch[0]} 0%, ${finish.swatch[1]} 50%, ${finish.swatch[2]} 100%)` }}
-                            aria-hidden="true"
-                          />
+                          <span className="flex shrink-0 items-center -space-x-1" aria-hidden="true">
+                            {finish.swatch.map((color) => (
+                              <span
+                                key={color}
+                                className="size-4 rounded-full ring-2 ring-surface"
+                                style={{ backgroundColor: color }}
+                              />
+                            ))}
+                          </span>
                           <span className="truncate">{finish.name}</span>
                         </button>
                       );

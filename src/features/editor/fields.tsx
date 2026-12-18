@@ -1,11 +1,14 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { HelpTip } from '@/components/ui/help-tip';
 import { cn } from '@/lib/utils';
 
 export function PanelIntro({ title, description }: { title: string; description: string }) {
   return (
-    <div className="mb-6">
-      <h2 className="font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h2>
-      <p className="mt-1.5 max-w-[46ch] text-sm leading-relaxed text-muted">{description}</p>
+    <div className="mb-4">
+      <h2 className="font-display text-[25px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h2>
+      <p className="mt-1 max-w-[48ch] text-[13px] leading-relaxed text-muted">{description}</p>
     </div>
   );
 }
@@ -30,12 +33,15 @@ export function Field({
   optional?: boolean;
 }) {
   return (
-    <div className={cn('space-y-1.5', className)}>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-[13px] font-semibold text-ink">
-          {label}
-          {optional ? <span className="ml-1 font-normal text-muted">(opcional)</span> : null}
-        </label>
+    <div className={cn('space-y-1', className)}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-1">
+          <label htmlFor={htmlFor} className="min-w-0 text-[12.5px] font-semibold leading-snug text-ink">
+            {label}
+            {optional ? <span className="ml-1 font-normal text-muted">(opcional)</span> : null}
+          </label>
+          {hint ? <HelpTip label={label}>{hint}</HelpTip> : null}
+        </span>
         {count ? (
           <span
             className={cn(
@@ -53,8 +59,6 @@ export function Field({
         <p role="alert" className="text-xs font-medium leading-relaxed text-danger">
           {error}
         </p>
-      ) : hint ? (
-        <p className="text-xs leading-relaxed text-muted">{hint}</p>
       ) : null}
     </div>
   );

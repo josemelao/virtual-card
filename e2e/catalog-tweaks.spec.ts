@@ -99,9 +99,12 @@ test.describe('Botões livres, colunas, mapa e catálogo', () => {
     await page.getByLabel('Preço').fill('29,90');
     await page.getByLabel('Preço').press('Tab');
     await expect(page.getByLabel('Preço')).toHaveValue('R$ 29,90');
-    await page.getByText('Usar foto gratuita', { exact: true }).click();
-    await page.getByRole('button', { name: 'Usar foto gratuita Hambúrguer' }).click();
-    await expect(page.getByAltText('Prévia de adicionar foto')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Adicionar foto', exact: true }).click();
+    const itemPhotoDialog = page.getByRole('dialog');
+    await expect(itemPhotoDialog.getByRole('heading', { name: 'Foto do item' })).toBeVisible();
+    await itemPhotoDialog.getByRole('button', { name: 'Usar foto gratuita Hambúrguer' }).click();
+    await expect(itemPhotoDialog).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Foto do item', exact: true })).toBeVisible({ timeout: 20_000 });
     await waitSaved(page);
 
     // Prévia: catálogo na página 2 com item completo (descrição inteira, preço e botão na direita).
@@ -141,5 +144,30 @@ test.describe('Botões livres, colunas, mapa e catálogo', () => {
     expect(pdf.pages[0].linkUrls).toContain('https://exemplo.com/pix');
     expect(pdf.pages[1].text).toContain('Combo da Casa');
     expect(pdf.pages[1].text).toContain('R$ 29,90');
+
+    // ---------------------------------------------------------------- colapsar e duplicar categoria/itens
+    await page.getByRole('tab', { name: 'Catálogo' }).click();
+    const itemToggle = page.getByRole('button', { name: /^Combo da Casa/ });
+    await expect(itemToggle).toHaveAttribute('aria-expanded', 'true');
+    await itemToggle.click();
+    await expect(itemToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[data-state="closed"]')).toHaveCount(1);
+    await itemToggle.click();
+    await expect(itemToggle).toHaveAttribute('aria-expanded', 'true');
+
+    const categoryToggle = page.getByRole('button', { name: /^Lanches/ });
+    await expect(categoryToggle).toHaveAttribute('aria-expanded', 'true');
+    await categoryToggle.click();
+    await expect(categoryToggle).toHaveAttribute('aria-expanded', 'false');
+    await categoryToggle.click();
+    await expect(categoryToggle).toHaveAttribute('aria-expanded', 'true');
+
+    await page.getByRole('button', { name: 'Duplicar item 1' }).click();
+    await expect(page.getByRole('button', { name: /^Duplicar item / })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /^Combo da Casa/ })).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Duplicar categoria Lanches' }).click();
+    await expect(page.getByRole('button', { name: /^Duplicar categoria / })).toHaveCount(2);
+    await expect(page.getByText(/2 de 6 categorias · 4 de 40 itens/)).toBeVisible();
   });
 });
