@@ -33,6 +33,18 @@ html:has(.wc) {
   -webkit-tap-highlight-color: transparent;
 }
 
+.wc button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wc button:disabled {
+  cursor: default;
+}
+
 .wc img {
   display: block;
   max-width: 100%;
@@ -52,7 +64,8 @@ html:has(.wc) {
   list-style: none;
 }
 
-.wc a:focus-visible {
+.wc a:focus-visible,
+.wc button:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 75%, white);
   outline-offset: 3px;
 }
@@ -1031,6 +1044,16 @@ html:has(.wc) {
   font-weight: 600;
 }
 
+.wc-chip--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc-chip--active .wc-chipCount {
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+}
+
 .wc-cats {
   display: flex;
   flex-direction: column;
@@ -1100,20 +1123,31 @@ html:has(.wc) {
 .wc-itemMain {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name price"
+    "desc desc"
+    "cta cta";
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: start;
 }
 
-.wc-itemHead {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
+/* Em telas com espaço (tablet/desktop), preço e botão ficam na coluna da direita, ao lado da descrição. */
+@media (min-width: 560px) {
+  .wc-itemMain {
+    grid-template-areas:
+      "name price"
+      "desc cta";
+  }
+  .wc-itemCta {
+    justify-self: end;
+  }
 }
 
 .wc-itemName {
-  flex: 0 1 auto;
+  grid-area: name;
   min-width: 0;
   font-family: var(--font-heading), serif;
   font-weight: var(--fw-heading, 600);
@@ -1124,17 +1158,10 @@ html:has(.wc) {
   overflow-wrap: anywhere;
 }
 
-.wc-itemLead {
-  display: none;
-  flex: 1;
-  min-width: 12px;
-  border-bottom: 2px dotted var(--line);
-  transform: translateY(-4px);
-}
-
 .wc-itemPrice {
-  flex: none;
-  margin-left: auto;
+  grid-area: price;
+  justify-self: end;
+  align-self: start;
   font-family: var(--font-heading), serif;
   font-weight: 700;
   font-size: 18px;
@@ -1144,6 +1171,8 @@ html:has(.wc) {
 }
 
 .wc-itemDesc {
+  grid-area: desc;
+  min-width: 0;
   font-family: var(--font-body), sans-serif;
   font-size: calc(13.5px * var(--text-scale, 1));
   font-weight: 500;
@@ -1153,12 +1182,14 @@ html:has(.wc) {
 }
 
 .wc-itemCta {
-  align-self: flex-start;
+  grid-area: cta;
+  justify-self: start;
+  align-self: start;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  margin-top: 5px;
+  margin-top: 0;
   padding: 0 14px 0 11px;
   border-radius: 999px;
   background: var(--accent);
@@ -1190,10 +1221,6 @@ html:has(.wc) {
 }
 
 /* variante menu (Café, Forno, Apetite não — menu = Café/Forno) */
-.wc--cat-menu .wc-itemLead {
-  display: block;
-}
-
 .wc--cat-menu .wc-itemPrice {
   margin-left: 0;
   font-size: 19px;
@@ -1268,12 +1295,7 @@ html:has(.wc) {
   letter-spacing: -0.01em;
 }
 
-.wc--cat-bold .wc-itemLead {
-  display: none;
-}
-
 .wc--cat-bold .wc-itemPrice {
-  margin-left: auto;
   padding: 4px 9px;
   border-radius: 8px;
   background: var(--highlight);
@@ -1349,6 +1371,246 @@ html:has(.wc) {
 .wc-footCredit strong {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Páginas (slides), sumário e navegação
+   -------------------------------------------------------------------------- */
+
+.wc-slide {
+  position: relative;
+}
+
+.wc-slide--catalog .wc-catalog {
+  margin-top: 0;
+  padding-top: 26px;
+}
+
+.wc-slide--catalog .wc-catalogHead {
+  padding-bottom: 14px;
+}
+
+.wc-catCont {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.wc-index {
+  padding: 30px 2px 10px;
+}
+
+.wc-indexHead {
+  padding-bottom: 6px;
+}
+
+.wc-indexTitle {
+  margin-top: 5px !important;
+  font-family: var(--font-heading), serif;
+  font-weight: var(--fw-heading, 600);
+  font-size: clamp(2rem, 8.4vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.wc--cat-bold .wc-indexTitle {
+  font-family: var(--font-body), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 7.4vw, 2.25rem);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.wc-indexSub {
+  margin-top: 10px !important;
+  max-width: 42ch;
+  font-family: var(--font-body), sans-serif;
+  font-size: calc(14.5px * var(--text-scale, 1));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.wc-indexList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px !important;
+}
+
+.wc-indexItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: var(--radius, 20px);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wc-indexItem:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 14px 26px -20px rgba(20, 16, 12, 0.45);
+}
+
+.wc-indexNum {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-heading), serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.wc-indexName {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-heading), serif;
+  font-weight: var(--fw-heading, 600);
+  font-size: 21px;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.wc--cat-bold .wc-indexName {
+  font-family: var(--font-body), sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.wc-indexCount {
+  flex: none;
+  font-family: var(--font-body), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.wc-indexArrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--accent);
+}
+
+.wc-pager {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: calc(100% - 32px);
+  max-width: 520px;
+  margin: 20px auto 0;
+  padding: 7px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
+  box-shadow: 0 18px 36px -22px rgba(20, 16, 12, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.wc-pagerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 44px;
+  flex: none;
+  padding: 0 10px 0 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.wc-pagerBtn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.wc-pagerBtn--primary {
+  flex-direction: row-reverse;
+  padding: 0 7px 0 11px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc-pagerBtn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.wc-pagerBtn:disabled {
+  opacity: 0.35;
+}
+
+.wc-pagerInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.wc-pagerLabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-body), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.wc-pagerDots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wc-pagerDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: width 0.15s ease, background 0.15s ease;
+}
+
+.wc-pagerDot--active {
+  width: 15px;
+  background: var(--accent);
 }
 
 /* --------------------------------------------------------------------------

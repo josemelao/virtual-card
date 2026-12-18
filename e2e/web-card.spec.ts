@@ -181,7 +181,11 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     expect(ogBytes.length).toBeGreaterThan(5_000);
     writeFileSync(join(artifactsDir, 'og-studio-aurora.png'), ogBytes);
 
-    // Botões são links HTML de verdade (não dependem de leitor de PDF nem de JS).
+    // Página em slides: começa na capa; o catálogo fica na página seguinte.
+    const pagerLabel = publicPage.locator('.wc-pagerLabel');
+    await expect(pagerLabel).toHaveText('Capa · 1 de 2');
+
+    // Botões são links HTML de verdade (não dependem de leitor de PDF).
     const whatsapp = publicPage.locator('.wc-action[data-action="whatsapp"]');
     await expect(whatsapp).toBeVisible();
     const waHref = (await whatsapp.getAttribute('href')) ?? '';
@@ -198,27 +202,33 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(52);
     }
 
-    // Informações e catálogo.
+    // Informações ficam na capa.
     await expect(publicPage.getByText('Rua das Flores, 123 · Centro')).toBeVisible();
+
+    // CTA "Ver serviços" abre a página do catálogo (sem mudar a URL/âncora).
+    const catalogCta = publicPage.locator('.wc-action--catalog');
+    await expect(catalogCta).toBeVisible();
+    expect(await catalogCta.evaluate((el) => el.tagName)).toBe('BUTTON');
+    await catalogCta.click();
+    await expect(publicPage.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
+    await expect(pagerLabel).toHaveText('Catálogo · 2 de 2');
+    await expect(publicPage).toHaveURL(/\/c\/studio-aurora$/);
     await expect(publicPage.getByRole('heading', { name: 'Serviços', exact: true })).toBeVisible();
+
     const chips = publicPage.locator('.wc-chip');
     await expect(chips).toHaveCount(2);
     await expect(chips.nth(0)).toContainText('Unhas');
     await expect(chips.nth(1)).toContainText('Combos');
+    await expect(chips.nth(0)).toHaveAttribute('aria-current', 'true');
+    await expect(chips.nth(1)).toHaveAttribute('aria-current', 'true');
 
-    // CTA "Ver serviços" rola até o catálogo usando âncora real.
-    const catalogCta = publicPage.locator('.wc-action--catalog');
-    await expect(catalogCta).toHaveAttribute('href', '#catalogo');
-    await catalogCta.click();
-    await expect(publicPage).toHaveURL(/#catalogo$/);
-    await expect(publicPage.locator('#catalogo')).toBeInViewport();
-
-    // Chip leva à categoria correspondente.
+    // Categorias têm âncoras reais; o chip de Combos mantém a navegação na página.
     const combosChip = chips.filter({ hasText: 'Combos' });
-    const combosHref = await combosChip.getAttribute('href');
-    expect(combosHref).toMatch(/^#wc-cat-/);
     await combosChip.click();
-    await expect(publicPage).toHaveURL(new RegExp(`${combosHref}$`));
+    await expect(publicPage).toHaveURL(/\/c\/studio-aurora$/);
+    const combosSection = publicPage.locator('.wc-cat').filter({ hasText: 'Combos' });
+    await expect(combosSection).toBeVisible();
+    await expect(combosSection).toHaveAttribute('id', /^wc-cat-/);
 
     // Itens, preços e botões de pedido/agendamento.
     await expect(publicPage.locator('.wc-item')).toHaveCount(2);
@@ -233,6 +243,13 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     await expect(firstItemCta).toHaveAttribute('target', '_blank');
     await expect(publicPage.locator('.wc-item').nth(1).locator('.wc-itemPrice')).toHaveText('R$ 150,00');
     await expect(publicPage.locator('.wc-itemCta')).toHaveCount(2);
+
+    // Navegação entre páginas: anterior volta à capa; próxima retorna ao catálogo.
+    await publicPage.getByRole('button', { name: 'Página anterior' }).click();
+    await expect(pagerLabel).toHaveText('Capa · 1 de 2');
+    await expect(publicPage.locator('.wc-name')).toBeVisible();
+    await publicPage.getByRole('button', { name: 'Próxima página' }).click();
+    await expect(pagerLabel).toHaveText('Catálogo · 2 de 2');
 
     await publicContext.close();
 

@@ -91,7 +91,7 @@ export default async function PublicCardPage({ params }: PageProps) {
 
   return (
     <main>
-      <WebCard family={family} finish={finish} model={model} />
+      <WebCard familyKey={family.key} finish={finish} model={model} />
     </main>
   );
 }
