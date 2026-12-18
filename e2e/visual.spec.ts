@@ -166,8 +166,11 @@ test.describe('Captura visual', () => {
       await m.screenshot({ path: join(screensDir, '19-web-card-mobile.png') });
       await m.screenshot({ path: join(screensDir, '20-web-card-mobile-pagina-inteira.png'), fullPage: true });
       await m.getByRole('button', { name: 'Próxima página' }).click();
+      await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'index');
+      await expect(m.locator('.wc-indexItem')).toHaveCount(2);
+      await m.locator('.wc-indexItem').first().click();
       await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
-      await m.waitForTimeout(200);
+      await m.waitForTimeout(350);
       await m.screenshot({ path: join(screensDir, '21-web-card-mobile-catalogo.png'), fullPage: true });
 
       // Sumário e catálogo na amostra de alimentação (rota de desenvolvimento com ENABLE_SAMPLE_RENDER=1)
@@ -178,11 +181,11 @@ test.describe('Captura visual', () => {
       });
       await m.getByRole('button', { name: 'Próxima página' }).click();
       await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'index');
-      await m.waitForTimeout(200);
+      await m.waitForTimeout(350);
       await m.screenshot({ path: join(screensDir, '22-web-card-mobile-sumario.png'), fullPage: true });
-      await m.locator('.wc-indexItem').first().click();
+      await m.locator('.wc-indexItem').nth(1).click();
       await expect(m.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
-      await m.waitForTimeout(200);
+      await m.waitForTimeout(350);
       await m.screenshot({ path: join(screensDir, '23-web-card-mobile-catalogo-pizzas.png'), fullPage: true });
       await mobile.close();
     } finally {

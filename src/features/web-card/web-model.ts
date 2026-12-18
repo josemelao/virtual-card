@@ -35,6 +35,7 @@ export interface WebCatalogSlide {
   kind: 'catalog';
   id: string;
   anchorId: string;
+  categoryId: string;
   sections: WebSection[];
 }
 
@@ -51,7 +52,7 @@ export interface WebCategory {
 
 export interface WebCardModel {
   cover: CoverModel;
-  /** Mesma sequência lógica do PDF: capa, [sumário], páginas de catálogo. */
+  /** Capa → Sumário (quando há 2+ categorias) → uma página por categoria. */
   slides: WebSlide[];
   categories: WebCategory[];
   hasCatalog: boolean;
@@ -64,77 +65,81 @@ export function webCategoryAnchor(categoryId: string): string {
   return `wc-cat-${anchorId(categoryId)}`;
 }
 
+export const WEB_INDEX_SUBTITLE = 'Escolha uma categoria para ir direto ao que você procura.';
+
 /**
- * Adapta o modelo do PDF para a página web em páginas (slides responsivos):
- * reaproveita a mesma ordem e paginação do PDF (capa → sumário → catálogo),
- * com o sumário apontando para o slide onde cada categoria começa.
+ * Modelo da página web: desacoplado da paginação do PDF.
+ * Capa → Sumário (somente com 2+ categorias com itens) → uma página por categoria,
+ * com todos os itens da categoria (sem continuações artificiais).
  */
 export function buildWebCardModel(record: Parameters<typeof buildCardRenderModel>[0], assetUrls: Record<string, string> = {}): WebCardModel {
   const model = buildCardRenderModel(record, assetUrls);
+  const { content } = record;
+  const catalogTitle = content.catalog.title.trim() || 'Catálogo';
 
-  const slides: WebSlide[] = model.pages.map((page, index) => {
-    if (page.kind === 'cover') return { kind: 'cover', id: 'wc-pagina-capa' };
-    if (page.kind === 'index') {
-      return { kind: 'index', id: 'wc-pagina-sumario', title: page.title, subtitle: page.subtitle, entries: [] };
+  // Os itens já chegam com links de WhatsApp, preço formatado e foto resolvidos pelo modelo do PDF;
+  // aqui apenas reagrupamos por categoria, sem respeitar as quebras de página do PDF.
+  const resolvedByCategory = new Map<string, CatalogRenderItem[]>();
+  for (const page of model.catalogPages) {
+    for (const section of page.sections) {
+      const list = resolvedByCategory.get(section.categoryId) ?? [];
+      list.push(...section.items);
+      resolvedByCategory.set(section.categoryId, list);
     }
-    return {
+  }
+
+  const activeCategories = content.catalog.enabled
+    ? content.catalog.categories.filter((category) => category.items.length > 0)
+    : [];
+  const hasCatalog = activeCategories.length > 0;
+  const hasIndex = activeCategories.length >= 2;
+
+  const slides: WebSlide[] = [{ kind: 'cover', id: 'wc-pagina-capa' }];
+  if (hasIndex) {
+    slides.push({
+      kind: 'index',
+      id: 'wc-pagina-sumario',
+      title: catalogTitle,
+      subtitle: WEB_INDEX_SUBTITLE,
+      entries: [],
+    });
+  }
+
+  const categories: WebCategory[] = [];
+  activeCategories.forEach((category) => {
+    const slideIndex = slides.length;
+    const name = category.name.trim() || 'Categoria';
+    const anchor = webCategoryAnchor(category.id);
+    const items = resolvedByCategory.get(category.id) ?? [];
+    slides.push({
       kind: 'catalog',
-      id: `wc-pagina-${index + 1}`,
-      anchorId: page.anchorId,
-      sections: page.sections.map((section) => ({
-        categoryId: section.categoryId,
-        name: section.name,
-        continuation: section.continuation,
-        items: section.items,
-      })),
-    };
+      id: `wc-pagina-${slideIndex + 1}`,
+      anchorId: anchor,
+      categoryId: category.id,
+      sections: [{ categoryId: category.id, name, continuation: false, items }],
+    });
+    categories.push({ id: category.id, anchor, name, itemCount: items.length, slideIndex });
   });
-
-  const categoryMap = new Map<string, WebCategory>();
-  const itemCounts = new Map<string, number>();
-  slides.forEach((slide, slideIndex) => {
-    if (slide.kind !== 'catalog') return;
-    for (const section of slide.sections) {
-      itemCounts.set(section.categoryId, (itemCounts.get(section.categoryId) ?? 0) + section.items.length);
-      if (!categoryMap.has(section.categoryId)) {
-        categoryMap.set(section.categoryId, {
-          id: section.categoryId,
-          anchor: webCategoryAnchor(section.categoryId),
-          name: section.name,
-          itemCount: 0,
-          slideIndex,
-        });
-      }
-    }
-  });
-  for (const category of categoryMap.values()) category.itemCount = itemCounts.get(category.id) ?? 0;
 
   const indexSlide = slides.find((slide): slide is WebIndexSlide => slide.kind === 'index');
-  if (indexSlide && model.indexPage) {
-    indexSlide.entries = model.indexPage.entries.map((entry) => ({
-      categoryId: entry.categoryId,
-      name: entry.name,
-      itemCount: entry.itemCount,
-      slideIndex: categoryMap.get(entry.categoryId)?.slideIndex ?? slides.length - 1,
+  if (indexSlide) {
+    indexSlide.entries = categories.map((category) => ({
+      categoryId: category.id,
+      name: category.name,
+      itemCount: category.itemCount,
+      slideIndex: category.slideIndex,
     }));
   }
 
-  const firstCatalog = slides.findIndex((slide) => slide.kind === 'catalog');
-  const indexSlideIndex = slides.findIndex((slide) => slide.kind === 'index');
-  const hasCatalog = firstCatalog !== -1;
-  const catalogTitle =
-    model.indexPage?.title ?? model.catalogPages[0]?.catalogTitle ?? (record.content.catalog.title.trim() || 'Catálogo');
-  const catalogCta = hasCatalog
-    ? { label: catalogCtaLabel(catalogTitle), targetSlide: indexSlideIndex !== -1 ? indexSlideIndex : firstCatalog }
-    : null;
+  const catalogCta = hasCatalog ? { label: catalogCtaLabel(catalogTitle), targetSlide: 1 } : null;
 
   return {
     cover: model.cover,
     slides,
-    categories: [...categoryMap.values()],
+    categories,
     hasCatalog,
     catalogTitle,
     catalogCta,
-    textScale: model.textScale,
+    textScale: content.textScale,
   };
 }

@@ -181,9 +181,9 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     expect(ogBytes.length).toBeGreaterThan(5_000);
     writeFileSync(join(artifactsDir, 'og-studio-aurora.png'), ogBytes);
 
-    // Página em slides: começa na capa; o catálogo fica na página seguinte.
+    // Página em slides: começa na capa; com 2 categorias a sequência é capa → sumário → 1 página por categoria.
     const pagerLabel = publicPage.locator('.wc-pagerLabel');
-    await expect(pagerLabel).toHaveText('Capa · 1 de 2');
+    await expect(pagerLabel).toHaveText('Capa · 1 de 4');
 
     // Botões são links HTML de verdade (não dependem de leitor de PDF).
     const whatsapp = publicPage.locator('.wc-action[data-action="whatsapp"]');
@@ -205,33 +205,35 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     // Informações ficam na capa.
     await expect(publicPage.getByText('Rua das Flores, 123 · Centro')).toBeVisible();
 
-    // CTA "Ver serviços" abre a página do catálogo (sem mudar a URL/âncora).
+    // CTA "Ver serviços" abre o sumário (sem mudar a URL/âncora) e cada categoria tem sua própria página.
     const catalogCta = publicPage.locator('.wc-action--catalog');
     await expect(catalogCta).toBeVisible();
     expect(await catalogCta.evaluate((el) => el.tagName)).toBe('BUTTON');
     await catalogCta.click();
-    await expect(publicPage.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
-    await expect(pagerLabel).toHaveText('Catálogo · 2 de 2');
+    await expect(publicPage.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'index');
+    await expect(pagerLabel).toHaveText('Sumário · 2 de 4');
     await expect(publicPage).toHaveURL(/\/c\/studio-aurora$/);
     await expect(publicPage.getByRole('heading', { name: 'Serviços', exact: true })).toBeVisible();
+
+    const indexItems = publicPage.locator('.wc-indexItem');
+    await expect(indexItems).toHaveCount(2);
+    await expect(indexItems.nth(0)).toContainText('Unhas');
+    await expect(indexItems.nth(1)).toContainText('Combos');
+
+    await indexItems.filter({ hasText: 'Unhas' }).click();
+    await expect(publicPage.locator('[data-web-card]')).toHaveAttribute('data-page-kind', 'catalog');
+    await expect(pagerLabel).toHaveText('Catálogo · 3 de 4');
+    await expect(publicPage).toHaveURL(/\/c\/studio-aurora$/);
 
     const chips = publicPage.locator('.wc-chip');
     await expect(chips).toHaveCount(2);
     await expect(chips.nth(0)).toContainText('Unhas');
     await expect(chips.nth(1)).toContainText('Combos');
     await expect(chips.nth(0)).toHaveAttribute('aria-current', 'true');
-    await expect(chips.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(chips.nth(1)).not.toHaveAttribute('aria-current', 'true');
 
-    // Categorias têm âncoras reais; o chip de Combos mantém a navegação na página.
-    const combosChip = chips.filter({ hasText: 'Combos' });
-    await combosChip.click();
-    await expect(publicPage).toHaveURL(/\/c\/studio-aurora$/);
-    const combosSection = publicPage.locator('.wc-cat').filter({ hasText: 'Combos' });
-    await expect(combosSection).toBeVisible();
-    await expect(combosSection).toHaveAttribute('id', /^wc-cat-/);
-
-    // Itens, preços e botões de pedido/agendamento.
-    await expect(publicPage.locator('.wc-item')).toHaveCount(2);
+    // Itens, preços e botões de pedido/agendamento (um item na página de cada categoria).
+    await expect(publicPage.locator('.wc-item')).toHaveCount(1);
     const firstItem = publicPage.locator('.wc-item').first();
     await expect(firstItem.locator('.wc-itemName')).toHaveText('Alongamento em gel');
     await expect(firstItem.locator('.wc-itemPrice')).toHaveText('R$ 120,00');
@@ -243,15 +245,30 @@ test.describe('Versão web pública — publicar, abrir no celular, atualizar e 
     expect(itemHref).toContain('https://wa.me/5511987654321?text=');
     expect(decodeURIComponent(itemHref)).toContain('Gostaria de agendar: Alongamento em gel (R$ 120,00).');
     await expect(firstItemCta).toHaveAttribute('target', '_blank');
-    await expect(publicPage.locator('.wc-item').nth(1).locator('.wc-itemPrice')).toHaveText('R$ 150,00');
-    await expect(publicPage.locator('.wc-itemCta')).toHaveCount(2);
 
-    // Navegação entre páginas: anterior volta à capa; próxima retorna ao catálogo.
+    // Categorias têm âncoras reais; o chip de Combos leva à página própria de Combos.
+    const combosChip = chips.filter({ hasText: 'Combos' });
+    await combosChip.click();
+    await expect(pagerLabel).toHaveText('Catálogo · 4 de 4');
+    await expect(publicPage).toHaveURL(/\/c\/studio-aurora$/);
+    const combosSection = publicPage.locator('.wc-cat').filter({ hasText: 'Combos' });
+    await expect(combosSection).toBeVisible();
+    await expect(combosSection).toHaveAttribute('id', /^wc-cat-/);
+    await expect(chips.filter({ hasText: 'Combos' })).toHaveAttribute('aria-current', 'true');
+    await expect(publicPage.locator('.wc-item')).toHaveCount(1);
+    await expect(publicPage.locator('.wc-itemPrice')).toHaveText('R$ 150,00');
+
+    // Navegação entre páginas: anterior percorre categoria → sumário → capa; próxima avança.
     await publicPage.getByRole('button', { name: 'Página anterior' }).click();
-    await expect(pagerLabel).toHaveText('Capa · 1 de 2');
+    await expect(pagerLabel).toHaveText('Catálogo · 3 de 4');
+    await publicPage.getByRole('button', { name: 'Página anterior' }).click();
+    await expect(pagerLabel).toHaveText('Sumário · 2 de 4');
+    await publicPage.getByRole('button', { name: 'Página anterior' }).click();
+    await expect(pagerLabel).toHaveText('Capa · 1 de 4');
     await expect(publicPage.locator('.wc-name')).toBeVisible();
-    await publicPage.getByRole('button', { name: 'Próxima página' }).click();
-    await expect(pagerLabel).toHaveText('Catálogo · 2 de 2');
+    await publicPage.keyboard.press('ArrowRight');
+    await expect(pagerLabel).toHaveText('Sumário · 2 de 4');
+    await expect(publicPage.locator('[data-web-card]')).toHaveAttribute('data-direction', 'next');
 
     await publicContext.close();
 

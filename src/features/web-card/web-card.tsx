@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type TouchEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -29,8 +29,9 @@ const PAGE_KIND_LABEL: Record<WebSlide['kind'], string> = {
 
 /**
  * Página pública do cartão (versão web responsiva) organizada em páginas:
- * Capa → Sumário (quando há índice) → Catálogo, com a mesma sequência do PDF.
- * Os botões e links são HTML nativos, sem depender de leitor de PDF.
+ * Capa → Sumário (quando há 2+ categorias) → uma página por categoria, com todos os itens.
+ * A paginação é própria da web (não depende do PDF). Os botões e links são HTML nativos,
+ * com transições direcionais entre páginas, swipe e setas do teclado.
  */
 export function WebCard({
   familyKey,
@@ -42,6 +43,7 @@ export function WebCard({
   model: WebCardModel;
 }) {
   const [pageIndex, setPageIndex] = useState(0);
+  const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
   const cardTopRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -51,18 +53,40 @@ export function WebCard({
   const cover = model.cover;
   const hasInfo = Boolean(cover.hours || cover.address || cover.notes);
   const hasActions = cover.actions.length > 0 || Boolean(model.catalogCta);
+  const enterClass = direction === 'prev' ? ' wc-slide--fromPrev' : direction === 'next' ? ' wc-slide--fromNext' : '';
 
-  function goTo(index: number) {
-    const next = Math.min(Math.max(index, 0), total - 1);
-    if (next === safeIndex) return;
-    setPageIndex(next);
-    requestAnimationFrame(() => {
-      cardTopRef.current?.scrollIntoView({ block: 'start' });
-    });
-  }
+  const goTo = useCallback(
+    (index: number) => {
+      const nextIndex = Math.min(Math.max(index, 0), total - 1);
+      if (nextIndex === safeIndex) return;
+      setDirection(nextIndex > safeIndex ? 'next' : 'prev');
+      setPageIndex(nextIndex);
+      requestAnimationFrame(() => {
+        cardTopRef.current?.scrollIntoView({ block: 'start' });
+      });
+    },
+    [safeIndex, total],
+  );
 
-  const prev = () => goTo(safeIndex - 1);
-  const next = () => goTo(safeIndex + 1);
+  const prev = useCallback(() => goTo(safeIndex - 1), [goTo, safeIndex]);
+  const next = useCallback(() => goTo(safeIndex + 1), [goTo, safeIndex]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        prev();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        next();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [next, prev]);
 
   function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
     const touch = event.touches[0];
@@ -92,12 +116,13 @@ export function WebCard({
       data-text-scale={model.textScale}
       data-page-index={safeIndex}
       data-page-kind={slide.kind}
+      data-direction={direction ?? 'none'}
       data-web-card
     >
       <div className="wc-shell">
         <div className="wc-slides" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
           {slide.kind === 'cover' && (
-            <section key="cover" className="wc-slide wc-slide--cover" aria-label="Capa">
+            <section key={`cover-${safeIndex}`} className={`wc-slide wc-slide--cover${enterClass}`} aria-label="Capa">
               <header className={`wc-hero wc-hero--${finish.decoration}`}>
                 <div className="wc-heroBackdrop" aria-hidden="true">
                   <i />
@@ -212,7 +237,7 @@ export function WebCard({
           )}
 
           {slide.kind === 'index' && (
-            <section key="index" className="wc-slide wc-slide--index" aria-label="Sumário">
+            <section key={`index-${safeIndex}`} className={`wc-slide wc-slide--index${enterClass}`} aria-label="Sumário">
               <div className="wc-main">
                 <div className="wc-index">
                   <header className="wc-indexHead">
@@ -247,7 +272,11 @@ export function WebCard({
           )}
 
           {slide.kind === 'catalog' && (
-            <section key={slide.id} className="wc-slide wc-slide--catalog" aria-label={`Catálogo — página ${safeIndex + 1} de ${total}`}>
+            <section
+              key={`${slide.id}-${safeIndex}`}
+              className={`wc-slide wc-slide--catalog${enterClass}`}
+              aria-label={`Catálogo — ${slide.sections[0]?.name ?? model.catalogTitle} (página ${safeIndex + 1} de ${total})`}
+            >
               <div className="wc-main">
                 <div className="wc-catalog">
                   <header className="wc-catalogHead">
@@ -333,6 +362,9 @@ export function WebCard({
               <p className="wc-pagerLabel" aria-live="polite">
                 {PAGE_KIND_LABEL[slide.kind]} · {safeIndex + 1} de {total}
               </p>
+              <div className="wc-pagerProgress" aria-hidden="true">
+                <span style={{ width: `${((safeIndex + 1) / total) * 100}%` }} />
+              </div>
               <div className="wc-pagerDots" aria-hidden="true">
                 {model.slides.map((item, index) => (
                   <span key={item.id} className={`wc-pagerDot${index === safeIndex ? ' wc-pagerDot--active' : ''}`} />

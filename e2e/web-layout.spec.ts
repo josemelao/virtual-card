@@ -25,6 +25,7 @@ interface SlideReport {
   nameClipped: boolean;
   actions: { count: number; minHeight: number; bad: string[] };
   chips: number;
+  activeChips: number;
   anchors: string[];
   indexEntries: number;
   items: number;
@@ -69,6 +70,7 @@ async function measureSlide(page: Page): Promise<SlideReport> {
           .map((el) => `${el.dataset.action ?? '?'} h=${Math.round(el.getBoundingClientRect().height)}`),
       },
       chips: chips.length,
+      activeChips: chips.filter((el) => el.getAttribute('aria-current') === 'true').length,
       anchors,
       indexEntries: root.querySelectorAll('.wc-indexItem').length,
       items: items.length,
@@ -96,6 +98,9 @@ async function goNext(page: Page) {
   const before = await page.locator('[data-web-card]').getAttribute('data-page-index');
   await page.getByRole('button', { name: 'Próxima página' }).click();
   await expect(page.locator('[data-web-card]')).not.toHaveAttribute('data-page-index', before ?? '', { timeout: 5000 });
+  await page.locator('.wc-slide').evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
+  });
 }
 
 test.describe('Versão web em páginas — matriz dos 48 modelos no celular', () => {
@@ -120,6 +125,7 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
         if (cover.fonts !== 'loaded') failures.push(`${id}: fontes não carregaram (${cover.fonts})`);
 
         const total = cover.total;
+        if (total !== 5) failures.push(`${id}: esperava 5 páginas (capa + sumário + 3 categorias), vieram ${total}`);
         let totalItems = 0;
         let totalCtas = 0;
         let catalogSlides = 0;
@@ -140,7 +146,9 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
           }
           if (slide.kind === 'catalog') {
             catalogSlides++;
-            if (slide.chips !== 3) failures.push(`${id}: página de catálogo com ${slide.chips} chips (esperado 3)`);
+            if (slide.chips !== 3) failures.push(`${id}: página de categoria com ${slide.chips} chips (esperado 3)`);
+            if (slide.activeChips !== 1) failures.push(`${id}: ${slide.activeChips} chips ativos na página da categoria (esperado 1)`);
+            if (slide.anchors.length !== 1) failures.push(`${id}: página de categoria com ${slide.anchors.length} âncoras (esperado 1)`);
             for (const anchor of slide.anchors) anchors.add(anchor);
             totalItems += slide.items;
             totalCtas += slide.ctas.count;
@@ -152,11 +160,11 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
           }
         }
 
-        if (catalogSlides === 0) failures.push(`${id}: nenhuma página de catálogo`);
+        if (catalogSlides !== 3) failures.push(`${id}: esperava 3 páginas de categoria, vieram ${catalogSlides}`);
+        if (indexSlides !== 1) failures.push(`${id}: ${total} páginas sem exatamente um sumário (kinds: ${kinds.join(', ')})`);
         if (totalItems !== EXPECTED_ITEMS[family.key]) failures.push(`${id}: esperava ${EXPECTED_ITEMS[family.key]} itens, vieram ${totalItems}`);
         if (totalCtas !== totalItems) failures.push(`${id}: ${totalCtas} botões de item para ${totalItems} itens`);
         if (anchors.size !== 3) failures.push(`${id}: âncoras de categoria únicas = ${anchors.size} (${[...anchors].join(', ')})`);
-        if (total > 3 && indexSlides !== 1) failures.push(`${id}: ${total} páginas sem exatamente um sumário (kinds: ${kinds.join(', ')})`);
       }
     }
 
@@ -179,9 +187,10 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
       if (cover.actions.bad.length) failures.push(`${id}: botões — ${cover.actions.bad.join(', ')}`);
 
       const total = cover.total;
-      if (total > 10) failures.push(`${id}: ${total} páginas (máx. 10)`);
+      if (total !== 8) failures.push(`${id}: ${total} páginas (esperado 8: capa + sumário + 6 categorias)`);
       let totalItems = 0;
       let totalCtas = 0;
+      let catalogSlides = 0;
       let indexSlides = 0;
       const anchors = new Set<string>();
       for (let step = 1; step < total; step++) {
@@ -193,7 +202,10 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
           if (slide.indexEntries !== 6) failures.push(`${id}: sumário com ${slide.indexEntries} entradas (esperado 6)`);
         }
         if (slide.kind === 'catalog') {
+          catalogSlides++;
           if (slide.chips !== 6) failures.push(`${id}: ${slide.chips} chips (esperado 6)`);
+          if (slide.activeChips !== 1) failures.push(`${id}: ${slide.activeChips} chips ativos (esperado 1)`);
+          if (slide.anchors.length !== 1) failures.push(`${id}: ${slide.anchors.length} âncoras na página (esperado 1)`);
           for (const anchor of slide.anchors) anchors.add(anchor);
           totalItems += slide.items;
           totalCtas += slide.ctas.count;
@@ -202,6 +214,7 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
           if (slide.descClipped) failures.push(`${id}: descrição de item cortada`);
         }
       }
+      if (catalogSlides !== 6) failures.push(`${id}: esperava 6 páginas de categoria, vieram ${catalogSlides}`);
       if (totalItems !== 40) failures.push(`${id}: esperava 40 itens, vieram ${totalItems}`);
       if (totalCtas !== 40) failures.push(`${id}: esperava 40 botões de item, vieram ${totalCtas}`);
       if (anchors.size !== 6) failures.push(`${id}: ${anchors.size} âncoras de categoria (esperado 6)`);
@@ -217,14 +230,15 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
     const card = page.locator('[data-web-card]');
     const pagerLabel = page.locator('.wc-pagerLabel');
     await expect(card).toHaveAttribute('data-page-kind', 'cover');
-    await expect(pagerLabel).toHaveText('Capa · 1 de 4');
+    await expect(pagerLabel).toHaveText('Capa · 1 de 5');
 
     // CTA do catálogo é um botão real que leva ao sumário (sem mudar a URL).
     const catalogCta = page.locator('.wc-action--catalog');
     expect(await catalogCta.evaluate((el) => el.tagName)).toBe('BUTTON');
     await catalogCta.click();
     await expect(card).toHaveAttribute('data-page-kind', 'index');
-    await expect(pagerLabel).toHaveText('Sumário · 2 de 4');
+    await expect(card).toHaveAttribute('data-direction', 'next');
+    await expect(pagerLabel).toHaveText('Sumário · 2 de 5');
     await expect(page).toHaveURL(/\/web-sample\/apetite\/brasa$/);
 
     const indexItems = page.locator('.wc-indexItem');
@@ -233,13 +247,15 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
     await expect(indexItems.nth(1)).toContainText('Pizzas');
     await expect(indexItems.nth(2)).toContainText('Bebidas');
 
-    // Entrada do sumário abre a página onde a categoria começa.
+    // Entrada do sumário abre a página própria da categoria, com um chip ativo.
     await indexItems.nth(1).click();
     await expect(card).toHaveAttribute('data-page-kind', 'catalog');
-    await expect(pagerLabel).toHaveText('Catálogo · 3 de 4');
+    await expect(pagerLabel).toHaveText('Catálogo · 4 de 5');
     await expect(page.locator('.wc-catName').filter({ hasText: 'Pizzas' }).first()).toBeVisible();
     await expect(page.locator('.wc-chip').filter({ hasText: 'Pizzas' })).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.wc-chip').filter({ hasText: 'Bebidas' })).not.toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.wc-chip').filter({ hasText: 'Hambúrgueres' })).not.toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.wc-cat')).toHaveCount(1);
 
     // Itens no celular: nome e preço no topo, descrição inteira e botão empilhado (legível em 390px).
     const firstItem = page.locator('.wc-item').first();
@@ -256,29 +272,45 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
     expect(await itemCta.getAttribute('href')).toContain('https://wa.me/5511912345678?text=');
     expect(await itemCta.getAttribute('target')).toBe('_blank');
 
-    // Chip leva à página da outra categoria (continuação em bloco próprio).
+    // Chip leva à página própria da outra categoria.
     await page.locator('.wc-chip').filter({ hasText: 'Bebidas' }).click();
-    await expect(pagerLabel).toHaveText('Catálogo · 4 de 4');
+    await expect(pagerLabel).toHaveText('Catálogo · 5 de 5');
     await expect(page.locator('.wc-catName').filter({ hasText: 'Bebidas' })).toBeVisible();
     const drinksSection = page.locator('.wc-cat').filter({ hasText: 'Bebidas' });
     await expect(drinksSection).toHaveAttribute('id', /^wc-cat-/);
     await expect(page.locator('.wc-chip').filter({ hasText: 'Bebidas' })).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.wc-cat')).toHaveCount(1);
     await expect(page).toHaveURL(/\/web-sample\/apetite\/brasa$/);
 
-    // Navegação anterior/próxima.
+    // Navegação anterior/próxima e setas do teclado (com direção da transição).
     await expect(page.getByRole('button', { name: 'Próxima página' })).toBeDisabled();
     await page.getByRole('button', { name: 'Página anterior' }).click();
-    await expect(pagerLabel).toHaveText('Catálogo · 3 de 4');
-    await page.getByRole('button', { name: 'Página anterior' }).click();
-    await expect(pagerLabel).toHaveText('Sumário · 2 de 4');
-    await page.getByRole('button', { name: 'Página anterior' }).click();
-    await expect(pagerLabel).toHaveText('Capa · 1 de 4');
+    await expect(pagerLabel).toHaveText('Catálogo · 4 de 5');
+    await expect(card).toHaveAttribute('data-direction', 'prev');
+    await page.keyboard.press('ArrowLeft');
+    await expect(pagerLabel).toHaveText('Catálogo · 3 de 5');
+    await page.keyboard.press('ArrowLeft');
+    await expect(pagerLabel).toHaveText('Sumário · 2 de 5');
+    await page.keyboard.press('ArrowLeft');
+    await expect(pagerLabel).toHaveText('Capa · 1 de 5');
     await expect(page.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
+    await page.keyboard.press('ArrowRight');
+    await expect(pagerLabel).toHaveText('Sumário · 2 de 5');
+    await expect(card).toHaveAttribute('data-direction', 'next');
+
+    // Movimento reduzido desliga a animação de entrada.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.keyboard.press('ArrowRight');
+    await expect(pagerLabel).toHaveText('Catálogo · 3 de 5');
+    const animationName = await page.locator('.wc-slide').evaluate((el) => getComputedStyle(el).animationName);
+    expect(animationName).toBe('none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     // No desktop, a página vira uma coluna central de até 600px e o item usa a coluna da direita (preço acima do botão).
-    await page.locator('.wc-action--catalog').click();
+    await page.getByRole('button', { name: 'Página anterior' }).click();
     await page.locator('.wc-indexItem').first().click();
     await expect(card).toHaveAttribute('data-page-kind', 'catalog');
+    await expect(pagerLabel).toHaveText('Catálogo · 3 de 5');
     await page.setViewportSize({ width: 1280, height: 900 });
     const shell = await page.locator('.wc-shell').boundingBox();
     expect(shell).not.toBeNull();
