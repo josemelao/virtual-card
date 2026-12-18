@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { Copy, Download, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, Globe, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { deleteCardAction, duplicateCardAction } from '@/actions/cards';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import type { CardRecord } from '@/features/cards/schema';
 import { buildPdfFilename } from '@/features/cards/format';
 import { validateForExport } from '@/features/cards/validate';
 import { ScaledPage } from '@/features/preview/scaled-page';
+import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { RenderPage } from '@/templates/card-document';
 import { buildCardRenderModel } from '@/templates/render-model';
@@ -22,9 +23,51 @@ import { getFamilyOrFallback, resolveFinishKey } from '@/templates/registry';
 export interface DashboardItem {
   card: CardRecord;
   assetUrls: Record<string, string>;
+  publication: { slug: string; publishedAt: string } | null;
 }
 
 type PendingAction = 'download' | 'duplicate' | 'delete';
+
+/** Atalho do cartão publicado: abre a página web ou copia o link. */
+function PublishedPill({ slug, name }: { slug: string; name: string }) {
+  const [copied, setCopied] = useState(false);
+  const href = `/c/${slug}`;
+
+  async function copy() {
+    const ok = await copyText(`${window.location.origin}${href}`);
+    if (!ok) {
+      toast.error('Não foi possível copiar o link. Abra a página e copie pela barra de endereço.');
+      return;
+    }
+    setCopied(true);
+    toast.success('Link copiado!');
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={`Abrir página publicada de ${name}`}
+        className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-accent/20 bg-accent-soft/60 px-2.5 py-1.5 text-[11.5px] font-bold text-accent-strong transition hover:bg-accent-soft"
+      >
+        <Globe className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">/c/{slug}</span>
+      </a>
+      <button
+        type="button"
+        onClick={() => void copy()}
+        aria-label={`Copiar link público de ${name}`}
+        title="Copiar link"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:border-ink/25 hover:text-ink"
+      >
+        {copied ? <Check className="size-3.5 text-accent" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
 
 function formatUpdatedAt(iso: string): string {
   try {
@@ -147,7 +190,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
   return (
     <>
       <ul className="mt-9 grid grid-cols-1 gap-x-5 gap-y-9 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {items.map(({ card, assetUrls }) => {
+        {items.map(({ card, assetUrls, publication }) => {
           const name = card.content.businessName.trim() || 'Novo cartão';
           const busy = pending[card.id];
           const updated = formatUpdatedAt(card.updatedAt);
@@ -177,6 +220,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
                       </>
                     )}
                   </p>
+                  {publication && <PublishedPill slug={publication.slug} name={name} />}
                 </div>
 
                 <div className="mt-3 flex items-center gap-1.5 px-0.5">
@@ -210,7 +254,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
                     size="icon"
                     aria-label={`Excluir ${name}`}
                     title="Excluir cartão"
-                    onClick={() => setDeleteTarget({ card, assetUrls })}
+                    onClick={() => setDeleteTarget({ card, assetUrls, publication })}
                     disabled={Boolean(busy)}
                     className="rounded-full text-muted hover:border-danger/30 hover:text-danger"
                   >

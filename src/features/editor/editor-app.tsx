@@ -7,6 +7,7 @@ import {
   BookOpen,
   CheckCircle2,
   Download,
+  Globe,
   Info,
   MousePointerClick,
   Palette,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { saveCardAction } from '@/actions/cards';
+import { publishCardAction, unpublishCardAction } from '@/actions/publications';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { buildPdfFilename } from '@/features/cards/format';
@@ -29,7 +31,11 @@ import { IdentityPanel } from '@/features/editor/panels/identity-panel';
 import { InfoPanel } from '@/features/editor/panels/info-panel';
 import { ModelPanel } from '@/features/editor/panels/model-panel';
 import { PreviewStage } from '@/features/editor/preview-stage';
+import { ShareCardDialog, type PublishOutcome, type UnpublishOutcome } from '@/features/editor/share-card-dialog';
 import { useAutosave, type SaveResult } from '@/features/editor/use-autosave';
+import type { PublicationSnapshot } from '@/features/publications/schema';
+import { suggestSlug } from '@/features/publications/slug';
+import { isPublicationInSync } from '@/features/publications/sync';
 import { cn } from '@/lib/utils';
 import { buildCardRenderModel } from '@/templates/render-model';
 import { getFamilyOrFallback, resolveFinishKey } from '@/templates/registry';
@@ -73,9 +79,21 @@ function formatSavedTime(iso: string | null): string | null {
   }
 }
 
-export function EditorApp({ card, assetUrls: initialAssetUrls }: { card: CardRecord; assetUrls: Record<string, string> }) {
+export function EditorApp({
+  card,
+  assetUrls: initialAssetUrls,
+  initialPublication,
+  siteOrigin,
+}: {
+  card: CardRecord;
+  assetUrls: Record<string, string>;
+  initialPublication: PublicationSnapshot | null;
+  siteOrigin: string;
+}) {
   const [doc, setDoc] = useState<CardRecord>(card);
   const [assetUrls, setAssetUrls] = useState<Record<string, string>>(initialAssetUrls);
+  const [publication, setPublication] = useState<PublicationSnapshot | null>(initialPublication);
+  const [shareOpen, setShareOpen] = useState(false);
   const [tab, setTab] = useState<TabId>('modelo');
   const [pageIndex, setPageIndex] = useState(0);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
@@ -105,6 +123,9 @@ export function EditorApp({ card, assetUrls: initialAssetUrls }: { card: CardRec
     () => buildCardRenderModel({ ...doc, familyKey: family.key, finishKey: safeFinishKey }, assetUrls),
     [doc, family, safeFinishKey, assetUrls],
   );
+
+  // A página no ar é um retrato: fica "desatualizada" quando o rascunho diverge do snapshot publicado.
+  const hasUnpublishedChanges = publication ? !isPublicationInSync(publication, doc) : false;
 
   useEffect(() => {
     if (!mobilePreviewOpen) return;
@@ -221,6 +242,55 @@ export function EditorApp({ card, assetUrls: initialAssetUrls }: { card: CardRec
     }
   }, [autosave, doc.content, doc.id, downloading]);
 
+  const handlePublish = useCallback(
+    async (slug: string): Promise<PublishOutcome> => {
+      const pendingIssues = validateForExport({ content: doc.content });
+      if (pendingIssues.length > 0) {
+        setIssues(pendingIssues);
+        setIssuesOpen(true);
+        setShareOpen(false);
+        return { ok: false };
+      }
+
+      const savedOk = await autosave.flush();
+      if (!savedOk) {
+        return { ok: false, error: 'Não foi possível salvar as alterações antes de publicar. Verifique a conexão e tente novamente.' };
+      }
+
+      const current = doc;
+      const result = await publishCardAction({ cardId: current.id, slug });
+      if (!result.ok) {
+        if (result.code === 'validation' && result.issues?.length) {
+          setIssues(result.issues);
+          setIssuesOpen(true);
+          setShareOpen(false);
+          return { ok: false };
+        }
+        return { ok: false, error: result.error };
+      }
+
+      // O snapshot publicado é exatamente o rascunho salvo agora (flush garantiu que o banco está em dia).
+      setPublication({
+        slug: result.data.slug,
+        segment: current.segment,
+        familyKey: current.familyKey,
+        finishKey: current.finishKey,
+        content: current.content,
+        publishedAt: result.data.publishedAt,
+        updatedAt: result.data.updatedAt,
+      });
+      return { ok: true, wasUpdate: result.data.wasUpdate };
+    },
+    [autosave, doc],
+  );
+
+  const handleUnpublish = useCallback(async (): Promise<UnpublishOutcome> => {
+    const result = await unpublishCardAction(doc.id);
+    if (!result.ok) return { ok: false, error: result.error };
+    setPublication(null);
+    return { ok: true };
+  }, [doc.id]);
+
   const savedTime = formatSavedTime(autosave.lastSavedAt);
   const displayName = doc.content.businessName.trim() || 'Novo cartão';
 
@@ -266,10 +336,29 @@ export function EditorApp({ card, assetUrls: initialAssetUrls }: { card: CardRec
               )}
             </div>
 
-            <Button variant="secondary" size="md" className="px-3.5 lg:hidden" onClick={() => setMobilePreviewOpen(true)}>
+            <Button
+              variant="secondary"
+              size="md"
+              className="relative px-3.5"
+              onClick={() => setShareOpen(true)}
+              aria-label={publication ? 'Link publicado — compartilhar ou atualizar' : 'Publicar link do cartão'}
+              title={publication ? 'Link publicado' : 'Publicar link do cartão'}
+            >
+              <Globe aria-hidden="true" />
+              <span className="hidden sm:inline">{publication ? 'Link' : 'Publicar'}</span>
+              {publication && hasUnpublishedChanges && (
+                <span className="absolute right-1 top-1 size-2.5 rounded-full bg-sun ring-2 ring-surface" aria-hidden="true" />
+              )}
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              className="px-3.5 lg:hidden"
+              onClick={() => setMobilePreviewOpen(true)}
+              aria-label="Ver Prévia do cartão"
+            >
               <Smartphone aria-hidden="true" />
-              <span className="hidden sm:inline">Ver prévia</span>
-              <span className="sm:hidden">Prévia</span>
+              <span className="hidden sm:inline">Prévia</span>
             </Button>
             <Button size="md" onClick={() => void downloadPdf()} disabled={downloading} className="px-4 sm:px-5">
               {downloading ? <Spinner className="size-[18px]" label="Gerando PDF" /> : <Download aria-hidden="true" />}
@@ -391,6 +480,21 @@ export function EditorApp({ card, assetUrls: initialAssetUrls }: { card: CardRec
             <PreviewStage family={family} model={model} pageIndex={pageIndex} onPageChange={setPageIndex} variant="mobile" />
           </div>
         </div>
+      )}
+
+      {shareOpen && (
+        <ShareCardDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          cardId={doc.id}
+          siteOrigin={siteOrigin}
+          suggestedSlug={suggestSlug(doc.content.businessName)}
+          businessName={doc.content.businessName}
+          publication={publication}
+          hasUnpublishedChanges={hasUnpublishedChanges}
+          onPublish={handlePublish}
+          onUnpublish={handleUnpublish}
+        />
       )}
 
       <IssuesDialog open={issuesOpen} issues={issues} onOpenChange={setIssuesOpen} onFix={fixIssue} />

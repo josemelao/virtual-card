@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { getSiteUrl } from '@/config/brand';
 import { EditorApp } from '@/features/editor/editor-app';
 import { loadEditorCard } from '@/features/cards/server';
 import { getCurrentUser } from '@/lib/auth/user';
@@ -17,5 +18,12 @@ export default async function EditCardPage({ params }: { params: Promise<{ id: s
   const data = await loadEditorCard(id);
   if (!data) notFound();
 
-  return <EditorApp card={data.card} assetUrls={data.assetUrls} />;
+  return (
+    <EditorApp
+      card={data.card}
+      assetUrls={data.assetUrls}
+      initialPublication={data.publication}
+      siteOrigin={getSiteUrl()}
+    />
+  );
 }
