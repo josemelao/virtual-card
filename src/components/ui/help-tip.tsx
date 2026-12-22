@@ -105,7 +105,7 @@ export function HelpTip({
                 zIndex: 90,
                 visibility: position ? 'visible' : 'hidden',
               }}
-              className="rounded-2xl border border-line bg-surface p-3 text-left text-[12px] font-medium leading-relaxed text-muted shadow-float"
+              className="ui-popover rounded-2xl border border-line bg-surface p-3 text-left text-[12px] font-medium leading-relaxed text-muted shadow-float"
             >
               {children}
             </div>,
