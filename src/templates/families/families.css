@@ -2558,10 +2558,6 @@
   gap: 8px;
 }
 
-.f-apetite__body:has(.f-apetite__actions--single) {
-  padding-top: 600px;
-}
-
 .f-apetite__actions--single {
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
@@ -3645,6 +3641,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-noir__figure {
   position: relative;
@@ -3667,7 +3664,8 @@
   height: 94%;
 }
 .f-noir__bottom {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* Delicado — orgânico */
@@ -3679,6 +3677,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-delicado__figure {
   position: relative;
@@ -3699,7 +3698,8 @@
   height: 96%;
 }
 .f-delicado__bottom {
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 /* Cristal — recorte */
@@ -3710,6 +3710,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-cristal__figure {
   position: relative;
@@ -3728,13 +3729,15 @@
   top: 14px;
 }
 .f-cristal__bottom {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* Confiança — faixa */
 .f-confianca__hero {
-  flex: 1 0 0;
+  flex: 999 0 0;
   min-height: 330px;
+  max-height: 1000px;
 }
 .f-confianca__photo {
   width: auto;
@@ -3744,10 +3747,12 @@
   aspect-ratio: 1;
 }
 .f-confianca__body {
-  flex: none;
+  flex: 1 0 auto;
+  min-height: 0;
 }
 .f-confianca__bottom {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* Rota — formas inclinadas */
@@ -3758,6 +3763,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-rota__figure {
   position: relative;
@@ -3790,7 +3796,8 @@
   height: 81%;
 }
 .f-rota__bottom {
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 /* Bairro — círculo */
@@ -3802,6 +3809,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-bairro__figure {
   position: relative;
@@ -3822,7 +3830,8 @@
   height: 94.2%;
 }
 .f-bairro__bottom {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* Técnico — retângulo */
@@ -3830,11 +3839,18 @@
   flex: 1 0 0;
   height: auto;
   min-height: 330px;
+  max-height: 900px;
   margin-top: 12px;
+}
+.f-tecnico__photoFrame {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  border-radius: 8px;
 }
 .f-tecnico__bottom {
-  margin-top: 12px;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 /* Apetite — foto em fluxo (flexível) */
@@ -3845,13 +3861,13 @@
 }
 .f-apetite__hero {
   position: relative;
-  flex: 1 0 0;
+  flex: 999 0 0;
   height: auto;
   min-height: 420px;
-  max-height: 1400px;
+  max-height: 1150px;
 }
 .f-apetite__body {
-  flex: none;
+  flex: 1 0 auto;
   height: auto;
   padding: 0 64px 40px;
 }
@@ -3859,7 +3875,8 @@
   margin-top: 8px;
 }
 .f-apetite__bottom {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* Urbano — retângulo com sombra */
@@ -3868,9 +3885,11 @@
   height: auto;
   min-height: 320px;
   margin-top: 14px;
+  max-height: 900px;
 }
 .f-urbano__bottom {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
 }
 
 /* Café — polaroid */
@@ -3881,6 +3900,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-cafe__figure {
   position: relative;
@@ -3916,7 +3936,8 @@
   height: 52px;
 }
 .f-cafe__bottom {
-  margin-top: 10px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 /* Forno — círculo */
@@ -3928,6 +3949,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 900px;
 }
 .f-forno__figure {
   position: relative;
@@ -3942,7 +3964,8 @@
   height: 93.15%;
 }
 .f-forno__bottom {
-  margin-top: 10px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 /* ==========================================================================

@@ -68,8 +68,13 @@ const CTA_HEIGHT = 52;
 const CTA_GAP = 8;
 const DESC_FONT = 32;
 const DESC_LINE_HEIGHT = 1.28;
-const DESC_CHAR_WIDTH = 0.62;
-const MAX_NAME_LINES = 2;
+/**
+ * Largura média conservadora para descrição: cobre fonte de corpo larga (Sora) em caixa alta,
+ * que é o pior caso real (uma descrição de 124 caracteres ocupa 6 linhas a 1,12× de escala).
+ */
+const DESC_CHAR_WIDTH = 0.7;
+/** Nome do item: até 3 linhas (48 caracteres em caixa alta e fonte larga podem exigir a 3ª linha). */
+const MAX_NAME_LINES = 3;
 const MAX_DESC_LINES = 7;
 /** Margem de segurança por item para arredondamentos de linha/borda do navegador. */
 const SAFETY = 4;
@@ -83,7 +88,7 @@ const VARIANT_METRICS: Record<CatalogVariant, CatalogVariantMetrics> = {
     extraBottom: 0,
     nameFont: 36,
     nameLineHeight: 1.1,
-    nameCharWidth: 0.62,
+    nameCharWidth: 0.68,
     priceFont: 34,
     pricePadY: 0,
   },
@@ -95,7 +100,7 @@ const VARIANT_METRICS: Record<CatalogVariant, CatalogVariantMetrics> = {
     extraBottom: 0,
     nameFont: 38,
     nameLineHeight: 1.05,
-    nameCharWidth: 0.62,
+    nameCharWidth: 0.68,
     priceFont: 36,
     pricePadY: 0,
   },
@@ -107,7 +112,7 @@ const VARIANT_METRICS: Record<CatalogVariant, CatalogVariantMetrics> = {
     extraBottom: 10, // margin-bottom entre cartões (inclusive o último da seção)
     nameFont: 35,
     nameLineHeight: 1.1,
-    nameCharWidth: 0.62,
+    nameCharWidth: 0.68,
     priceFont: 34,
     pricePadY: 0,
   },
@@ -119,7 +124,7 @@ const VARIANT_METRICS: Record<CatalogVariant, CatalogVariantMetrics> = {
     extraBottom: 0,
     nameFont: 34,
     nameLineHeight: 1.15,
-    nameCharWidth: 0.66, // corpo em caixa alta e peso 800 é mais largo
+    nameCharWidth: 0.7, // corpo em caixa alta e peso 800 é mais largo
     priceFont: 30,
     pricePadY: 12,
   },

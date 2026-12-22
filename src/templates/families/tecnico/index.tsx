@@ -141,14 +141,16 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
           <i className="f-tecnico__corner f-tecnico__corner--tr" aria-hidden="true" />
           <i className="f-tecnico__corner f-tecnico__corner--bl" aria-hidden="true" />
           <i className="f-tecnico__corner f-tecnico__corner--br" aria-hidden="true" />
-          {cover.coverPhotoSrc ? (
-            <img className="f-tecnico__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
-          ) : (
-            <div className="f-tecnico__fallback">
-              <span>{cover.monogram}</span>
-              <Crosshair aria-hidden="true" />
-            </div>
-          )}
+          <div className="f-tecnico__photoFrame">
+            {cover.coverPhotoSrc ? (
+              <img className="f-tecnico__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
+            ) : (
+              <div className="f-tecnico__fallback">
+                <span>{cover.monogram}</span>
+                <Crosshair aria-hidden="true" />
+              </div>
+            )}
+          </div>
           <span className="f-tecnico__heroChip">
             {cover.categoryLabel ? `— ${cover.categoryLabel}` : '— Cartão digital'}
           </span>

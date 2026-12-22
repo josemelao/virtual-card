@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ImagePlus, Images, Loader2, Trash2, Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -50,10 +50,12 @@ export function StockGallery({
   cardId,
   usage,
   onPicked,
+  disabled = false,
 }: {
   cardId: string;
   usage: StockUsage;
   onPicked: (next: { ref: AssetRef; url: string }) => void;
+  disabled?: boolean;
 }) {
   const [theme, setTheme] = useState<StockTheme | 'todos'>('todos');
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function StockGallery({
   const photos = stockPhotosFor(usage, theme);
 
   async function pick(photoId: string) {
-    if (busyId) return;
+    if (busyId || disabled) return;
     setBusyId(photoId);
     setError(null);
     try {
@@ -97,6 +99,7 @@ export function StockGallery({
               type="button"
               onClick={() => setTheme(item.id)}
               aria-pressed={active}
+              disabled={disabled}
               className={cn(
                 'inline-flex h-8 items-center rounded-full border px-3 text-[12px] font-semibold transition',
                 active ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-muted hover:border-ink/25 hover:text-ink',
@@ -123,7 +126,7 @@ export function StockGallery({
               <button
                 type="button"
                 onClick={() => void pick(photo.id)}
-                disabled={busyId !== null}
+                disabled={busyId !== null || disabled}
                 aria-label={`Usar foto gratuita ${photo.label}`}
                 title={`${photo.label} · Unsplash`}
                 className="group block w-full overflow-hidden rounded-2xl border border-line bg-surface text-left transition hover:border-accent/60 hover:shadow-[0_12px_24px_-18px_rgba(20,16,12,0.45)] disabled:opacity-60"
@@ -176,12 +179,24 @@ export function CoverPhotoDialog({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Token de requisição: invalida qualquer upload pendente se o modal for desmontado/fechado.
+  const requestRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      requestRef.current += 1;
+    },
+    [],
+  );
 
   async function handleFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || uploading) return;
+    const requestId = ++requestRef.current;
     setUploading(true);
     setError(null);
     const result = await uploadCardImageFile(cardId, 'cover', file);
+    // Ignora conclusão tardia de um upload que já não corresponde ao estado atual do modal.
+    if (requestId !== requestRef.current) return;
     setUploading(false);
     if (!result.ok) {
       setError(result.error);
@@ -191,14 +206,14 @@ export function CoverPhotoDialog({
     onOpenChange(false);
   }
 
+  function requestClose(next: boolean) {
+    if (uploading) return;
+    if (!next) requestRef.current += 1;
+    onOpenChange(next);
+  }
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (uploading) return;
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={requestClose}>
       <DialogContent className="max-w-2xl">
         <div className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent">
           <Images className="size-5" aria-hidden="true" />
@@ -226,10 +241,12 @@ export function CoverPhotoDialog({
             <StockGallery
               cardId={cardId}
               usage="cover"
+              disabled={uploading}
               onPicked={(next) => {
+                if (uploading) return;
                 onPicked(next);
                 setError(null);
-                onOpenChange(false);
+                requestClose(false);
               }}
             />
           </div>
@@ -256,9 +273,11 @@ export function CoverPhotoDialog({
               variant="ghost"
               size="sm"
               className="text-muted hover:text-danger"
+              disabled={uploading}
               onClick={() => {
+                if (uploading) return;
                 onRemove();
-                onOpenChange(false);
+                requestClose(false);
               }}
             >
               <Trash2 aria-hidden="true" /> Remover foto
@@ -266,7 +285,7 @@ export function CoverPhotoDialog({
           ) : (
             <span />
           )}
-          <Button type="button" size="md" onClick={() => onOpenChange(false)}>
+          <Button type="button" size="md" disabled={uploading} onClick={() => requestClose(false)}>
             Fechar
           </Button>
         </div>

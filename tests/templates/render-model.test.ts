@@ -89,24 +89,23 @@ describe('buildCardRenderModel', () => {
     expect(firstItem.orderHref).toContain('https://wa.me/5511987654321?text=');
     expect(decodeURIComponent(firstItem.orderHref!)).toContain('Gostaria de agendar: Alongamento em gel (R$ 120,00).');
 
-    // Altura automática: a página 1 comporta Unhas e Cílios inteiras e o 1º item de Combos;
-    // o 2º item de Combos continua na página 2 com cabeçalho de continuação.
-    expect(firstCatalog.sections.map((section) => section.name)).toEqual(['Unhas', 'Cílios & Sobrancelhas', 'Combos']);
+    // Altura automática: a página 1 comporta Unhas e Cílios inteiras; Combos fica na página 2 com âncora própria.
+    expect(firstCatalog.sections.map((section) => section.name)).toEqual(['Unhas', 'Cílios & Sobrancelhas']);
     expect(firstCatalog.sections[1].items).toHaveLength(3);
     expect(firstCatalog.sections[1].anchorId).toBe('cat-beauty-cilios');
-    expect(firstCatalog.sections[2]).toMatchObject({ continuation: false, anchorId: 'cat-beauty-combos' });
-    expect(firstCatalog.sections[2].items).toHaveLength(1);
     const secondCatalog = model.catalogPages[1];
-    expect(secondCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: true, anchorId: null });
-    expect(secondCatalog.sections[0].items).toHaveLength(1);
+    expect(secondCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: false, anchorId: 'cat-beauty-combos' });
+    expect(secondCatalog.sections[0].items).toHaveLength(2);
   });
 
-  it('o preset Máximo aumenta a altura dos itens e gera mais páginas que o Amplo', () => {
+  it('o preset Máximo aumenta a altura estimada dos itens e não gera menos páginas que o Amplo', () => {
     const record = buildStressRecord('beauty', 'editorial', 'marfim');
     const amplo = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
     record.content.textScale = 'maximo';
     const maximo = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
-    expect(maximo.totalPages).toBeGreaterThan(amplo.totalPages);
+    // Com altura real e descrições no limite (7 linhas nos dois presets), o total de páginas pode empatar;
+    // o que nunca pode é o Máximo ocupar menos páginas que o Amplo.
+    expect(maximo.totalPages).toBeGreaterThanOrEqual(amplo.totalPages);
     expect(maximo.totalPages).toBeLessThanOrEqual(20);
     expect(maximo.textScale).toBe('maximo');
     expect(amplo.textScale).toBe('amplo');

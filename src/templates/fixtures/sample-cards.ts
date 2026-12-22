@@ -572,6 +572,87 @@ export function buildShortRecord(segment: Segment = 'food', familyKey = 'apetite
   };
 }
 
+const CAPS_NAME = 'ITEM DE EXEMPLO BEM COMPRIDO PARA O CATÁLOGO!';
+const CAPS_DESC_BASE =
+  'FEITO COM INGREDIENTES SELECIONADOS E CUIDADO EM CADA DETALHE PRA VOCÊ APROVEITAR O MELHOR DO BAIRRO, COM OPÇÕES PRA TODOS E ATENDIMENTO QUE ACOLHE. ';
+
+/**
+ * Cartão de catálogo com texto largo em caixa alta (fonte de corpo pesada, ex.: Sora):
+ * 4 categorias × 10 itens = 40 itens, nome 48, descrição 124 em maiúsculas, preço máximo e foto.
+ * Pega subestimativas de altura na fronteira de 5→6 linhas do planejador.
+ */
+export function buildCapsContent(segment: Segment = 'beauty'): CardContent {
+  const content = createEmptyContent(segment);
+  content.businessName = 'Studio Caixa Alta';
+  content.categoryLabel = 'Beleza';
+  content.description = 'Teste de texto largo no catálogo.';
+  content.coverPhoto = SAMPLES.beautyCover.ref;
+  content.logo = SAMPLES.beautyMakeup.ref;
+  content.actions = withActions({ whatsapp: { label: 'Falar no WhatsApp', value: '(11) 98765-4321' } });
+  const description = `${CAPS_DESC_BASE}${CAPS_DESC_BASE}`.slice(0, 124);
+  const categories = Array.from({ length: 4 }, (_, categoryIndex) =>
+    createCategory({
+      id: `caps-cat-${categoryIndex}`,
+      name: `CATEGORIA ${categoryIndex + 1}`,
+      items: Array.from({ length: 10 }, (_, itemIndex) => {
+        const n = categoryIndex * 10 + itemIndex + 1;
+        return createItem({
+          id: `caps-item-${categoryIndex}-${itemIndex}`,
+          name: CAPS_NAME.slice(0, 48),
+          description,
+          priceCents: 9_999_999,
+          photo: n % 2 === 0 ? SAMPLES.beautyHands.ref : SAMPLES.beautyNails.ref,
+        });
+      }),
+    }),
+  );
+  content.catalog = { enabled: true, title: 'CATÁLOGO', verb: segment === 'food' ? 'pedir' : 'agendar', categories };
+  return content;
+}
+
+export function buildCapsRecord(segment: Segment = 'beauty', familyKey = 'editorial', finishKey = 'oliva'): CardRecord {
+  const now = new Date().toISOString();
+  return {
+    id: 'caps-card',
+    userId: 'sample',
+    segment,
+    familyKey,
+    finishKey,
+    content: buildCapsContent(segment),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Cartão mínimo: só WhatsApp válido, sem informações e sem catálogo, descrição curta.
+ * Serve para conferir que o herói não estica até quase a página inteira quando sobra muito espaço.
+ */
+export function buildMinimalContent(segment: Segment = 'beauty'): CardContent {
+  const content = createEmptyContent(segment);
+  content.businessName = 'Studio Íris';
+  content.categoryLabel = 'Beleza';
+  content.description = 'Cuidado de verdade para o seu dia a dia.';
+  content.coverPhoto = segment === 'food' ? SAMPLES.foodCover.ref : SAMPLES.beautyCover.ref;
+  content.logo = SAMPLES.beautyMakeup.ref;
+  content.actions = withActions({ whatsapp: { label: 'Falar no WhatsApp', value: '(11) 98765-4321' } });
+  return content;
+}
+
+export function buildMinimalRecord(segment: Segment = 'beauty', familyKey = 'editorial', finishKey = 'marfim'): CardRecord {
+  const now = new Date().toISOString();
+  return {
+    id: 'minimal-card',
+    userId: 'sample',
+    segment,
+    familyKey,
+    finishKey,
+    content: buildMinimalContent(segment),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export function segmentUniverse(segment: Segment): Universe {
   return segment === 'food' ? 'food' : segment === 'services' ? 'services' : 'beauty';
 }

@@ -56,6 +56,7 @@
   flex: 1 0 0;
   width: 100%;
   min-height: 292px;
+  max-height: 900px;
   margin: 10px 0 0;
   display: flex;
   align-items: center;
@@ -211,7 +212,8 @@
 
 .bottom {
   flex: none;
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;

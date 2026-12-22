@@ -70,11 +70,34 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     expect(logoFrame.padding).toBe(0);
 
     // 3) Foto de capa JPG válida (pelo modal de seleção; ao escolher, fecha e abre o ajuste inline).
+    // O upload é atrasado de propósito para provar que o modal não pode ser fechado/trocado no meio do envio.
+    let releaseUpload!: () => void;
+    const uploadGate = new Promise<void>((resolve) => {
+      releaseUpload = resolve;
+    });
+    let gated = false;
+    await page.route('**/api/uploads', async (route) => {
+      if (!gated && route.request().method() === 'POST') {
+        gated = true;
+        await uploadGate;
+      }
+      await route.continue();
+    });
     await page.getByRole('button', { name: 'Escolher foto', exact: true }).click();
     const coverDialog = page.getByRole('dialog');
     await expect(coverDialog.getByRole('heading', { name: 'Foto de capa' })).toBeVisible();
     await coverDialog.getByLabel('Enviar foto de capa').setInputFiles(join(process.cwd(), 'public', 'samples', 'beauty-cover.jpg'));
+    try {
+      await expect(coverDialog.getByRole('button', { name: 'Enviando…' })).toBeVisible();
+      await expect(coverDialog.getByRole('button', { name: 'Fechar', exact: true }).first()).toBeDisabled();
+      await expect(coverDialog.getByRole('button', { name: /Usar foto gratuita/ }).first()).toBeDisabled();
+      await page.keyboard.press('Escape');
+      await expect(coverDialog).toBeVisible();
+    } finally {
+      releaseUpload();
+    }
     await expect(coverDialog).toHaveCount(0);
+    await page.unroute('**/api/uploads');
     const coverPreview = page.getByAltText('Prévia de enviar foto de capa');
     await expect(coverPreview).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('#editor-panel [data-cover-adjust]')).toBeVisible();

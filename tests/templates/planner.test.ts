@@ -71,6 +71,20 @@ describe('estimateCatalogItemHeight', () => {
   });
 });
 
+describe('estimateCatalogItemHeight — texto largo em caixa alta', () => {
+  it('não subestima a fronteira de 5→6 linhas em fonte larga (Sora) no preset Máximo', () => {
+    const capsName = 'ITEM DE EXEMPLO BEM COMPRIDO PARA O CATÁLOGO!'.slice(0, 48);
+    const capsDesc =
+      'FEITO COM INGREDIENTES SELECIONADOS E CUIDADO EM CADA DETALHE PRA VOCÊ APROVEITAR O MELHOR DO BAIRRO, COM OPÇÕES PRA TODOS E ATENDIMENTO QUE ACOLHE. '.repeat(2).slice(0, 124);
+    const photo = { path: 'caps/photo.webp', width: 700, height: 700 };
+    const make = (id: string) => createItem({ id, name: capsName, description: capsDesc, priceCents: 9_999_999, photo });
+    // 4 itens de 6 linhas não cabem numa página só (4 × ~390 + 92 > 1536): o plano precisa quebrar em 2 páginas.
+    const plan = planCatalog({ categories: [createCategory({ id: 'caps', name: 'CATEGORIA', items: [make('a'), make('b'), make('c'), make('d')] })] }, 'maximo', 'linen');
+    expect(plan.pages.length).toBeGreaterThan(1);
+    expect(estimateCatalogItemHeight(make('x'), 'maximo', 'linen')).toBeGreaterThanOrEqual(385);
+  });
+});
+
 describe('planCatalog', () => {
   it('devolve plano vazio sem itens e ignora categorias vazias', () => {
     const empty = planCatalog({ categories: [] });

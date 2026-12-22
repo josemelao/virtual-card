@@ -14,7 +14,7 @@ function ItemRow({ item }: { item: CatalogRenderItem }) {
       {item.photoSrc ? <img className="tp-item__photo" src={item.photoSrc} alt="" /> : null}
       <div className="tp-item__main">
         <div className="tp-item__left">
-          <h3 className="tp-item__name tp-clamp-2">{item.name}</h3>
+          <h3 className="tp-item__name tp-clamp-3">{item.name}</h3>
           {item.description ? <p className="tp-item__desc tp-clamp-7">{item.description}</p> : null}
         </div>
         {hasSide ? (
@@ -36,7 +36,7 @@ function ItemRow({ item }: { item: CatalogRenderItem }) {
 /**
  * Página de catálogo compartilhada. As alturas de página batem com o planejador:
  * cabeçalho 160 + respiro 24 + conteúdo 1536 + respiro 16 + rodapé 56 + margens.
- * Cada item tem nome (até 2 linhas) e descrição (até 7 linhas) à esquerda, preço + botão à direita,
+ * Cada item tem nome (até 3 linhas) e descrição (até 7 linhas) à esquerda, preço + botão à direita,
  * e altura automática conforme o conteúdo real (o planejador estima item a item por variante e preset).
  */
 export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tokens: TemplateFinish }) {

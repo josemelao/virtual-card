@@ -2,7 +2,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { TEXT_SCALES, type TextScale } from '@/features/cards/schema';
 import { PrintDocument } from '@/templates/print-document';
-import { buildSampleRecord, buildShortRecord, buildStressRecord, SAMPLE_ASSET_URLS } from '@/templates/fixtures/sample-cards';
+import {
+  buildCapsRecord,
+  buildMinimalRecord,
+  buildSampleRecord,
+  buildShortRecord,
+  buildStressRecord,
+  SAMPLE_ASSET_URLS,
+} from '@/templates/fixtures/sample-cards';
 import { buildCardRenderModel } from '@/templates/render-model';
 import { getFamily } from '@/templates/registry';
 
@@ -36,7 +43,11 @@ export default async function SampleRenderPage({
       ? buildStressRecord(family.universe, family.key, finish)
       : fixture === 'short'
         ? buildShortRecord(family.universe, family.key, finish)
-        : buildSampleRecord(family.universe, family.key, finish);
+        : fixture === 'caps'
+          ? buildCapsRecord(family.universe, family.key, finish)
+          : fixture === 'minimal'
+            ? buildMinimalRecord(family.universe, family.key, finish)
+            : buildSampleRecord(family.universe, family.key, finish);
   if (scale && (TEXT_SCALES as readonly string[]).includes(scale)) {
     record.content.textScale = scale as TextScale;
   }

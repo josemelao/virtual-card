@@ -215,10 +215,19 @@ test.describe('Matriz de layout dos 48 modelos', () => {
             }
             el = el.parentElement;
           }
-          return { clip };
+          const hero = cover.querySelector<HTMLElement>('[data-cover-hero]');
+          const corners = cover.querySelectorAll<HTMLElement>('[class*="__corner"]');
+          return { clip, corners: corners.length, heroOverflow: hero ? getComputedStyle(hero).overflow : null };
         });
         if ('error' in report) failures.push(`${id}: ${report.error}`);
-        else if (!report.clip) failures.push(`${id}: zoom da foto escapa sem quadro com overflow hidden antes da página`);
+        else {
+          if (!report.clip) failures.push(`${id}: zoom da foto escapa sem quadro com overflow hidden antes da página`);
+          // No Técnico os cantos decorativos ficam 8px para fora do herói: o clipping deve ser só da foto (quadro interno).
+          if (family.key === 'tecnico') {
+            if (report.corners !== 4) failures.push(`${id}: cantos decorativos ausentes (${report.corners}/4)`);
+            if (report.heroOverflow !== 'visible') failures.push(`${id}: herói do Técnico com overflow ${report.heroOverflow} corta os cantos decorativos`);
+          }
+        }
       }
     }
     expect(failures, `${failures.length} falha(s) de contenção da foto:\n${failures.join('\n')}`).toEqual([]);
@@ -281,5 +290,79 @@ test.describe('Matriz de layout dos 48 modelos', () => {
     }
     if (checkedFrames === 0) failures.push('nenhum quadro de logo quadrado foi encontrado nos 48 modelos');
     expect(failures, `${failures.length} falha(s) de logo:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('catálogo com texto largo em caixa alta não é subestimado nem cortado (48 modelos)', async ({ page }) => {
+    test.setTimeout(1_200_000);
+    const failures: string[] = [];
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        await page.goto(`/render-sample/${family.key}/${finish.key}?fixture=caps&scale=maximo`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const layout = await inspectLayout(page);
+        const problems = [...layout.issues, ...layout.clipped];
+        if (problems.length > 0) failures.push(`[${id}] caps@maximo (${layout.pages} pág.): ${problems.join(' | ')}`);
+        if (layout.pages > LIMITS.maxPdfPages) failures.push(`[${id}] caps@maximo gerou ${layout.pages} páginas (máx. ${LIMITS.maxPdfPages})`);
+        if (layout.items !== 40) failures.push(`[${id}] caps@maximo renderizou ${layout.items} itens em vez de 40`);
+        if (layout.fontsStatus !== 'loaded') failures.push(`[${id}] caps@maximo: fontes não terminaram de carregar (${layout.fontsStatus})`);
+      }
+    }
+    expect(failures, `${failures.length} falha(s) no catálogo em caixa alta:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('cartão mínimo respeita o teto do herói e mantém o rodapé na base em todos os modelos', async ({ page }) => {
+    test.setTimeout(600_000);
+    const failures: string[] = [];
+    const MAX_HERO = 1160;
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        await page.goto(`/render-sample/${family.key}/${finish.key}?fixture=minimal&scale=maximo`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const layout = await inspectLayout(page);
+        const problems = [...layout.issues, ...layout.clipped];
+        if (problems.length > 0) failures.push(`[${id}] mínimo: ${problems.join(' | ')}`);
+        const heroHeight = await page.evaluate(() => {
+          const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+          const hero = cover?.querySelector<HTMLElement>('[data-cover-hero]');
+          return hero ? Math.round(hero.getBoundingClientRect().height) : 0;
+        });
+        if (heroHeight < 200) failures.push(`[${id}] mínimo: herói ausente ou minúsculo (${heroHeight}px)`);
+        if (heroHeight > MAX_HERO) failures.push(`[${id}] mínimo: herói com ${heroHeight}px de altura (máx. ${MAX_HERO}px)`);
+        const gap = await inspectCoverGap(page);
+        if ('error' in gap) failures.push(`[${id}] mínimo: ${gap.error}`);
+        else if (gap.footerBottom !== null && (gap.footerBottom < 1830 || gap.footerBottom > 1900)) {
+          failures.push(`[${id}] mínimo: rodapé fora da base (base ${gap.footerBottom} de 1920)`);
+        }
+      }
+    }
+    expect(failures, `${failures.length} falha(s) no cartão mínimo:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('Apetite em 1 coluna mantém a capa fluida (sem padding de 600px)', async ({ page }) => {
+    test.setTimeout(300_000);
+    const failures: string[] = [];
+    const apetite = CATALOG_FAMILIES.find((family) => family.key === 'apetite');
+    if (!apetite) throw new Error('família apetite ausente');
+    for (const finish of apetite.finishes) {
+      const id = `apetite:${finish.key}`;
+      await page.goto(`/render-sample/apetite/${finish.key}?fixture=short&scale=maximo&columns=1`, { waitUntil: 'load' });
+      await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+      const layout = await inspectLayout(page);
+      const problems = [...layout.issues, ...layout.clipped];
+      if (problems.length > 0) failures.push(`[${id}] 1 coluna curto@maximo: ${problems.join(' | ')}`);
+      const gap = await inspectCoverGap(page);
+      if ('error' in gap) failures.push(`[${id}] 1 coluna: ${gap.error}`);
+      else {
+        if (gap.heroGap > 64) failures.push(`[${id}] 1 coluna: vão de ${gap.heroGap}px entre herói e identidade`);
+        if (gap.gap > 64) failures.push(`[${id}] 1 coluna: vão de ${gap.gap}px entre identidade e ações`);
+        if (gap.heroGap < -2 || gap.gap < -2) failures.push(`[${id}] 1 coluna: blocos sobrepostos (${gap.heroGap}/${gap.gap})`);
+        if (gap.footerBottom !== null && gap.footerBottom > 1920 - 20) {
+          failures.push(`[${id}] 1 coluna: rodapé invadindo a margem inferior (base ${gap.footerBottom})`);
+        }
+      }
+    }
+    expect(failures, `${failures.length} falha(s) no Apetite em 1 coluna:\n${failures.join('\n')}`).toEqual([]);
   });
 });
