@@ -1,6 +1,6 @@
 import type { TextScale } from '@/features/cards/schema';
 import type { CssVars } from './types';
-import { CATALOG_ITEM_HEIGHTS } from './layout-spec';
+import { CATALOG_SCALE_FACTORS } from './layout-spec';
 
 /**
  * Presets de legibilidade do cartão. O menor nível é "Amplo" (padrão), já pensado
@@ -13,11 +13,7 @@ export const TEXT_SCALE_FACTORS: Record<TextScale, number> = {
 };
 
 /** O catálogo tem sua própria escala (mais contida) para manter descrições de 160 caracteres sem cortes. */
-export const CATALOG_SCALE_FACTORS: Record<TextScale, number> = {
-  amplo: 1,
-  maior: 1.06,
-  maximo: 1.12,
-};
+export { CATALOG_SCALE_FACTORS };
 
 export const TEXT_SCALE_OPTIONS: { value: TextScale; label: string; description: string }[] = [
   { value: 'amplo', label: 'Amplo', description: 'Piso de legibilidade para o celular — padrão recomendado para todos os cartões.' },
@@ -31,7 +27,6 @@ export function textScaleCssVars(scale: TextScale | undefined): CssVars {
   return {
     '--text-scale': TEXT_SCALE_FACTORS[resolved] ?? 1,
     '--catalog-scale': CATALOG_SCALE_FACTORS[resolved] ?? 1,
-    '--catalog-item-height': `${CATALOG_ITEM_HEIGHTS[resolved] ?? CATALOG_ITEM_HEIGHTS.amplo}px`,
   };
 }
 

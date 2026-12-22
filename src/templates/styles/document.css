@@ -589,7 +589,7 @@ img.tp-store__logo {
   display: flex;
   align-items: center;
   gap: 14px;
-  height: var(--catalog-item-height, 360px);
+  height: auto;
   min-width: 0;
   padding: 10px 0;
   border-bottom: 1.5px solid var(--line);
@@ -710,9 +710,9 @@ img.tp-store__logo {
 }
 
 .tp-cat-cards .tp-item {
-  height: calc(var(--catalog-item-height, 360px) - 10px);
+  height: auto;
   margin-bottom: 10px;
-  padding: 8px 14px;
+  padding: 10px 14px;
   gap: 12px;
   background: var(--surface);
   border: 1.5px solid var(--line);
@@ -729,8 +729,8 @@ img.tp-store__logo {
 
 .tp-cat-cards .tp-item:last-child {
   border-bottom: 1.5px solid var(--line);
-  /* O último item da seção não precisa do respiro inferior; sem isso o cartão estoura a área útil. */
-  margin-bottom: 0;
+  /* Margem igual à dos demais: o planejador reserva 10px por item (altura automática, sem compensação). */
+  margin-bottom: 10px;
 }
 
 .tp-cat-cards .tp-item__photo {
@@ -817,8 +817,8 @@ img.tp-store__logo {
   content: "";
   position: absolute;
   left: 0;
-  top: 28px;
-  bottom: 28px;
+  top: 16px;
+  bottom: 16px;
   width: 6px;
   border-radius: 4px;
   background: var(--accent);

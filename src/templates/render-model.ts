@@ -9,6 +9,7 @@ import {
 } from '@/features/cards/links';
 import { actionKey, LIMITS, type CardRecord } from '@/features/cards/schema';
 import { CATALOG_INDEX_ANCHOR, planCatalog } from './planner';
+import { getFinishDefinition } from './registry';
 import type {
   CardPageModel,
   CardRenderModel,
@@ -102,7 +103,8 @@ export function buildCoverModel(
 export function buildCardRenderModel(record: CardRecord, assetUrls: Record<string, string> = {}): CardRenderModel {
   const { content } = record;
 
-  const catalogPlan = content.catalog.enabled ? planCatalog(content.catalog, content.textScale) : null;
+  const catalogVariant = getFinishDefinition(record.familyKey, record.finishKey).catalogVariant;
+  const catalogPlan = content.catalog.enabled ? planCatalog(content.catalog, content.textScale, catalogVariant) : null;
   const hasCatalog = Boolean(catalogPlan && catalogPlan.pages.length > 0);
 
   const coverCta = hasCatalog && catalogPlan?.coverTargetAnchor

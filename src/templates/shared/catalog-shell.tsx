@@ -34,10 +34,10 @@ function ItemRow({ item }: { item: CatalogRenderItem }) {
 }
 
 /**
- * Página de catálogo compartilhada. As alturas são fixas e batem com o planejador:
+ * Página de catálogo compartilhada. As alturas de página batem com o planejador:
  * cabeçalho 160 + respiro 24 + conteúdo 1536 + respiro 16 + rodapé 56 + margens.
- * Cada item tem nome (até 2 linhas) e descrição (até 5 linhas) à esquerda, preço + botão à direita;
- * a altura do item vem de --catalog-item-height conforme o preset de legibilidade.
+ * Cada item tem nome (até 2 linhas) e descrição (até 7 linhas) à esquerda, preço + botão à direita,
+ * e altura automática conforme o conteúdo real (o planejador estima item a item por variante e preset).
  */
 export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tokens: TemplateFinish }) {
   return (

@@ -1,16 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG_GRID, planCatalog } from '@/templates/planner';
-import { catalogGridFor } from '@/templates/layout-spec';
+import { CATALOG_GRID, estimateCatalogItemHeight, planCatalog } from '@/templates/planner';
 import { createCategory, createItem } from '@/features/cards/defaults';
-import type { Catalog } from '@/features/cards/schema';
+import type { Catalog, CatalogItem, TextScale } from '@/features/cards/schema';
+import type { CatalogVariant } from '@/templates/types';
 
-function catalogOf(spec: [name: string, count: number][]): Pick<Catalog, 'categories'> {
+const LONG_NAME = 'Item de exemplo bem comprido para o catálogo!';
+const LONG_DESCRIPTION =
+  'Feito com ingredientes selecionados e cuidado em cada detalhe pra você aproveitar o melhor do bairro, com opções pra todos e um atendimento que acolhe. Opção 01';
+
+function longItem(id: string): CatalogItem {
+  return createItem({ id, name: LONG_NAME, description: LONG_DESCRIPTION, priceCents: 9_999_999 });
+}
+
+function catalogOf(spec: [name: string, count: number][], long = false): Pick<Catalog, 'categories'> {
   return {
     categories: spec.map(([name, count], ci) =>
       createCategory({
         id: `cat-${ci + 1}`,
         name,
-        items: Array.from({ length: count }, (_, ii) => createItem({ id: `i-${ci + 1}-${ii + 1}`, name: `${name} ${ii + 1}` })),
+        items: Array.from({ length: count }, (_, ii) =>
+          long ? longItem(`i-${ci + 1}-${ii + 1}`) : createItem({ id: `i-${ci + 1}-${ii + 1}`, name: `${name} ${ii + 1}` }),
+        ),
       }),
     ),
   };
@@ -19,6 +29,47 @@ function catalogOf(spec: [name: string, count: number][]): Pick<Catalog, 'catego
 function itemIds(pages: ReturnType<typeof planCatalog>['pages']) {
   return pages.flatMap((page) => page.sections.flatMap((section) => section.items.map((item) => item.id)));
 }
+
+const VARIANTS: CatalogVariant[] = ['linen', 'cards', 'menu', 'bold'];
+const SCALES: TextScale[] = ['amplo', 'maior', 'maximo'];
+
+describe('estimateCatalogItemHeight', () => {
+  it('cresce com o tamanho do texto e com o preset, e itens de uma linha não têm sobra gigante', () => {
+    const short = createItem({ id: 'short', name: 'X-Burguer', description: 'Pão, blend e queijo.', priceCents: 3290 });
+    const long = longItem('long');
+    for (const variant of VARIANTS) {
+      const shortAmplo = estimateCatalogItemHeight(short, 'amplo', variant);
+      const longAmplo = estimateCatalogItemHeight(long, 'amplo', variant);
+      const longMaximo = estimateCatalogItemHeight(long, 'maximo', variant);
+      expect(longAmplo).toBeGreaterThan(shortAmplo);
+      expect(longMaximo).toBeGreaterThan(longAmplo);
+      // O cartão acompanha o conteúdo: nome curto + descrição curta ficam bem abaixo da antiga altura fixa (360/430/460).
+      expect(shortAmplo).toBeLessThan(200);
+      expect(shortAmplo).toBeGreaterThanOrEqual(60);
+    }
+    // O preset Máximo aumenta a fonte do catálogo (~12%).
+    expect(estimateCatalogItemHeight(long, 'maximo', 'linen')).toBeGreaterThanOrEqual(
+      estimateCatalogItemHeight(long, 'maior', 'linen'),
+    );
+    expect(estimateCatalogItemHeight(long, 'maior', 'linen')).toBeGreaterThan(
+      estimateCatalogItemHeight(long, 'amplo', 'linen'),
+    );
+  });
+
+  it('considera foto (mínimo de 88px), preço e variante', () => {
+    const bare = createItem({ id: 'bare', name: 'Item', description: '' });
+    const withPhoto = createItem({ id: 'photo', name: 'Item', description: '', photo: { path: 'a/b.webp', width: 700, height: 700 } });
+    const withPrice = createItem({ id: 'price', name: 'Item', description: '', priceCents: 9_999_999 });
+    for (const variant of VARIANTS) {
+      expect(estimateCatalogItemHeight(withPhoto, 'amplo', variant)).toBeGreaterThanOrEqual(88);
+      expect(estimateCatalogItemHeight(withPrice, 'amplo', variant)).toBeGreaterThan(estimateCatalogItemHeight(bare, 'amplo', variant));
+    }
+    // cards tem padding horizontal menor (coluna de texto mais estreita) e margem de 10px entre cartões.
+    expect(estimateCatalogItemHeight(longItem('l'), 'amplo', 'cards')).toBeGreaterThan(
+      estimateCatalogItemHeight(longItem('l'), 'amplo', 'linen'),
+    );
+  });
+});
 
 describe('planCatalog', () => {
   it('devolve plano vazio sem itens e ignora categorias vazias', () => {
@@ -54,8 +105,17 @@ describe('planCatalog', () => {
     expect(plan.hasIndex).toBe(false);
   });
 
+  it('itens curtos ocupam menos páginas que itens longos na mesma quantidade', () => {
+    const spec: [string, number][] = [['Lanches', 10], ['Bebidas', 6]];
+    const shortPlan = planCatalog(catalogOf(spec), 'amplo', 'cards');
+    const longPlan = planCatalog(catalogOf(spec, true), 'amplo', 'cards');
+    expect(shortPlan.pages.length).toBeLessThan(longPlan.pages.length);
+    expect(longPlan.pages.length).toBeGreaterThan(1);
+    expect(longPlan.hasIndex).toBe(true);
+  });
+
   it('duas categorias longas geram mais de uma página e sumário com âncoras', () => {
-    const plan = planCatalog(catalogOf([['Hambúrgueres', 5], ['Pizzas', 5], ['Bebidas', 4]]));
+    const plan = planCatalog(catalogOf([['Hambúrgueres', 5], ['Pizzas', 5], ['Bebidas', 4]], true));
     expect(plan.pages.length).toBeGreaterThan(1);
     expect(plan.hasIndex).toBe(true);
     expect(plan.coverTargetAnchor).toBe('catalog-index');
@@ -65,57 +125,63 @@ describe('planCatalog', () => {
   });
 
   it('uma categoria longa quebra em páginas com cabeçalho de continuação', () => {
-    const plan = planCatalog(catalogOf([['Serviços', 10]]));
-    expect(plan.pages.length).toBe(3);
-    expect(plan.pages[0].sections[0].items).toHaveLength(4);
-    expect(plan.pages[1].sections[0]).toMatchObject({ anchorId: null, continuation: true });
-    expect(plan.pages[1].sections[0].items).toHaveLength(4);
-    expect(plan.pages[2].sections[0]).toMatchObject({ anchorId: null, continuation: true });
-    expect(plan.pages[2].sections[0].items).toHaveLength(2);
+    const plan = planCatalog(catalogOf([['Serviços', 10]], true));
+    expect(plan.pages.length).toBeGreaterThan(1);
+    const sections = plan.pages.flatMap((page) => page.sections);
+    expect(sections[0]).toMatchObject({ anchorId: 'cat-cat-1', continuation: false });
+    expect(sections[0].items.length).toBeGreaterThan(0);
+    expect(sections[0].items.length).toBeLessThan(10);
+    for (const section of sections.slice(1)) {
+      expect(section).toMatchObject({ anchorId: null, continuation: true });
+    }
+    expect(itemIds(plan.pages)).toHaveLength(10);
     expect(plan.hasIndex).toBe(false);
     expect(plan.coverTargetAnchor).toBe('catalog-p-1');
   });
 
   it('não deixa cabeçalho de categoria órfão no fim da página', () => {
-    const plan = planCatalog(catalogOf([['A', 4], ['B', 2]]));
+    const plan = planCatalog(catalogOf([['A', 4], ['B', 2]], true));
     expect(plan.pages).toHaveLength(2);
     expect(plan.pages[0].sections.map((s) => s.name)).toEqual(['A']);
     expect(plan.pages[1].sections[0]).toMatchObject({ name: 'B', continuation: false, anchorId: 'cat-cat-2' });
   });
 
-  it('presets maiores aumentam a altura do item e reduzem quantos itens cabem por página', () => {
-    const amplo = planCatalog(catalogOf([['Unhas', 20]]), 'amplo');
-    const maior = planCatalog(catalogOf([['Unhas', 20]]), 'maior');
-    const maximo = planCatalog(catalogOf([['Unhas', 20]]), 'maximo');
+  it('presets maiores aumentam a altura estimada e reduzem quantos itens cabem por página', () => {
+    const spec: [string, number][] = [['Unhas', 20]];
+    const amplo = planCatalog(catalogOf(spec, true), 'amplo');
+    const maior = planCatalog(catalogOf(spec, true), 'maior');
+    const maximo = planCatalog(catalogOf(spec, true), 'maximo');
     const count = (plan: ReturnType<typeof planCatalog>) => plan.pages.reduce((total, page) => total + page.sections.reduce((sum, s) => sum + s.items.length, 0), 0);
     expect(count(amplo)).toBe(20);
     expect(count(maior)).toBe(20);
     expect(count(maximo)).toBe(20);
     expect(maximo.pages.length).toBeGreaterThanOrEqual(maior.pages.length);
     expect(maior.pages.length).toBeGreaterThanOrEqual(amplo.pages.length);
-    expect(catalogGridFor('amplo').itemHeight).toBe(CATALOG_GRID.itemHeight);
-    expect(catalogGridFor('maximo').itemHeight).toBeGreaterThan(CATALOG_GRID.itemHeight);
+    expect(estimateCatalogItemHeight(longItem('l'), 'maximo', 'linen')).toBeGreaterThan(
+      estimateCatalogItemHeight(longItem('l'), 'amplo', 'linen'),
+    );
   });
 
-  it('mantém todos os 40 itens em ordem, sem duplicar nem perder nenhum, e respeita o teto de páginas em todos os presets', () => {
+  it('mantém todos os 40 itens em ordem, sem duplicar nem perder nenhum, e respeita o teto de páginas em todos os presets e variantes', () => {
     const spec: [string, number][] = [['A', 8], ['B', 8], ['C', 8], ['D', 8], ['E', 4], ['F', 4]];
-    for (const scale of ['amplo', 'maior', 'maximo'] as const) {
-      const grid = catalogGridFor(scale);
-      const plan = planCatalog(catalogOf(spec), scale);
-      const ids = itemIds(plan.pages);
-      expect(ids).toHaveLength(40);
-      expect(new Set(ids).size).toBe(40);
-      const expected = catalogOf(spec).categories.flatMap((c) => c.items.map((i) => i.id));
-      expect(ids).toEqual(expected);
-      expect(plan.pages.length).toBeLessThanOrEqual(20 - 2);
-      for (const page of plan.pages) {
-        let used = 0;
-        for (const section of page.sections) {
-          used +=
-            (section.continuation ? grid.continuationHeaderHeight : grid.categoryHeaderHeight) +
-            section.items.length * grid.itemHeight;
+    const catalog = catalogOf(spec, true);
+    for (const scale of SCALES) {
+      for (const variant of VARIANTS) {
+        const plan = planCatalog(catalog, scale, variant);
+        const ids = itemIds(plan.pages);
+        expect(ids).toHaveLength(40);
+        expect(new Set(ids).size).toBe(40);
+        const expected = catalog.categories.flatMap((c) => c.items.map((i) => i.id));
+        expect(ids).toEqual(expected);
+        expect(plan.pages.length).toBeLessThanOrEqual(20 - 2);
+        for (const page of plan.pages) {
+          let used = 0;
+          for (const section of page.sections) {
+            used += section.continuation ? CATALOG_GRID.continuationHeaderHeight : CATALOG_GRID.categoryHeaderHeight;
+            for (const item of section.items) used += estimateCatalogItemHeight(item, scale, variant);
+          }
+          expect(used, `${variant}@${scale} página ${page.index}`).toBeLessThanOrEqual(CATALOG_GRID.contentHeight);
         }
-        expect(used).toBeLessThanOrEqual(grid.contentHeight);
       }
     }
   });

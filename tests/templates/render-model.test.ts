@@ -62,9 +62,10 @@ describe('buildCardRenderModel', () => {
     const record = buildSampleRecord('beauty', 'editorial', 'marfim');
     const model = buildCardRenderModel(record, SAMPLE_ASSET_URLS);
 
-    expect(model.totalPages).toBe(5);
-    expect(model.pages.map((page) => page.kind)).toEqual(['cover', 'index', 'catalog', 'catalog', 'catalog']);
-    expect(model.pages.map((page) => page.pageNumber)).toEqual([1, 2, 3, 4, 5]);
+    // Altura automática: itens curtos permitem duas categorias na 1ª página do catálogo (antes eram 3 páginas).
+    expect(model.totalPages).toBe(4);
+    expect(model.pages.map((page) => page.kind)).toEqual(['cover', 'index', 'catalog', 'catalog']);
+    expect(model.pages.map((page) => page.pageNumber)).toEqual([1, 2, 3, 4]);
     expect(model.cover.catalogCta).toEqual({ href: '#catalog-index', label: 'Ver serviços' });
     expect(model.cover.coverPhotoSrc).toBe('/samples/beauty-cover.jpg');
     expect(model.cover.actions.map((action) => action.type)).toEqual(['whatsapp', 'instagram', 'location']);
@@ -88,13 +89,16 @@ describe('buildCardRenderModel', () => {
     expect(firstItem.orderHref).toContain('https://wa.me/5511987654321?text=');
     expect(decodeURIComponent(firstItem.orderHref!)).toContain('Gostaria de agendar: Alongamento em gel (R$ 120,00).');
 
-    // Cílios abre a página 2; Combos fica na página 3 com âncora própria
+    // Altura automática: a página 1 comporta Unhas e Cílios inteiras e o 1º item de Combos;
+    // o 2º item de Combos continua na página 2 com cabeçalho de continuação.
+    expect(firstCatalog.sections.map((section) => section.name)).toEqual(['Unhas', 'Cílios & Sobrancelhas', 'Combos']);
+    expect(firstCatalog.sections[1].items).toHaveLength(3);
+    expect(firstCatalog.sections[1].anchorId).toBe('cat-beauty-cilios');
+    expect(firstCatalog.sections[2]).toMatchObject({ continuation: false, anchorId: 'cat-beauty-combos' });
+    expect(firstCatalog.sections[2].items).toHaveLength(1);
     const secondCatalog = model.catalogPages[1];
-    expect(secondCatalog.sections.map((section) => section.name)).toEqual(['Cílios & Sobrancelhas']);
-    expect(secondCatalog.sections[0].items).toHaveLength(3);
-    const thirdCatalog = model.catalogPages[2];
-    expect(thirdCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: false, anchorId: 'cat-beauty-combos' });
-    expect(thirdCatalog.sections[0].items).toHaveLength(2);
+    expect(secondCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: true, anchorId: null });
+    expect(secondCatalog.sections[0].items).toHaveLength(1);
   });
 
   it('o preset Máximo aumenta a altura dos itens e gera mais páginas que o Amplo', () => {

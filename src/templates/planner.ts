@@ -1,8 +1,9 @@
 import { anchorId } from '@/features/cards/format';
 import type { Catalog, CatalogItem, TextScale } from '@/features/cards/schema';
-import { catalogGridFor } from './layout-spec';
+import { CATALOG_GRID, estimateCatalogItemHeight } from './layout-spec';
+import type { CatalogVariant } from './types';
 
-export { CATALOG_GRID } from './layout-spec';
+export { CATALOG_GRID, estimateCatalogItemHeight } from './layout-spec';
 
 export interface PlannedSection {
   categoryId: string;
@@ -47,10 +48,16 @@ export const CATALOG_INDEX_ANCHOR = 'catalog-index';
 
 /**
  * Divide o catálogo em páginas sem cortar itens e sem deixar cabeçalho órfão.
+ * Cada item ocupa a altura estimada do seu próprio conteúdo (nome/descrição/preço/foto),
+ * então cartões curtos não desperdiçam espaço e textos longos continuam sem estouro.
  * Categorias sem itens são ignoradas. Função pura — sem React, sem DOM.
  */
-export function planCatalog(catalog: Pick<Catalog, 'categories'>, scale?: TextScale): CatalogPlan {
-  const grid = catalogGridFor(scale);
+export function planCatalog(
+  catalog: Pick<Catalog, 'categories'>,
+  scale?: TextScale,
+  variant: CatalogVariant = 'linen',
+): CatalogPlan {
+  const grid = CATALOG_GRID;
   const activeCategories = catalog.categories.filter((category) => category.items.length > 0);
   const pages: PlannedSection[][] = [];
   let current: PlannedSection[] = [];
@@ -64,17 +71,23 @@ export function planCatalog(catalog: Pick<Catalog, 'categories'>, scale?: TextSc
 
   for (const category of activeCategories) {
     const anchor = categoryAnchor(category.id);
+    const heights = category.items.map((item) => estimateCatalogItemHeight(item, scale, variant));
     let cursor = 0;
     while (cursor < category.items.length) {
       const isStart = cursor === 0;
       const headerHeight = isStart ? grid.categoryHeaderHeight : grid.continuationHeaderHeight;
       const remaining = grid.contentHeight - used;
-      if (remaining < headerHeight + grid.itemHeight) {
+      if (remaining < headerHeight + heights[cursor]) {
         flush();
         continue;
       }
       const spaceAfterHeader = grid.contentHeight - used - headerHeight;
-      const fit = Math.min(category.items.length - cursor, Math.floor(spaceAfterHeader / grid.itemHeight));
+      let fit = 0;
+      let blockHeight = 0;
+      while (cursor + fit < category.items.length && blockHeight + heights[cursor + fit] <= spaceAfterHeader) {
+        blockHeight += heights[cursor + fit];
+        fit++;
+      }
       const items = category.items.slice(cursor, cursor + fit);
       current.push({
         categoryId: category.id,
@@ -83,7 +96,7 @@ export function planCatalog(catalog: Pick<Catalog, 'categories'>, scale?: TextSc
         continuation: !isStart,
         items,
       });
-      used += headerHeight + fit * grid.itemHeight;
+      used += headerHeight + blockHeight;
       cursor += fit;
     }
   }
