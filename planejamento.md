@@ -68,7 +68,7 @@ Instruções completas de instalação, banco local/hospedado, Auth, Storage, SM
 - `a0469e6` **B — catálogo com altura real:** `.tp-item` com `height: auto` (cards/bold/menu/linen; padding enxuto; barras do bold acompanham o conteúdo; margem de 10px por cartão no cards); `estimateCatalogItemHeight` no planejador (texto, foto, preço, variante e preset, conservador); `planCatalog` pagina somando alturas reais; testes unitários e de layout (cartões curtos ≤220px; estresse 48×3 sem estouro, teto de 20 páginas).
 - `a6ee473` **C — foto contida + ajuste inline:** `overflow: hidden` no herói do Técnico (auditados os 12 wrappers; teste de zoom contido em 48 modelos); modal de capa só seleciona/baixa foto e fecha ao escolher; ajuste inline na aba Identidade com preview ao vivo no desktop e preview compacto do cartão no celular; E2E `editor-tweaks`/`upload` atualizados.
 - `86162cc` **D — logo preenchendo o quadro:** `object-fit: cover` + `width/height: 100%` + padding 0 nos quadros quadrados/redondos das 7 famílias, no medalhão do Editorial, no selo de sumário/catálogo, no thumbnail do editor e no topo da web; logo larga 600×200 no E2E de upload e teste nos 48 modelos (`?logo=1`).
-- **E — fechamento:** `npm run verify` 114 testes/15 arquivos; `npm run test:db` 18/18; `npm run build` ok; E2E completo 25 passando + 1 pulado (visual opcional); capturas, miniaturas e exemplos regenerados; README/RELATORIO/planejamento atualizados; commits enviados ao GitHub.
+- **E — fechamento:** `npm run verify` 115 testes/15 arquivos; `npm run test:db` 18/18; `npm run build` ok; E2E completo 28 passando + 1 pulado (visual opcional), após correções da revisão final (Apetite 1 coluna, estimativa em caixa alta/caps, cantos do Técnico, trava de upload no modal de capa e teto de herói com fixture minimal); capturas, miniaturas e exemplos regenerados; README/RELATORIO/planejamento atualizados; commits enviados ao GitHub.
 
 ---
 
@@ -135,7 +135,7 @@ npm run dev
 - Amostras: `/render-sample/<familia>/<acabamento>?fixture=stress&scale=amplo|maior|maximo` e `/web-sample/<familia>/<acabamento>`
 - Testes: `npm run verify`; `npm run test:db`; `npx playwright test` (Edge/Chrome + Supabase local); `CAPTURE_UI=1 npx playwright test e2e/visual.spec.ts`; `npm run build`.
 
-Última verificação registrada (22/12/2026): 114 testes unitários (15 arquivos), 18 de banco (3 arquivos), build ok, Playwright 25 passando + 1 pulado (visual opcional) contra o servidor local.
+Última verificação registrada (22/12/2026): 115 testes unitários (15 arquivos), 18 de banco (3 arquivos), build ok, Playwright 28 passando + 1 pulado (visual opcional) contra o servidor local.
 
 ---
 
