@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -18,8 +18,6 @@ export function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [armed, setArmed] = useState(false);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -28,20 +26,17 @@ export function Reveal({
       typeof IntersectionObserver === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      setVisible(true);
       return;
     }
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92) {
-      setVisible(true);
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
       return;
     }
-    setArmed(true);
+    el.classList.add('reveal-armed');
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setVisible(true);
+            el.classList.add('is-visible');
             observer.disconnect();
           }
         }
@@ -56,7 +51,7 @@ export function Reveal({
     <div
       ref={ref}
       data-reveal
-      className={cn('reveal', armed && 'reveal-armed', visible && 'is-visible', className)}
+      className={cn('reveal', className)}
       style={{ '--reveal-delay': `${delay}ms` } as CSSProperties}
     >
       {children}

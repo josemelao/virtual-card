@@ -44,18 +44,6 @@ export function RouteProgress() {
       }, 10000);
     }
 
-    function finish() {
-      if (!activeRef.current) return;
-      activeRef.current = false;
-      clearTimers();
-      setProgress(1);
-      setState('done');
-      hideRef.current = window.setTimeout(() => {
-        setState('idle');
-        setProgress(0);
-      }, 320);
-    }
-
     function onClick(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || isModifiedClick(event)) return;
       const target = event.target as Element | null;
