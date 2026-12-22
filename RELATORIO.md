@@ -278,3 +278,37 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 - **Importante — herói sem teto em Técnico, Urbano e Confiança:** adicionados `max-height` por família (900/1000/1150 px), fallback `margin-top: auto` + `padding-top` nos blocos inferiores e fixture `?fixture=minimal&scale=maximo` nos 48 modelos.
 
 **Minors adiados (registrados, fora do escopo do fix pass):** leve deslocamento de composição em Cristal/Rota ao crescer; referências históricas de rodadas antigas em RELATORIO/planejamento ainda citam a altura fixa 360/430/460 e o ajuste em modal; guarda `fit === 0` em `planCatalog` (inalcançável com os limites atuais).
+
+---
+
+## 13. Segunda rodada de feedback visual (22/12/2026)
+
+**Estado:** implementada, validada e documentada no commit desta rodada. Ajustes pedidos pelo usuário a partir de capturas do app real:
+
+### O que foi corrigido
+
+- **Pills de categoria cortando palavras (Apetite, Delicado, Bairro e Confiança):** causa raiz era o reset global `.pdf-page p { margin: 0; padding: 0 }` (especificidade 0,1,1) vencendo as classes `.f-apetite__category`, `.f-delicado__category`, `.f-bairro__category` e `.f-confianca__chip` (0,1,0), zerando o padding e fazendo as bordas arredondadas comerem as letras. Overrides com especificidade maior (`.pdf-page p.f-...`) restauraram: Apetite `6px 18px`; Delicado `6px 20px` + `margin-top: 8px`; Bairro `6px 20px`; Confiança `6px 18px`. O piso do herói do Delicado caiu de 340px para 314px para absorver o pill restaurado sem invadir a margem inferior no estresse@Máximo.
+- **Título do Urbano colado no herói:** a sombra `box-shadow: 10px 10px 0` avança 10px abaixo do herói; a identidade passou de `margin-top: 14px` para `24px`, garantindo folga visual real para “LANCHONETE ZÉ”.
+- **Espaço entre preço e botão “Pedir/Agendar”:** `.tp-item__side` (e o override de `cards`) passou de `gap: 8px` para `12px`; o `CTA_GAP` do estimador acompanhou (12px).
+- **Aproveitamento do espaço do catálogo (menos vão/mais itens por página):** a estimativa do planejador foi recalibrada para ficar mais próxima do render real sem perder a garantia de não cortar:
+  - `estimateCatalogItemHeight` agora recebe contexto opcional (`headingFont`, `bodyFont`, `verb`) e usa uma tabela de larguras médias conservadoras medidas nas fontes reais do catálogo (Manrope/Sora/Plus Jakarta Sans no corpo; Baloo 2/Fraunces/Manrope/Sora/Fredoka/Playfair Display/DM Serif Display/Barlow Condensed/Bebas Neue nos títulos), com detecção de caixa alta vs. mista;
+  - a coluna lateral deixou de reservar 260px fixos: é calculada a partir do preço formatado + largura do CTA (“Pedir”/“Agendar” conforme o verbo), limitada a 260px, liberando largura para o texto em preços curtos;
+  - `render-model.ts` passa as fontes do acabamento (`getFinishDefinition`) ao `planCatalog`; o nome aceita até 3 linhas e a descrição até **8 linhas** (`tp-clamp-8`, novo clamp no CSS) para cobrir 160 caracteres em caixa alta com Sora sem corte;
+  - a fixture `?fixture=caps&scale=maximo` passou a usar 24 itens (4 categorias × 6) com descrição de 160 caracteres em caixa alta (pior caso); 40 itens nesse extremo ultrapassariam o teto de 20 páginas;
+  - resultado prático: nos exemplos de catálogo em Máximo (ex.: Apetite cards e Editorial linho), a primeira página passou a comportar mais itens (ex.: 7 itens em vez de 5) com cartões de altura real; a sobra pequena em fronteiras de página permanece conservadora (nunca corta).
+
+### Evidências desta rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + unitários) | ✅ 15 arquivos, **118 testes** (+4: fonte/caixa, preço/largura lateral, 160 caps) |
+| `npm run test:db` (RLS, Storage, publicações) | ✅ 3 arquivos, **18 testes** |
+| `npm run build` | ✅ compilado sem erros |
+| `npx playwright test` (suíte completa) | ✅ **29 passando + 1 pulado** (visual opcional) |
+| Layout — pills de categoria + título do Urbano | ✅ 48 modelos (pills com padding ≥24px, sem corte; folga do título ≥22px) |
+| Layout — conteúdo curto (Máximo) | ✅ 48/48, cartões ≤220px e espaço preço→botão ≥12px |
+| Layout — estresse (48 × Amplo/Maior/Máximo) | ✅ 48 × 3 sem estouro/corte (inclui Delicado@Máximo com rodapé em 1880) |
+| Layout — caixa alta 160 chars (24 itens, 48 modelos) | ✅ 48/48 sem corte (clamp 8) nem subestimativa/estouro |
+| Layout — mínimo, crop, logo, Apetite 1 coluna | ✅ todos verdes |
+| E2E editor/upload/web-card/web-layout/PDF 48/48 | ✅ 29 passando + 1 pulado |
+| Artefatos | ✅ capturas (25), miniaturas (48), exemplos e docs regenerados |
