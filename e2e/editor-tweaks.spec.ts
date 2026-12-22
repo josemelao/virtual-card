@@ -127,29 +127,29 @@ test.describe('Editor — ajustes de identidade, prévia e banco de imagens', ()
     await page.getByRole('radio', { name: 'Amplo', exact: true }).click();
     await expect(page.locator('.pdf-preview-scaler [data-text-scale]').first()).toHaveAttribute('data-text-scale', 'amplo');
 
-    // Banco de fotos gratuitas em modal: aplica uma capa sem upload manual.
+    // Banco de fotos gratuitas em modal: escolhe a foto, o modal fecha e o ajuste fica inline na Identidade.
     await page.getByRole('button', { name: 'Escolher foto', exact: true }).click();
     const coverDialog = page.getByRole('dialog');
     await expect(coverDialog.getByRole('heading', { name: 'Foto de capa' })).toBeVisible();
-    await expect(coverDialog.getByRole('tab', { name: 'Ajustar', exact: true })).toBeDisabled();
+    await expect(coverDialog.getByRole('tab', { name: 'Ajustar', exact: true })).toHaveCount(0);
     await coverDialog.getByRole('button', { name: 'Usar foto gratuita Alimentação' }).click();
-    await expect(coverDialog.getByRole('tab', { name: 'Ajustar' })).toHaveAttribute('aria-selected', 'true');
+    await expect(coverDialog).toHaveCount(0);
     const coverPreview = page.locator('.pdf-preview-scaler [data-cover-photo]').first();
     await expect(coverPreview).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/card-assets\//);
 
-    // Ajuste de foco (teclado) e zoom da foto de capa refletem na prévia.
-    const adjust = coverDialog.locator('[data-cover-adjust]');
+    // Ajuste inline (sem modal): foco pelo teclado e zoom refletem ao vivo na prévia ao lado.
+    const adjust = page.locator('#editor-panel [data-cover-adjust]');
+    await expect(adjust).toBeVisible();
+    await expect(page.locator('[data-compact-preview]')).toBeHidden();
     await adjust.focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await expect(coverPreview).toHaveAttribute('style', /object-position: 56% 50%/);
-    const range = coverDialog.locator('#cover-zoom');
+    const range = page.locator('#editor-panel #cover-zoom');
     await range.focus();
     for (let index = 0; index < 10; index++) await range.press('ArrowRight');
     await expect(range).toHaveValue('1.5');
     await expect(coverPreview).toHaveAttribute('style', /scale\(1\.5\)/);
-    await coverDialog.getByRole('button', { name: 'Concluir', exact: true }).click();
-    await expect(coverDialog).toHaveCount(0);
     await expect(page.getByAltText('Prévia de enviar foto de capa')).toBeVisible();
     await waitSaved(page);
 
@@ -162,9 +162,22 @@ test.describe('Editor — ajustes de identidade, prévia e banco de imagens', ()
     await expect(reloadedCover).toHaveAttribute('style', /object-position: 56% 50%/);
     await expect(reloadedCover).toHaveAttribute('style', /scale\(1\.5\)/);
     await expect(page.locator('.pdf-preview-scaler .f-apetite__script')).toHaveText('Feito no capricho da Vila');
+    await expect(page.locator('#editor-panel [data-cover-adjust]')).toBeVisible();
+
+    // Em tela menor, o ajuste inline mostra um preview compacto do cartão acima dos controles, sincronizado.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const compactPreview = page.locator('[data-compact-preview]');
+    await expect(compactPreview).toBeVisible();
+    const compactCover = compactPreview.locator('[data-cover-photo]');
+    await expect(compactCover).toHaveAttribute('style', /object-position: 56% 50%/);
+    await expect(compactCover).toHaveAttribute('style', /scale\(1\.5\)/);
+    await page.locator('#editor-panel [data-cover-adjust]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(compactCover).toHaveAttribute('style', /object-position: 53% 50%/);
+    await page.keyboard.press('ArrowRight');
+    await expect(compactCover).toHaveAttribute('style', /object-position: 56% 50%/);
 
     // Em tela menor, o botão "Prévia" fica rotulado e abre a prévia em tela cheia com zoom.
-    await page.setViewportSize({ width: 390, height: 844 });
     const previewButton = page.getByRole('button', { name: 'Ver Prévia do cartão' });
     await expect(previewButton).toBeVisible();
     await expect(previewButton).toContainText('Prévia');

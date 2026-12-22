@@ -8,16 +8,22 @@ import { Textarea } from '@/components/ui/textarea';
 import type { AssetRef, CardContent } from '@/features/cards/schema';
 import { LIMITS } from '@/features/cards/schema';
 import { Field, PanelIntro } from '@/features/editor/fields';
+import { CoverPhotoAdjuster } from '@/features/editor/cover-photo-adjuster';
 import { CoverPhotoDialog, uploadCardImageFile } from '@/features/editor/photo-dialog';
+import { ScaledPage } from '@/features/preview/scaled-page';
 import { cn } from '@/lib/utils';
+import { RenderPage } from '@/templates/card-document';
 import { defaultSignatureFor } from '@/templates/signatures';
-import { TEXT_SCALE_OPTIONS } from '@/templates/text-scale';
+import { TEXT_SCALE_OPTIONS, textScaleCssVars } from '@/templates/text-scale';
+import type { CardRenderModel, FamilyDefinition } from '@/templates/types';
 
 export type UpdateContent = (updater: (content: CardContent) => CardContent) => void;
 
 export function IdentityPanel({
   cardId,
   familyKey,
+  family,
+  model,
   content,
   assetUrls,
   update,
@@ -25,6 +31,8 @@ export function IdentityPanel({
 }: {
   cardId: string;
   familyKey: string;
+  family: FamilyDefinition;
+  model: CardRenderModel;
   content: CardContent;
   assetUrls: Record<string, string>;
   update: UpdateContent;
@@ -284,6 +292,31 @@ export function IdentityPanel({
               </div>
             </div>
           </div>
+
+          {coverUrl ? (
+            <div className="mt-3.5 border-t border-line pt-3.5" data-cover-adjust-section>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h4 className="text-[13px] font-semibold text-ink">Ajustar foto de capa</h4>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-muted">
+                    Arraste (ou use as setas do teclado) para escolher o ponto focal e o zoom. O cartão atualiza ao vivo.
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-paper px-2 py-0.5 text-[10.5px] font-semibold text-muted">Ao vivo</span>
+              </div>
+              <div
+                data-compact-preview
+                className="mt-3 h-[230px] w-full overflow-hidden rounded-2xl border border-line bg-paper/60 lg:hidden"
+              >
+                <ScaledPage fit="contain" className="h-full w-full">
+                  <div style={textScaleCssVars(model.textScale)}>
+                    <RenderPage family={family} model={model} page={model.pages[0]} />
+                  </div>
+                </ScaledPage>
+              </div>
+              <CoverPhotoAdjuster content={content} url={coverUrl} update={update} className="mt-3" />
+            </div>
+          ) : null}
         </section>
       </div>
 
@@ -292,9 +325,7 @@ export function IdentityPanel({
           open={coverDialogOpen}
           onOpenChange={setCoverDialogOpen}
           cardId={cardId}
-          content={content}
           currentUrl={coverUrl}
-          update={update}
           onPicked={handleAsset('coverPhoto')}
           onRemove={() => handleAsset('coverPhoto')(null)}
         />

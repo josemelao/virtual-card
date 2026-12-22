@@ -3831,6 +3831,7 @@
   height: auto;
   min-height: 330px;
   margin-top: 12px;
+  overflow: hidden;
 }
 .f-tecnico__bottom {
   margin-top: 12px;

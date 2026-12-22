@@ -467,6 +467,8 @@ export function EditorApp({
               <IdentityPanel
                 cardId={doc.id}
                 familyKey={family.key}
+                family={family}
+                model={model}
                 content={doc.content}
                 assetUrls={assetUrls}
                 update={update}

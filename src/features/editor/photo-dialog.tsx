@@ -9,11 +9,9 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { AssetRef, CardContent } from '@/features/cards/schema';
+import type { AssetRef } from '@/features/cards/schema';
 import { stockPhotosFor, STOCK_THEMES, type StockTheme, type StockUsage } from '@/features/cards/stock';
 import { cn } from '@/lib/utils';
-import { CoverPhotoAdjuster } from './cover-photo-adjuster';
-import type { UpdateContent } from './panels/identity-panel';
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -156,27 +154,25 @@ export function StockGallery({
   );
 }
 
-/** Modal de foto de capa: abas Ajustar (arrasto/zoom) e Banco gratuito + envio do dispositivo. */
+/**
+ * Modal de seleção da foto de capa: banco gratuito em grade + envio do dispositivo.
+ * O ajuste de foco/zoom fica inline na aba Identidade (com preview ao vivo), não aqui.
+ */
 export function CoverPhotoDialog({
   open,
   onOpenChange,
   cardId,
-  content,
   currentUrl,
-  update,
   onPicked,
   onRemove,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   cardId: string;
-  content: CardContent;
   currentUrl: string | null;
-  update: UpdateContent;
   onPicked: (next: { ref: AssetRef; url: string }) => void;
   onRemove: () => void;
 }) {
-  const [tab, setTab] = useState<'adjust' | 'stock'>(currentUrl ? 'adjust' : 'stock');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -192,7 +188,7 @@ export function CoverPhotoDialog({
       return;
     }
     onPicked({ ref: result.ref, url: result.url });
-    setTab('adjust');
+    onOpenChange(false);
   }
 
   return (
@@ -209,75 +205,35 @@ export function CoverPhotoDialog({
         </div>
         <DialogTitle className="mt-3 pr-8">Foto de capa</DialogTitle>
         <DialogDescription>
-          Use uma foto gratuita, envie do dispositivo e arraste para ajustar o enquadramento no cartão.
+          Escolha uma foto gratuita ou envie uma do dispositivo. Ao escolher, o modal fecha e você ajusta o
+          enquadramento na aba Identidade vendo o cartão ao vivo.
         </DialogDescription>
 
-        <div role="tablist" aria-label="Opções da foto de capa" className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-paper p-1">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'adjust'}
-            disabled={!currentUrl || uploading}
-            onClick={() => setTab('adjust')}
-            className={cn(
-              'h-9 rounded-lg text-[12.5px] font-bold transition disabled:opacity-40',
-              tab === 'adjust' ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink',
-            )}
-          >
-            Ajustar
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'stock'}
-            disabled={uploading}
-            onClick={() => setTab('stock')}
-            className={cn(
-              'h-9 rounded-lg text-[12.5px] font-bold transition disabled:opacity-40',
-              tab === 'stock' ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink',
-            )}
-          >
-            Banco gratuito
-          </button>
-        </div>
-
-        {tab === 'adjust' ? (
-          currentUrl ? (
-            <div className="mt-4">
-              <CoverPhotoAdjuster content={content} url={currentUrl} update={update} />
-            </div>
-          ) : (
-            <p className="mt-4 rounded-2xl border border-dashed border-line px-4 py-8 text-center text-[13px] text-muted">
-              Escolha uma foto no banco gratuito ou envie uma do dispositivo para começar o ajuste.
-            </p>
-          )
-        ) : (
-          <div className="mt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="secondary" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
-                {uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Upload aria-hidden="true" />}
-                {uploading ? 'Enviando…' : 'Enviar do dispositivo'}
-              </Button>
-              <span className="text-[11.5px] text-muted">JPG, PNG ou WebP · até 5 MB</span>
-            </div>
-            {error ? (
-              <p role="alert" className="mt-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2 text-[12px] font-medium text-danger">
-                {error}
-              </p>
-            ) : null}
-            <div className="mt-3 max-h-[42dvh] overflow-y-auto pr-1">
-              <StockGallery
-                cardId={cardId}
-                usage="cover"
-                onPicked={(next) => {
-                  onPicked(next);
-                  setError(null);
-                  setTab('adjust');
-                }}
-              />
-            </div>
+        <div className="mt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
+              {uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Upload aria-hidden="true" />}
+              {uploading ? 'Enviando…' : 'Enviar do dispositivo'}
+            </Button>
+            <span className="text-[11.5px] text-muted">JPG, PNG ou WebP · até 5 MB</span>
           </div>
-        )}
+          {error ? (
+            <p role="alert" className="mt-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2 text-[12px] font-medium text-danger">
+              {error}
+            </p>
+          ) : null}
+          <div className="mt-3 max-h-[46dvh] overflow-y-auto pr-1">
+            <StockGallery
+              cardId={cardId}
+              usage="cover"
+              onPicked={(next) => {
+                onPicked(next);
+                setError(null);
+                onOpenChange(false);
+              }}
+            />
+          </div>
+        </div>
 
         <input
           ref={fileRef}
@@ -311,7 +267,7 @@ export function CoverPhotoDialog({
             <span />
           )}
           <Button type="button" size="md" onClick={() => onOpenChange(false)}>
-            Concluir
+            Fechar
           </Button>
         </div>
       </DialogContent>
