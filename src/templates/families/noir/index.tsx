@@ -133,9 +133,10 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
           <span className="f-noir__toplabel">Cartão digital</span>
         </header>
 
-        <div className="f-noir__hero">
-          <div className="f-noir__ring" aria-hidden="true" />
-          <div className="f-noir__oval">
+        <div className="f-noir__hero" data-cover-hero>
+          <div className="f-noir__figure">
+            <div className="f-noir__ring" aria-hidden="true" />
+            <div className="f-noir__oval">
             {cover.coverPhotoSrc ? (
               <img className="f-noir__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
@@ -143,10 +144,11 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
                 <span>{cover.monogram}</span>
               </div>
             )}
+            </div>
           </div>
         </div>
 
-        <div className="f-noir__identity">
+        <div className="f-noir__identity" data-cover-identity>
           {cover.categoryLabel ? <p className="f-noir__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-noir__name tp-clamp-2">{cover.businessName}</h1>
           <div className="f-noir__ornament" aria-hidden="true">
@@ -157,7 +159,7 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
           {cover.description ? <p className="f-noir__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-noir__bottom">
+        <div className="f-noir__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-noir__actions">
               {cover.actions.map((action, index) => (

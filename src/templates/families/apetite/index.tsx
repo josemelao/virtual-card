@@ -128,7 +128,7 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
   }
   return (
     <PageFrame id="capa" className={`f-page f-apetite tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
-      <div className="f-apetite__hero">
+      <div className="f-apetite__hero" data-cover-hero>
         {cover.coverPhotoSrc ? (
           <img className="f-apetite__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
         ) : (
@@ -154,14 +154,14 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
       </div>
 
       <div className="f-apetite__body">
-        <div className="f-apetite__identity">
+        <div className="f-apetite__identity" data-cover-identity>
           {cover.categoryLabel ? <p className="f-apetite__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-apetite__name tp-clamp-2">{cover.businessName}</h1>
           {cover.description ? <p className="f-apetite__desc tp-desc">{cover.description}</p> : null}
           {signature ? <p className="f-apetite__script tp-clamp-1">{signature}</p> : null}
         </div>
 
-        <div className="f-apetite__bottom">
+        <div className="f-apetite__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className={`f-apetite__actions${columns === 1 ? ' f-apetite__actions--single' : ''}`}>
               {cover.actions.map((action, index) => (

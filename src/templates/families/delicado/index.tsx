@@ -142,9 +142,10 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
           <span className="f-delicado__topdot" aria-hidden="true" />
         </header>
 
-        <div className="f-delicado__hero">
-          <div className="f-delicado__blobback" aria-hidden="true" />
-          <div className="f-delicado__photo">
+        <div className="f-delicado__hero" data-cover-hero>
+          <div className="f-delicado__figure">
+            <div className="f-delicado__blobback" aria-hidden="true" />
+            <div className="f-delicado__photo">
             {cover.coverPhotoSrc ? (
               <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
@@ -152,16 +153,17 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
                 <span>{cover.monogram}</span>
               </div>
             )}
+            </div>
           </div>
         </div>
 
-        <div className="f-delicado__identity">
+        <div className="f-delicado__identity" data-cover-identity>
           <h1 className="f-delicado__name tp-clamp-2">{cover.businessName}</h1>
           {cover.categoryLabel ? <p className="f-delicado__category">{cover.categoryLabel}</p> : null}
           {cover.description ? <p className="f-delicado__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-delicado__bottom">
+        <div className="f-delicado__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-delicado__actions">
               {cover.actions.map((action, index) => (

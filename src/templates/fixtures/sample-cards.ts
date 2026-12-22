@@ -483,6 +483,95 @@ export function buildStressRecord(segment: Segment = 'beauty', familyKey = 'edit
   };
 }
 
+/**
+ * Cartão curto no espírito do uso real: descrição de uma linha, informações curtas,
+ * 4 botões + botão do catálogo (5 no total) e um catálogo enxuto (2 categorias).
+ * Serve para conferir que a capa ocupa o espaço sem vão entre identidade e ações.
+ */
+export function buildShortContent(segment: Segment = 'food'): CardContent {
+  const content = buildSampleContent(segmentUniverse(segment));
+  content.businessName = 'Lanchonete do Gordão';
+  content.categoryLabel = 'Lanchonete';
+  content.description = 'Lanches artesanais feitos na hora, com ingredientes fresquinhos do bairro.';
+  content.signature = null;
+  content.logo = SAMPLES.beautyMakeup.ref;
+  content.coverPhoto = segment === 'food' ? SAMPLES.foodCover.ref : SAMPLES.beautyCover.ref;
+  content.hours = 'Seg a sáb · 18h às 23h';
+  content.address = 'Rua do Bairro, 100 · Centro';
+  content.notes = 'Delivery e retirada no balcão';
+  content.actions = withActions({
+    whatsapp: { label: 'Pedir no WhatsApp', value: '(11) 98765-4321' },
+    instagram: { label: 'Ver Instagram', value: '@lanchonetedogordao' },
+    location: { label: 'Como chegar' },
+    custom: { label: 'Cardápio em PDF', value: 'www.lanchonetedogordao.com.br/menu' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Cardápio',
+    verb: 'pedir',
+    categories: [
+      createCategory({
+        id: 'short-lanches',
+        name: 'Lanches',
+        items: [
+          createItem({
+            id: 'short-1',
+            name: 'X-Burguer do Gordão',
+            description: 'Pão brioche, dois blends de 150g, queijo cheddar e molho da casa.',
+            priceCents: 3290,
+            photo: SAMPLES.foodBurger.ref,
+          }),
+          createItem({
+            id: 'short-2',
+            name: 'X-Salada',
+            description: 'Blend de 150g, queijo, alface, tomate e maionese verde.',
+            priceCents: 2890,
+          }),
+          createItem({
+            id: 'short-3',
+            name: 'Misto quente',
+            description: 'Presunto e queijo na chapa.',
+            priceCents: 1490,
+          }),
+        ],
+      }),
+      createCategory({
+        id: 'short-bebidas',
+        name: 'Bebidas',
+        items: [
+          createItem({
+            id: 'short-4',
+            name: 'Refrigerante lata',
+            description: 'Coca-Cola, Guaraná ou Fanta laranja.',
+            priceCents: 690,
+          }),
+          createItem({
+            id: 'short-5',
+            name: 'Suco de laranja',
+            description: 'Feito na hora, 400 ml.',
+            priceCents: 1290,
+          }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildShortRecord(segment: Segment = 'food', familyKey = 'apetite', finishKey = 'brasa'): CardRecord {
+  const now = new Date().toISOString();
+  return {
+    id: 'short-card',
+    userId: 'sample',
+    segment,
+    familyKey,
+    finishKey,
+    content: buildShortContent(segment),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export function segmentUniverse(segment: Segment): Universe {
   return segment === 'food' ? 'food' : segment === 'services' ? 'services' : 'beauty';
 }

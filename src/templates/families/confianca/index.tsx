@@ -121,7 +121,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
   const hasPhoto = Boolean(cover.coverPhotoSrc);
   return (
     <PageFrame id="capa" className={`f-page f-confianca tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
-      <div className="f-confianca__hero">
+      <div className="f-confianca__hero" data-cover-hero>
         <div className="f-confianca__stripes" aria-hidden="true" />
         <header className="f-confianca__top">
           <div className="f-confianca__brand">
@@ -152,7 +152,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
       </div>
 
       <div className={`f-confianca__body${hasPhoto ? '' : ' is-nophoto'}`}>
-        <div className="f-confianca__identity">
+        <div className="f-confianca__identity" data-cover-identity>
           {cover.categoryLabel ? (
             <p className="f-confianca__chip">
               <ShieldCheck aria-hidden="true" />
@@ -163,7 +163,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
           {cover.description ? <p className="f-confianca__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-confianca__bottom">
+        <div className="f-confianca__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-confianca__actions">
               {cover.actions.map((action, index) => (

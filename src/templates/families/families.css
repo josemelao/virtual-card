@@ -3628,3 +3628,319 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* ==========================================================================
+   Capas fluidas — rodada de feedback visual
+   O herói flexível absorve a sobra; identidade e ações descem juntos. No
+   conteúdo máximo o herói volta ao tamanho mínimo original (sem regressão).
+   As formas crescem proporcionalmente até um teto (max-height da figura).
+   ========================================================================== */
+
+/* Noir — oval */
+.f-noir__hero {
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 318px;
+  margin: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-noir__figure {
+  position: relative;
+  height: 100%;
+  max-height: 640px;
+  aspect-ratio: 300 / 330;
+  max-width: 100%;
+  flex: none;
+}
+.f-noir__ring {
+  left: 0;
+  top: 3%;
+  width: 94%;
+  height: 94%;
+}
+.f-noir__oval {
+  left: 50%;
+  top: 0;
+  width: 92%;
+  height: 94%;
+}
+.f-noir__bottom {
+  margin-top: 14px;
+}
+
+/* Delicado — orgânico */
+.f-delicado__hero {
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 340px;
+  margin: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-delicado__figure {
+  position: relative;
+  height: 100%;
+  max-height: 640px;
+  aspect-ratio: 1;
+  max-width: 100%;
+  flex: none;
+}
+.f-delicado__blobback {
+  left: 2%;
+  top: 3%;
+  width: 97%;
+  height: 94%;
+}
+.f-delicado__photo {
+  width: 99%;
+  height: 96%;
+}
+.f-delicado__bottom {
+  margin-top: 12px;
+}
+
+/* Cristal — recorte */
+.f-cristal__hero {
+  flex: 1 0 0;
+  min-height: 310px;
+  margin: 12px -64px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-cristal__figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 620px;
+  flex: none;
+}
+.f-cristal__block {
+  width: 58%;
+  height: 100%;
+}
+.f-cristal__photo {
+  width: 52%;
+  height: calc(100% - 40px);
+  top: 14px;
+}
+.f-cristal__bottom {
+  margin-top: 14px;
+}
+
+/* Confiança — faixa */
+.f-confianca__hero {
+  flex: 1 0 0;
+  min-height: 330px;
+}
+.f-confianca__photo {
+  width: auto;
+  height: 62%;
+  min-height: 226px;
+  max-height: 420px;
+  aspect-ratio: 1;
+}
+.f-confianca__body {
+  flex: none;
+}
+.f-confianca__bottom {
+  margin-top: 14px;
+}
+
+/* Rota — formas inclinadas */
+.f-rota__hero {
+  flex: 1 0 0;
+  min-height: 296px;
+  margin: 12px -64px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-rota__figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 600px;
+  flex: none;
+}
+.f-rota__slash {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 260 / 296;
+}
+.f-rota__stripe {
+  right: -15.7%;
+  top: 21.6%;
+  width: 57.4%;
+  height: 79.7%;
+}
+.f-rota__photoBack {
+  right: 6.5%;
+  top: 13.5%;
+  width: 41%;
+  height: 81%;
+}
+.f-rota__photo {
+  right: 5.5%;
+  top: 9%;
+  width: 41%;
+  height: 81%;
+}
+.f-rota__bottom {
+  margin-top: 12px;
+}
+
+/* Bairro — círculo */
+.f-bairro__hero {
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 312px;
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-bairro__figure {
+  position: relative;
+  height: 100%;
+  max-height: 620px;
+  aspect-ratio: 1;
+  max-width: 100%;
+  flex: none;
+}
+.f-bairro__photoShadow {
+  left: 3.2%;
+  top: 3.2%;
+  width: 94.2%;
+  height: 94.2%;
+}
+.f-bairro__photo {
+  width: 94.2%;
+  height: 94.2%;
+}
+.f-bairro__bottom {
+  margin-top: 14px;
+}
+
+/* Técnico — retângulo */
+.f-tecnico__hero {
+  flex: 1 0 0;
+  height: auto;
+  min-height: 330px;
+  margin-top: 12px;
+}
+.f-tecnico__bottom {
+  margin-top: 12px;
+}
+
+/* Apetite — foto em fluxo (flexível) */
+.f-apetite.f-page,
+.pdf-page.f-apetite {
+  display: flex;
+  flex-direction: column;
+}
+.f-apetite__hero {
+  position: relative;
+  flex: 1 0 0;
+  height: auto;
+  min-height: 420px;
+  max-height: 1400px;
+}
+.f-apetite__body {
+  flex: none;
+  height: auto;
+  padding: 0 64px 40px;
+}
+.f-apetite__identity {
+  margin-top: 8px;
+}
+.f-apetite__bottom {
+  margin-top: 14px;
+}
+
+/* Urbano — retângulo com sombra */
+.f-urbano__hero {
+  flex: 1 0 0;
+  height: auto;
+  min-height: 320px;
+  margin-top: 14px;
+}
+.f-urbano__bottom {
+  margin-top: 14px;
+}
+
+/* Café — polaroid */
+.f-cafe__hero {
+  flex: 1 0 0;
+  min-height: 334px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-cafe__figure {
+  position: relative;
+  height: 100%;
+  max-height: 520px;
+  aspect-ratio: 560 / 330;
+  max-width: 100%;
+  flex: none;
+}
+.f-cafe__polaroidBack {
+  left: 50%;
+  top: 1.5%;
+  width: 100%;
+  height: 94%;
+}
+.f-cafe__polaroid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 0;
+}
+.f-cafe__photo {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.f-cafe__caption {
+  flex: none;
+  height: 52px;
+}
+.f-cafe__bottom {
+  margin-top: 10px;
+}
+
+/* Forno — círculo */
+.f-forno__hero {
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 292px;
+  margin: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-forno__figure {
+  position: relative;
+  height: 100%;
+  max-height: 600px;
+  aspect-ratio: 1;
+  max-width: 100%;
+  flex: none;
+}
+.f-forno__circle {
+  width: 93.15%;
+  height: 93.15%;
+}
+.f-forno__bottom {
+  margin-top: 10px;
+}
+

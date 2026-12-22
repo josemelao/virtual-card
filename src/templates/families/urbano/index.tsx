@@ -137,7 +137,7 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-urbano__hero">
+        <div className="f-urbano__hero" data-cover-hero>
           {cover.coverPhotoSrc ? (
             <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
           ) : (
@@ -148,12 +148,12 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
           <span className="f-urbano__tag">{cover.categoryLabel || 'Cardápio digital'}</span>
         </div>
 
-        <div className="f-urbano__identity">
+        <div className="f-urbano__identity" data-cover-identity>
           <h1 className="f-urbano__name tp-clamp-2">{cover.businessName}</h1>
           {cover.description ? <p className="f-urbano__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-urbano__bottom">
+        <div className="f-urbano__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-urbano__actions">
               {cover.actions.map((action, index) => (

@@ -136,7 +136,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-tecnico__hero">
+        <div className="f-tecnico__hero" data-cover-hero>
           <i className="f-tecnico__corner f-tecnico__corner--tl" aria-hidden="true" />
           <i className="f-tecnico__corner f-tecnico__corner--tr" aria-hidden="true" />
           <i className="f-tecnico__corner f-tecnico__corner--bl" aria-hidden="true" />
@@ -154,7 +154,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </div>
 
-        <div className="f-tecnico__identity">
+        <div className="f-tecnico__identity" data-cover-identity>
           {cover.categoryLabel ? (
             <p className="f-tecnico__category">
               <span className="f-tecnico__catnum" aria-hidden="true">
@@ -167,7 +167,7 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
           {cover.description ? <p className="f-tecnico__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-tecnico__bottom">
+        <div className="f-tecnico__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-tecnico__actions">
               {cover.actions.map((action, index) => (

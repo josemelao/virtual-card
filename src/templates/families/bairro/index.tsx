@@ -140,9 +140,10 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-bairro__hero">
-          <div className="f-bairro__photoShadow" aria-hidden="true" />
-          <div className="f-bairro__photo">
+        <div className="f-bairro__hero" data-cover-hero>
+          <div className="f-bairro__figure">
+            <div className="f-bairro__photoShadow" aria-hidden="true" />
+            <div className="f-bairro__photo">
             {cover.coverPhotoSrc ? (
               <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
@@ -150,16 +151,17 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
                 <span>{cover.monogram}</span>
               </div>
             )}
+            </div>
           </div>
         </div>
 
-        <div className="f-bairro__identity">
+        <div className="f-bairro__identity" data-cover-identity>
           {cover.categoryLabel ? <p className="f-bairro__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-bairro__name tp-clamp-2">{cover.businessName}</h1>
           {cover.description ? <p className="f-bairro__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-bairro__bottom">
+        <div className="f-bairro__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-bairro__actions">
               {cover.actions.map((action, index) => (

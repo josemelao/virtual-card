@@ -139,9 +139,10 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-forno__hero">
-          <div className="f-forno__dashring" aria-hidden="true" />
-          <div className="f-forno__circle">
+        <div className="f-forno__hero" data-cover-hero>
+          <div className="f-forno__figure">
+            <div className="f-forno__dashring" aria-hidden="true" />
+            <div className="f-forno__circle">
             {cover.coverPhotoSrc ? (
               <img src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
             ) : (
@@ -150,12 +151,13 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
               </div>
             )}
           </div>
-          <span className="f-forno__seal" aria-hidden="true">
-            <Flame />
-          </span>
+            <span className="f-forno__seal" aria-hidden="true">
+              <Flame />
+            </span>
+          </div>
         </div>
 
-        <div className="f-forno__identity">
+        <div className="f-forno__identity" data-cover-identity>
           {cover.categoryLabel ? <p className="f-forno__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-forno__name tp-clamp-2">{cover.businessName}</h1>
           {cover.description ? <p className="f-forno__desc tp-desc">{cover.description}</p> : null}
@@ -164,7 +166,7 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
           </p>
         </div>
 
-        <div className="f-forno__bottom">
+        <div className="f-forno__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-forno__actions">
               {cover.actions.map((action, index) => (

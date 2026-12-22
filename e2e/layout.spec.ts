@@ -91,7 +91,61 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
   });
 }
 
+/** Mede o vão entre identidade e bloco de ações/rodapé na capa e a posição do rodapé. */
+async function inspectCoverGap(page: Page) {
+  return page.evaluate(() => {
+    const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+    if (!cover) return { error: 'capa não encontrada' };
+    const identity = cover.querySelector<HTMLElement>('[data-cover-identity]');
+    const bottom = cover.querySelector<HTMLElement>('[data-cover-bottom]');
+    const hero = cover.querySelector<HTMLElement>('[data-cover-hero]');
+    if (!identity || !bottom || !hero) return { error: 'herói, identidade ou bloco inferior ausente' };
+    const coverRect = cover.getBoundingClientRect();
+    const heroRect = hero.getBoundingClientRect();
+    const identityRect = identity.getBoundingClientRect();
+    const bottomRect = bottom.getBoundingClientRect();
+    const footer = cover.querySelector<HTMLElement>('footer, [class*="__foot"]');
+    const footerRect = footer?.getBoundingClientRect();
+    return {
+      heroGap: Math.round(identityRect.top - heroRect.bottom),
+      gap: Math.round(bottomRect.top - identityRect.bottom),
+      footerBottom: footerRect ? Math.round(footerRect.bottom - coverRect.top) : null,
+    };
+  });
+}
+
 test.describe('Matriz de layout dos 48 modelos', () => {
+  test('conteúdo curto no preset Máximo preenche a capa sem vão entre identidade e ações', async ({ page }) => {
+    test.setTimeout(1_200_000);
+    const failures: string[] = [];
+    const MAX_GAP = 64;
+
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        await page.goto(`/render-sample/${family.key}/${finish.key}?fixture=short&scale=maximo`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const layout = await inspectLayout(page);
+        const problems = [...layout.issues, ...layout.clipped];
+        if (problems.length > 0) failures.push(`[${id}] curto@maximo (${layout.pages} pág.): ${problems.join(' | ')}`);
+        if (layout.fontsStatus !== 'loaded') failures.push(`[${id}] curto@maximo: fontes não terminaram de carregar (${layout.fontsStatus})`);
+        const gap = await inspectCoverGap(page);
+        if ('error' in gap) failures.push(`[${id}] curto@maximo: ${gap.error}`);
+        else {
+          if (gap.gap > MAX_GAP) failures.push(`[${id}] curto@maximo: vão de ${gap.gap}px entre identidade e ações (máx. ${MAX_GAP}px)`);
+          if (gap.gap < -2) failures.push(`[${id}] curto@maximo: identidade e ações sobrepostas (${gap.gap}px)`);
+          if (gap.heroGap > MAX_GAP) failures.push(`[${id}] curto@maximo: vão de ${gap.heroGap}px entre herói e identidade (máx. ${MAX_GAP}px)`);
+          if (gap.heroGap < -2) failures.push(`[${id}] curto@maximo: herói e identidade sobrepostos (${gap.heroGap}px)`);
+          if (gap.footerBottom !== null && gap.footerBottom > 1920 - 20) {
+            failures.push(`[${id}] curto@maximo: rodapé invadindo a margem inferior (base ${gap.footerBottom} de 1920)`);
+          }
+        }
+      }
+    }
+
+    expect(failures, `${failures.length} falha(s) de layout no conteúdo curto:\n${failures.join('\n')}`).toEqual([]);
+  });
+
   test('amostras padrão e de estresse (Amplo, Maior e Máximo) não estouram nem cortam texto em nenhum modelo', async ({ page }) => {
     test.setTimeout(1_200_000);
     const failures: string[] = [];

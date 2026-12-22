@@ -145,9 +145,10 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-cafe__hero">
-          <div className="f-cafe__polaroidBack" aria-hidden="true" />
-          <div className="f-cafe__polaroid">
+        <div className="f-cafe__hero" data-cover-hero>
+          <div className="f-cafe__figure">
+            <div className="f-cafe__polaroidBack" aria-hidden="true" />
+            <div className="f-cafe__polaroid">
             <span className="f-cafe__tape" aria-hidden="true" />
             <div className="f-cafe__photo">
               {cover.coverPhotoSrc ? (
@@ -158,19 +159,20 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
                 </div>
               )}
             </div>
-            <div className="f-cafe__caption" aria-hidden="true">
-              feito por aqui, com calma
+              <div className="f-cafe__caption" aria-hidden="true">
+                feito por aqui, com calma
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="f-cafe__identity">
+        <div className="f-cafe__identity" data-cover-identity>
           {cover.categoryLabel ? <p className="f-cafe__category">{cover.categoryLabel}</p> : null}
           <h1 className="f-cafe__name tp-clamp-2">{cover.businessName}</h1>
           {cover.description ? <p className="f-cafe__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-cafe__bottom">
+        <div className="f-cafe__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-cafe__actions">
               {cover.actions.map((action, index) => (

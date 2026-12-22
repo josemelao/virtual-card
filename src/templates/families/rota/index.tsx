@@ -138,8 +138,9 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-rota__hero">
-          <div className="f-rota__slash" aria-hidden="true">
+        <div className="f-rota__hero" data-cover-hero>
+          <div className="f-rota__figure">
+            <div className="f-rota__slash" aria-hidden="true">
             <span>01</span>
             <small>AGORA</small>
           </div>
@@ -153,10 +154,11 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
                 <span>{cover.monogram}</span>
               </div>
             )}
+            </div>
           </div>
         </div>
 
-        <div className="f-rota__identity">
+        <div className="f-rota__identity" data-cover-identity>
           {cover.categoryLabel ? (
             <p className="f-rota__category">
               <span aria-hidden="true" />
@@ -167,7 +169,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
           {cover.description ? <p className="f-rota__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-rota__bottom">
+        <div className="f-rota__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-rota__actions">
               {cover.actions.map((action, index) => (

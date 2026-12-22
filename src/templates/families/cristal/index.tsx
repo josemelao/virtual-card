@@ -139,8 +139,9 @@ function CristalCover({ cover, finishKey, page }: CoverProps) {
           </span>
         </header>
 
-        <div className="f-cristal__hero">
-          <div className="f-cristal__block" aria-hidden="true" />
+        <div className="f-cristal__hero" data-cover-hero>
+          <div className="f-cristal__figure">
+            <div className="f-cristal__block" aria-hidden="true" />
           <div className="f-cristal__corner" aria-hidden="true" />
           <div className="f-cristal__dots" aria-hidden="true" />
           <div className="f-cristal__photo">
@@ -152,14 +153,15 @@ function CristalCover({ cover, finishKey, page }: CoverProps) {
               </div>
             )}
           </div>
-          <span className="f-cristal__stamp" aria-hidden="true">
-            CARTÃO
-            <br />
-            DIGITAL
-          </span>
+            <span className="f-cristal__stamp" aria-hidden="true">
+              CARTÃO
+              <br />
+              DIGITAL
+            </span>
+          </div>
         </div>
 
-        <div className="f-cristal__identity">
+        <div className="f-cristal__identity" data-cover-identity>
           {cover.categoryLabel ? (
             <p className="f-cristal__category">
               <span aria-hidden="true" />
@@ -170,7 +172,7 @@ function CristalCover({ cover, finishKey, page }: CoverProps) {
           {cover.description ? <p className="f-cristal__desc tp-desc">{cover.description}</p> : null}
         </div>
 
-        <div className="f-cristal__bottom">
+        <div className="f-cristal__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
             <div className="f-cristal__actions">
               {cover.actions.map((action, index) => (

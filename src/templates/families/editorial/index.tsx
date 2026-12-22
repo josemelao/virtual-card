@@ -128,8 +128,9 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
         <span className={styles.topLabel}>Cartão digital</span>
       </div>
 
-      <div className={styles.heroWrap}>
-        <div className={styles.archBack} aria-hidden="true" />
+      <div className={styles.heroWrap} data-cover-hero>
+        <div className={styles.heroFigure}>
+          <div className={styles.archBack} aria-hidden="true" />
         <div className={styles.arch}>
           {cover.coverPhotoSrc ? (
             <img className={styles.archImg} src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
@@ -139,18 +140,19 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
             </div>
           )}
         </div>
-        <div className={`${styles.medallion} ${cover.logoSrc ? styles.medallionWithLogo : ''}`}>
-          {cover.logoSrc ? <img className={styles.medallionLogo} src={cover.logoSrc} alt="" /> : <span>{cover.monogram}</span>}
+          <div className={`${styles.medallion} ${cover.logoSrc ? styles.medallionWithLogo : ''}`}>
+            {cover.logoSrc ? <img className={styles.medallionLogo} src={cover.logoSrc} alt="" /> : <span>{cover.monogram}</span>}
+          </div>
         </div>
       </div>
 
-      <div className={styles.identity}>
+      <div className={styles.identity} data-cover-identity>
         {cover.categoryLabel ? <p className={styles.category}>{cover.categoryLabel}</p> : null}
         <h1 className={`${styles.name} tp-clamp-2`}>{cover.businessName}</h1>
         {cover.description ? <p className={`${styles.description} tp-desc`}>{cover.description}</p> : null}
       </div>
 
-      <div className={styles.bottom}>
+      <div className={styles.bottom} data-cover-bottom>
         {cover.actions.length > 0 || cover.catalogCta ? (
           <div className={styles.actions}>
             {cover.actions.map((action, index) => (
