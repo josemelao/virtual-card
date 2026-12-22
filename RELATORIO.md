@@ -226,3 +226,39 @@ npm run dev
 # abra /c/<slug> ou /web-sample/apetite/brasa: navegue com Anterior/Próxima, chips, swipe ou setas ←/→
 # no editor: aba Identidade → Amplo/Maior/Máximo; Catálogo → recolher/duplicar; Identidade → Escolher foto (modal em grade)
 ```
+
+---
+
+## 12. Rodada de feedback visual (22/12/2026)
+
+**Estado:** implementada, validada e documentada. Commits de implementação: `14bea11` (A — capas fluidas), `a0469e6` (B — catálogo com altura real), `a6ee473` (C — foto contida + ajuste inline), `86162cc` (D — logo preenchendo o quadro), seguidos do commit de fechamento (capturas, miniaturas, exemplos e documentação).
+
+### O que mudou
+
+- **A — Capas fluidas sem vão (12 famílias, PDF + prévia):** o herói virou item flexível (`flex: 1 0 0`, piso igual ao tamanho mínimo original) e absorve a sobra da página; identidade e ações descem juntas, sem vão no meio. As formas (oval do Noir, orgânico do Delicado, recorte do Cristal, faixa do Confiança, formas do Rota, círculo do Bairro, polaroid do Café, círculo do Forno, arco do Editorial) ganharam uma figura centralizada que cresce proporcionalmente até um teto (620–640 px) e volta ao tamanho original no conteúdo máximo. O **Apetite** saiu da foto absoluta de 760 px + `padding-top: 600px` + `margin-top: auto` para layout em fluxo: foto flexível (mín. 420 px, máx. 1400 px) com o fade encontrando o conteúdo, funcionando em 1 e 2 colunas. O **Confiança** manteve o overlap intencional da foto (margem de 62 px do corpo). Nova fixture `?fixture=short&scale=maximo` ("Lanchonete do Gordão", descrição/informações curtas, 4 botões + catálogo, catálogo enxuto de 2 categorias/5 itens).
+- **B — Catálogo com altura real do conteúdo:** removida a altura fixa de item por preset (360/430/460 px) e a compensação de 10 px dos cartões; `.tp-item` usa `height: auto`, padding vertical enxuto, margem de 10 px por cartão no variante `cards` (inclusive o último da seção) e barras laterais do `bold` acompanhando o conteúdo (16 px). O planejador ganhou `estimateCatalogItemHeight(item, scale, variant)` com estimativa conservadora por item (largura média de caractere maior que a real, coluna lateral sempre reservada em 260 px, fonte/padding/margem por variante `linen`/`menu`/`cards`/`bold`, escala do catálogo por preset, margem de segurança de 4 px) e `planCatalog(catalog, scale, variant)` pagina somando as alturas reais dos itens consecutivos, mantendo o teto de 20 páginas. `render-model.ts` passa a variante do acabamento ao planejador.
+- **C — Foto de capa contida + ajuste inline com preview ao vivo:** adicionado `overflow: hidden` ao herói do Técnico (único dos 12 wrappers que deixava o `scale(zoom)` escapar) e criado teste que percorre os 48 modelos com `?crop=1` garantindo que a foto com zoom encontra um quadro com `overflow: hidden` antes da página. O modal "Foto de capa" ficou só para escolher/baixar foto (banco gratuito + upload) e fecha ao selecionar; o ajuste de foco/zoom agora fica **inline na aba Identidade** (arrasto, setas do teclado, slider de zoom, "Centralizar"), com a prévia ao lado atualizando ao vivo no desktop e um **preview compacto do cartão** (`data-compact-preview`, abaixo de `lg`) acima dos controles no celular.
+- **D — Logo preenchendo o quadro:** quadros quadrados/redondos de logo (Bairro, Café, Confiança, Cristal, Forno, Técnico, Urbano), medalhão do Editorial, selo do sumário (`tp-store__logo`), selo do catálogo (`tp-catalog__badge`), thumbnail do editor e topo da página web passaram a usar `width/height: 100%`, `object-fit: cover` e **sem padding interno** (recorte central, sem distorção); logos em área livre (Noir, Delicado, topo do Editorial, Rota e pílula do Apetite) continuam proporcionais. Monograma permanece quando não há logo. Teste de upload passou a usar uma logo larga real (600×200 gerada com `sharp`) e o layout valida `?logo=1` nos 48 modelos.
+
+### Decisões e limites
+
+- Recorte central do logo em quadro fixo pode cortar bordas laterais de logos muito largos (decisão aprovada pelo usuário).
+- A estimativa do catálogo é conservadora: pode deixar uma pequena folga no fim da página, nunca estouro; o teto de 20 páginas continua coberto por teste.
+- No conteúdo máximo o herói volta ao piso original (mesmo tamanho mínimo de antes), sem regressão na matriz de estresse.
+- O preview compacto do ajuste de foto aparece apenas abaixo de `lg`; no desktop a prévia lateral já cumpre o papel de preview ao vivo.
+
+### Evidências desta rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + unitários) | ✅ 15 arquivos, **114 testes** (eram 111; +3 de estimativa/planejador) |
+| `npm run test:db` (RLS, Storage, publicações) | ✅ 3 arquivos, **18 testes** |
+| `npm run build` | ✅ compilado sem erros |
+| `npx playwright test` (suíte completa) | ✅ **25 passando + 1 pulado** (visual opcional) |
+| Matriz de layout — conteúdo curto no Máximo | ✅ 48/48 sem vão >64 px entre herói/identidade/ações, rodapé na margem, cartões do catálogo ≤220 px |
+| Matriz de layout — padrão + estresse (Amplo/Maior/Máximo) | ✅ 48 × 3 sem estouro/corte, 40 itens, ≤20 páginas |
+| Foto de capa com zoom (`?crop=1`) | ✅ 48/48 contidas em quadro com overflow |
+| Logo (`?logo=1`) | ✅ 48/48 com quadros `cover` sem padding e preenchidos |
+| E2E editor/upload | ✅ modal escolhe/fecha, ajuste inline com preview ao vivo, preview compacto no celular, logo larga 600×200 |
+| PDFs reais (matriz de estresse) | ✅ 48/48 válidos (810×1440 pt, links, páginas) |
+| Artefatos | ✅ `docs/screenshots/` (25 telas), `public/gallery/` (48 miniaturas), `docs/examples/` atualizados |
