@@ -36,7 +36,7 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
       }
 
       // Textos com limite de linhas precisam caber inteiros (conteúdo máximo do esquema).
-      for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-desc'))) {
+      for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-clamp-8, .tp-desc'))) {
         if (el.closest('[aria-hidden="true"]')) continue;
         const style = getComputedStyle(el);
         if (style.display === 'none' || style.visibility === 'hidden') continue;
@@ -55,7 +55,7 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
         // Elementos decorativos (aria-hidden) podem sangrar de propósito; são cortados pela página.
         if (el.closest('[aria-hidden="true"]')) continue;
         // Textos com line-clamp escondem o excesso de propósito (mas são conferidos acima).
-        if (el.closest('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7')) continue;
+        if (el.closest('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-clamp-8')) continue;
 
         const style = getComputedStyle(el);
         if (style.display === 'none' || style.visibility === 'hidden') continue;
@@ -132,11 +132,22 @@ test.describe('Matriz de layout dos 48 modelos', () => {
         // Catálogo com altura real do conteúdo: os 5 itens curtos cabem em uma página e nenhum cartão passa de 220px.
         const catalogCheck = await page.evaluate(() => {
           const items = Array.from(document.querySelectorAll<HTMLElement>('.pdf-page[data-page-kind="catalog"] .tp-item'));
-          return { count: items.length, maxHeight: Math.round(Math.max(0, ...items.map((el) => el.getBoundingClientRect().height))) };
+          const sides = Array.from(document.querySelectorAll<HTMLElement>('.pdf-page[data-page-kind="catalog"] .tp-item__side'));
+          const gaps = sides.map((el) => parseFloat(getComputedStyle(el).rowGap || getComputedStyle(el).gap || '0')).filter((n) => Number.isFinite(n));
+          return {
+            count: items.length,
+            maxHeight: Math.round(Math.max(0, ...items.map((el) => el.getBoundingClientRect().height))),
+            sides: sides.length,
+            minSideGap: gaps.length ? Math.min(...gaps) : 0,
+          };
         });
         if (catalogCheck.count !== 5) failures.push(`[${id}] curto@maximo: catálogo renderizou ${catalogCheck.count} itens em vez de 5`);
         if (catalogCheck.maxHeight > 220) {
           failures.push(`[${id}] curto@maximo: cartão do catálogo com ${catalogCheck.maxHeight}px de altura (máx. 220px para conteúdo curto)`);
+        }
+        if (catalogCheck.sides === 0) failures.push(`[${id}] curto@maximo: nenhuma coluna de preço/botão no catálogo`);
+        if (catalogCheck.minSideGap < 12) {
+          failures.push(`[${id}] curto@maximo: espaço entre preço e botão de ${catalogCheck.minSideGap}px (mín. 12px)`);
         }
         const gap = await inspectCoverGap(page);
         if ('error' in gap) failures.push(`[${id}] curto@maximo: ${gap.error}`);
@@ -304,7 +315,7 @@ test.describe('Matriz de layout dos 48 modelos', () => {
         const problems = [...layout.issues, ...layout.clipped];
         if (problems.length > 0) failures.push(`[${id}] caps@maximo (${layout.pages} pág.): ${problems.join(' | ')}`);
         if (layout.pages > LIMITS.maxPdfPages) failures.push(`[${id}] caps@maximo gerou ${layout.pages} páginas (máx. ${LIMITS.maxPdfPages})`);
-        if (layout.items !== 40) failures.push(`[${id}] caps@maximo renderizou ${layout.items} itens em vez de 40`);
+        if (layout.items !== 24) failures.push(`[${id}] caps@maximo renderizou ${layout.items} itens em vez de 24`);
         if (layout.fontsStatus !== 'loaded') failures.push(`[${id}] caps@maximo: fontes não terminaram de carregar (${layout.fontsStatus})`);
       }
     }
@@ -338,6 +349,67 @@ test.describe('Matriz de layout dos 48 modelos', () => {
       }
     }
     expect(failures, `${failures.length} falha(s) no cartão mínimo:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('pills de categoria preservam padding e o título do Urbano tem folga em relação ao herói', async ({ page }) => {
+    test.setTimeout(300_000);
+    const failures: string[] = [];
+    const pillFamilies = new Set(['apetite', 'delicado', 'bairro', 'confianca']);
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        if (pillFamilies.has(family.key)) {
+          await page.goto(`/render-sample/${family.key}/${finish.key}?fixture=stress&scale=maximo`, { waitUntil: 'load' });
+          await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+          const pill = await page.evaluate((familyKey) => {
+            const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+            const selector =
+              familyKey === 'apetite'
+                ? '.f-apetite__category'
+                : familyKey === 'delicado'
+                  ? '.f-delicado__category'
+                  : familyKey === 'bairro'
+                    ? '.f-bairro__category'
+                    : '.f-confianca__chip';
+            const el = cover?.querySelector<HTMLElement>(selector);
+            if (!el) return { error: `pill ausente (${selector})` };
+            const style = getComputedStyle(el);
+            return {
+              paddingX: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
+              marginTop: parseFloat(style.marginTop),
+              scrollWidth: el.scrollWidth,
+              clientWidth: el.clientWidth,
+              text: (el.textContent || '').trim(),
+            };
+          }, family.key);
+          if ('error' in pill) failures.push(`${id}: ${pill.error}`);
+          else {
+            if (pill.paddingX < 24) failures.push(`${id}: pill "${pill.text}" com padding horizontal de ${pill.paddingX}px (mín. 24px)`);
+            if (pill.scrollWidth > pill.clientWidth + 1) {
+              failures.push(`${id}: pill "${pill.text}" cortando texto (${pill.scrollWidth} > ${pill.clientWidth})`);
+            }
+            if (family.key === 'delicado' && pill.marginTop < 8) failures.push(`${id}: pill do Delicado sem margem superior (${pill.marginTop}px)`);
+          }
+        }
+        if (family.key === 'urbano') {
+          await page.goto(`/render-sample/urbano/${finish.key}?fixture=short&scale=maximo`, { waitUntil: 'load' });
+          await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+          const spacing = await page.evaluate(() => {
+            const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+            const hero = cover?.querySelector<HTMLElement>('[data-cover-hero]');
+            const name = cover?.querySelector<HTMLElement>('.f-urbano__name');
+            if (!hero || !name) return { error: 'herói ou título ausente' };
+            return { topGap: Math.round(name.getBoundingClientRect().top - hero.getBoundingClientRect().bottom) };
+          });
+          if ('error' in spacing) failures.push(`${id}: ${spacing.error}`);
+          else {
+            // O herói tem box-shadow de 10px para baixo; o título precisa de folga real (> ~20px do box do herói).
+            if (spacing.topGap < 22) failures.push(`${id}: título do Urbano colado no herói (folga de ${spacing.topGap}px, mín. 22px)`);
+          }
+        }
+      }
+    }
+    expect(failures, `${failures.length} falha(s) de pills/título:\n${failures.join('\n')}`).toEqual([]);
   });
 
   test('Apetite em 1 coluna mantém a capa fluida (sem padding de 600px)', async ({ page }) => {

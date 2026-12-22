@@ -78,10 +78,52 @@ describe('estimateCatalogItemHeight — texto largo em caixa alta', () => {
       'FEITO COM INGREDIENTES SELECIONADOS E CUIDADO EM CADA DETALHE PRA VOCÊ APROVEITAR O MELHOR DO BAIRRO, COM OPÇÕES PRA TODOS E ATENDIMENTO QUE ACOLHE. '.repeat(2).slice(0, 124);
     const photo = { path: 'caps/photo.webp', width: 700, height: 700 };
     const make = (id: string) => createItem({ id, name: capsName, description: capsDesc, priceCents: 9_999_999, photo });
-    // 4 itens de 6 linhas não cabem numa página só (4 × ~390 + 92 > 1536): o plano precisa quebrar em 2 páginas.
-    const plan = planCatalog({ categories: [createCategory({ id: 'caps', name: 'CATEGORIA', items: [make('a'), make('b'), make('c'), make('d')] })] }, 'maximo', 'linen');
+    const fonts = { headingFont: 'Fraunces', bodyFont: 'Sora' };
+    // 4 itens de 6 linhas não cabem numa página só (4 × ~440 + 92 > 1536): o plano precisa quebrar em 2 páginas.
+    const plan = planCatalog(
+      { categories: [createCategory({ id: 'caps', name: 'CATEGORIA', items: [make('a'), make('b'), make('c'), make('d')] })] },
+      'maximo',
+      'linen',
+      fonts,
+    );
     expect(plan.pages.length).toBeGreaterThan(1);
-    expect(estimateCatalogItemHeight(make('x'), 'maximo', 'linen')).toBeGreaterThanOrEqual(385);
+    expect(estimateCatalogItemHeight(make('x'), 'maximo', 'linen', fonts)).toBeGreaterThanOrEqual(385);
+
+    // 160 caracteres em caixa alta com Sora exigem 8 linhas (antes o clamp de 7 cortava).
+    const caps160 = 'FEITO COM INGREDIENTES SELECIONADOS E CUIDADO EM CADA DETALHE PRA VOCÊ APROVEITAR O MELHOR DO BAIRRO, COM OPÇÕES PRA TODOS E ATENDIMENTO QUE ACOLHE. '.repeat(2).slice(0, 160);
+    const longCaps = createItem({ id: 'caps160', name: capsName, description: caps160, priceCents: 9_999_999, photo });
+    expect(estimateCatalogItemHeight(longCaps, 'maximo', 'linen', fonts)).toBeGreaterThanOrEqual(520);
+  });
+
+  it('considera a fonte do acabamento: Bebas Neue é mais estreita que Fraunces/Sora', () => {
+    const desc = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 100);
+    const photo = { path: 'fonts/photo.webp', width: 700, height: 700 };
+    const item = createItem({ id: 'font', name: 'Hamburguer artesanal da casa', description: desc, priceCents: 2890, photo });
+    const narrow = estimateCatalogItemHeight(item, 'maximo', 'linen', { headingFont: 'Bebas Neue', bodyFont: 'Manrope', verb: 'pedir' });
+    const wide = estimateCatalogItemHeight(item, 'maximo', 'linen', { headingFont: 'Fraunces', bodyFont: 'Sora', verb: 'agendar' });
+    expect(narrow).toBeLessThan(wide - 20);
+  });
+
+  it('texto em caixa alta ocupa mais linhas que o mesmo texto em caixa mista na fonte Sora', () => {
+    const mixed = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 100);
+    const photo = { path: 'caps/photo.webp', width: 700, height: 700 };
+    const fonts = { headingFont: 'Fraunces', bodyFont: 'Sora', verb: 'agendar' as const };
+    const itemMixed = createItem({ id: 'm', name: 'Hamburguer artesanal', description: mixed, priceCents: 2500, photo });
+    const itemCaps = createItem({ id: 'c', name: 'Hamburguer artesanal', description: mixed.toUpperCase(), priceCents: 2500, photo });
+    expect(estimateCatalogItemHeight(itemCaps, 'maximo', 'linen', fonts)).toBeGreaterThan(
+      estimateCatalogItemHeight(itemMixed, 'maximo', 'linen', fonts),
+    );
+  });
+
+  it('preço maior ocupa mais largura na coluna lateral e reduz a largura disponível para o texto', () => {
+    const desc = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 82);
+    const photo = { path: 'price/photo.webp', width: 700, height: 700 };
+    const fonts = { headingFont: 'Manrope', bodyFont: 'Manrope', verb: 'agendar' as const };
+    const cheap = createItem({ id: 'cheap', name: 'X-Burguer', description: desc, priceCents: 2500, photo });
+    const expensive = createItem({ id: 'expensive', name: 'X-Burguer', description: desc, priceCents: 9_999_999, photo });
+    expect(estimateCatalogItemHeight(expensive, 'maximo', 'linen', fonts)).toBeGreaterThan(
+      estimateCatalogItemHeight(cheap, 'maximo', 'linen', fonts),
+    );
   });
 });
 

@@ -578,8 +578,8 @@ const CAPS_DESC_BASE =
 
 /**
  * Cartão de catálogo com texto largo em caixa alta (fonte de corpo pesada, ex.: Sora):
- * 4 categorias × 10 itens = 40 itens, nome 48, descrição 124 em maiúsculas, preço máximo e foto.
- * Pega subestimativas de altura na fronteira de 5→6 linhas do planejador.
+ * 4 categorias × 6 itens = 24 itens, nome 48, descrição 160 em maiúsculas, preço máximo e foto.
+ * Pega subestimativas de altura e cortes no limite de linhas do catálogo sem estourar o teto de 20 páginas.
  */
 export function buildCapsContent(segment: Segment = 'beauty'): CardContent {
   const content = createEmptyContent(segment);
@@ -589,13 +589,14 @@ export function buildCapsContent(segment: Segment = 'beauty'): CardContent {
   content.coverPhoto = SAMPLES.beautyCover.ref;
   content.logo = SAMPLES.beautyMakeup.ref;
   content.actions = withActions({ whatsapp: { label: 'Falar no WhatsApp', value: '(11) 98765-4321' } });
-  const description = `${CAPS_DESC_BASE}${CAPS_DESC_BASE}`.slice(0, 124);
+  // 160 caracteres (limite do esquema) em caixa alta: pior caso de quebra/linhas no catálogo.
+  const description = `${CAPS_DESC_BASE}${CAPS_DESC_BASE}`.slice(0, 160);
   const categories = Array.from({ length: 4 }, (_, categoryIndex) =>
     createCategory({
       id: `caps-cat-${categoryIndex}`,
       name: `CATEGORIA ${categoryIndex + 1}`,
-      items: Array.from({ length: 10 }, (_, itemIndex) => {
-        const n = categoryIndex * 10 + itemIndex + 1;
+      items: Array.from({ length: 6 }, (_, itemIndex) => {
+        const n = categoryIndex * 6 + itemIndex + 1;
         return createItem({
           id: `caps-item-${categoryIndex}-${itemIndex}`,
           name: CAPS_NAME.slice(0, 48),

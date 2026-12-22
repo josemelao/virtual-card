@@ -103,8 +103,13 @@ export function buildCoverModel(
 export function buildCardRenderModel(record: CardRecord, assetUrls: Record<string, string> = {}): CardRenderModel {
   const { content } = record;
 
-  const catalogVariant = getFinishDefinition(record.familyKey, record.finishKey).catalogVariant;
-  const catalogPlan = content.catalog.enabled ? planCatalog(content.catalog, content.textScale, catalogVariant) : null;
+  const finishTokens = getFinishDefinition(record.familyKey, record.finishKey);
+  const catalogPlan = content.catalog.enabled
+    ? planCatalog(content.catalog, content.textScale, finishTokens.catalogVariant, {
+        headingFont: finishTokens.fonts.heading,
+        bodyFont: finishTokens.fonts.body,
+      })
+    : null;
   const hasCatalog = Boolean(catalogPlan && catalogPlan.pages.length > 0);
 
   const coverCta = hasCatalog && catalogPlan?.coverTargetAnchor

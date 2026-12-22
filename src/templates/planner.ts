@@ -1,9 +1,10 @@
 import { anchorId } from '@/features/cards/format';
 import type { Catalog, CatalogItem, TextScale } from '@/features/cards/schema';
-import { CATALOG_GRID, estimateCatalogItemHeight } from './layout-spec';
+import { CATALOG_GRID, estimateCatalogItemHeight, type CatalogEstimateContext } from './layout-spec';
 import type { CatalogVariant } from './types';
 
 export { CATALOG_GRID, estimateCatalogItemHeight } from './layout-spec';
+export type { CatalogEstimateContext } from './layout-spec';
 
 export interface PlannedSection {
   categoryId: string;
@@ -53,11 +54,13 @@ export const CATALOG_INDEX_ANCHOR = 'catalog-index';
  * Categorias sem itens são ignoradas. Função pura — sem React, sem DOM.
  */
 export function planCatalog(
-  catalog: Pick<Catalog, 'categories'>,
+  catalog: Pick<Catalog, 'categories'> & Partial<Pick<Catalog, 'verb'>>,
   scale?: TextScale,
   variant: CatalogVariant = 'linen',
+  context: Omit<CatalogEstimateContext, 'verb'> = {},
 ): CatalogPlan {
   const grid = CATALOG_GRID;
+  const estimateContext: CatalogEstimateContext = { ...context, verb: catalog.verb };
   const activeCategories = catalog.categories.filter((category) => category.items.length > 0);
   const pages: PlannedSection[][] = [];
   let current: PlannedSection[] = [];
@@ -71,7 +74,7 @@ export function planCatalog(
 
   for (const category of activeCategories) {
     const anchor = categoryAnchor(category.id);
-    const heights = category.items.map((item) => estimateCatalogItemHeight(item, scale, variant));
+    const heights = category.items.map((item) => estimateCatalogItemHeight(item, scale, variant, estimateContext));
     let cursor = 0;
     while (cursor < category.items.length) {
       const isStart = cursor === 0;

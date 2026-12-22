@@ -3668,11 +3668,12 @@
   padding-top: 14px;
 }
 
-/* Delicado — orgânico */
+/* Delicado - orgânico */
 .f-delicado__hero {
   flex: 1 0 0;
   width: 100%;
-  min-height: 340px;
+  /* Piso reduzido de 340px para 314px: o pill de categoria restaurado (padding+margem) ocupa ~20px a mais. */
+  min-height: 314px;
   margin: 10px 0 0;
   display: flex;
   align-items: center;
@@ -3995,3 +3996,27 @@
   object-fit: cover;
 }
 
+
+/* ==========================================================================
+   Ajustes de feedback visual (22/12/2026)
+   ========================================================================== */
+/* Pills de categoria em <p>: o reset global `.pdf-page p` zera padding/margem;
+   estas regras têm especificidade maior e restauram o visual das pílulas. */
+.pdf-page p.f-apetite__category {
+  padding: 6px 18px;
+}
+.pdf-page p.f-delicado__category {
+  margin-top: 8px;
+  padding: 6px 20px;
+}
+.pdf-page p.f-bairro__category {
+  padding: 6px 20px;
+}
+.pdf-page p.f-confianca__chip {
+  padding: 6px 18px;
+}
+
+/* Urbano: o herói tem box-shadow de 10px para baixo; dar folga real ao título. */
+.f-urbano__identity {
+  margin-top: 24px;
+}
