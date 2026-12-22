@@ -205,4 +205,16 @@ O usuário testou o PDF/página no app com o cartão “Lanchonete do Gordão”
 - **Playwright:** configurado para canal `msedge`, com `webServer` `npm run dev` e `reuseExistingServer: true`; para testar produção, subir `next start` na porta 3000 com `ENABLE_SAMPLE_RENDER=1` (amostras) e rodar `npx playwright test`.
 - **Trabalho direto em `main`:** decisão mantida; commits por checkpoint; usuário pediu push para `https://github.com/josemelao/virtual-card`.
 - **Histórico reescrito antes do primeiro push:** o arquivo local `supabase/.temp/start-secrets/.../docker.env` (segredo gerado pelo Supabase local) tinha ficado em um commit antigo e bloqueou o push pelo secret scanning do GitHub. O histórico foi filtrado para remover `supabase/.temp/` de todos os commits; por isso os hashes atuais diferem dos exibidos em conversas anteriores e já estão atualizados neste documento e no `RELATORIO.md`.
-- **Histórico detalhado de commits/testes:** ver `RELATORIO.md` (seções 8–10) e `README.md`.
+- **Histórico detalhado de commits/testes:** ver `RELATORIO.md` (seções 8-10) e `README.md`.
+
+---
+
+## 9. Rodada P0 — feedback visual, movimento e acessibilidade (22/12/2026)
+
+- **Status:** concluída e commitada em `1bd7c65` (tokens/diálogo), `31678b1` (loading/erro/progresso), `ff17d31` (FAQ/reveal), `fa527ce` (contadores/e-mail centralizados), `e9a504e` (feedback no editor) e commit de contraste/lint.
+- **Movimento:** tokens e keyframes próprios em `globals.css`; diálogo/help-tip/abas/prévia/autosave/FAQ/reveal com animação real; `prefers-reduced-motion` respeitado; nenhum conteúdo escondido no SSR.
+- **Roteamento:** `RouteProgress` + skeletons de carregamento nas rotas logadas + error boundaries.
+- **Conteúdo:** contadores de modelos/famílias e e-mail de suporte derivados de `config/site.ts` + `config/brand.ts`.
+- **Acessibilidade:** auditoria automática de contraste AA na landing (`a11y-contrast.spec.ts`), textos essenciais ≥12 px, foco/teclado preservados.
+- **Evidências:** `npm run verify` 121 testes; `npm run test:db` 18; build ok; Playwright 36 passando + 1 pulado.
+- **Próximo passo aprovado:** P1 (nova identidade “gráfica de bairro”, landing/builder e galeria `/modelos`), depois P2 (6 famílias novas/72 modelos) e P3 (registro de ideias premium, sem implementar).

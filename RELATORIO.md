@@ -338,3 +338,29 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 | Layout — demais matrizes (curto, estresse 48×3, crop, logo, caps 160, mínimo, pills/Urbano, Apetite 1 coluna) | ✅ todas verdes |
 | E2E editor/upload/web-card/web-layout/PDF 48/48 | ✅ 30 passando + 1 pulado |
 | Artefatos | ✅ capturas (25), miniaturas (48), exemplos e docs regenerados |
+
+---
+
+## 15. Rodada P0 — feedback visual, movimento e acessibilidade (22/12/2026)
+
+**Estado:** implementado e validado em 6 commits (`1bd7c65`, `31678b1`, `ff17d31`, `fa527ce`, `e9a504e`, `643285e` + commit de a11y). Nenhuma rota, schema ou modelo de cartão foi alterado.
+
+### O que mudou
+
+- **Sistema de movimento:** tokens `--dur-fast/base/slow` e `--ease-out` + keyframes `ui-fade-in`, `ui-dialog-in`, `ui-pop-in`, `ui-tab-in`, `ui-preview-next/prev`, `ui-slide-up`, `ui-shimmer`, `ui-save-pulse` em `globals.css`. Diálogo Radix e popover do HelpTip agora animam de verdade (as classes `animate-in`/`fade-in-0` não existiam no CSS); overlay com fade 180 ms e conteúdo com pop 220 ms; `prefers-reduced-motion` reduz tudo a ~0 ms.
+- **Navegação com feedback:** `RouteProgress` (barra fina no topo, `data-route-progress`/`data-state`) inicia no clique de link interno e conclui na mudança de `usePathname` (com timeout de segurança); `loading.tsx` com skeletons shimmer em `/cartoes`, `/cartoes/novo`, `/cartoes/[id]` e `/conta`; `error.tsx` do painel e `global-error.tsx` com “Tentar de novo”.
+- **Landing:** FAQ virou componente cliente `FaqAccordion` (grid-rows 0fr/1fr, chevron rotativo, `inert` no fechado, teclado nativo, fecha com animação); `Reveal` leve por IntersectionObserver que só arma elementos abaixo da dobra (SSR sempre visível; sem JS/reduced motion fica visível).
+- **Contadores e e-mail:** `src/config/site.ts` deriva `MODEL_COUNT`/`FAMILY_COUNT`/`FINISHES_PER_FAMILY` de `catalog-data.ts`; landing e AuthShell usam os contadores e `brand.supportEmail` em vez de literais.
+- **Editor:** troca de aba entra com `ui-tab-in`; troca de página da prévia anima na direção (`data-preview-direction`, slide 10 px + fade 180 ms); status de salvamento aparece também no celular (ícone com pulso, texto acessível) reutilizando o mesmo bloco `aria-live`; bloco de ajuste de foto anima ao aparecer; botões ganharam `active:scale-[0.98]` e o de PDF expõe `aria-busy`.
+- **Acessibilidade:** landing sem falhas de contraste AA na auditoria automática (todos os textos visíveis, incluindo `text-paper/55→/70`, `text-white/75→/85`, rótulos do rodapé `text-muted/70→text-muted` e 11→12 px); numeral decorativo dos passos marcado `aria-hidden`; rótulos essenciais do editor subiram para 12 px; `tests/site-content`, `tests/app-feedback` e `e2e/a11y-contrast.spec.ts` cobrem os contratos (além de `brand.test.ts` e `brand-tokens.test.ts` na rodada P1).
+
+### Evidências desta rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + unitários) | ✅ 17 arquivos, **121 testes** |
+| `npm run test:db` | ✅ 3 arquivos, **18 testes** |
+| `npm run build` | ✅ compilado sem erros |
+| `npx playwright test` (suíte completa) | ✅ **36 passando + 1 pulado** (visual opcional) |
+| Novos E2E | ✅ `motion.spec.ts` (3), `a11y-contrast.spec.ts` (2), FAQ animado em `public.spec.ts` (1) |
+| Regressão dos 48 modelos | ✅ matrizes de layout/PDF/web sem alteração de código dos templates |
