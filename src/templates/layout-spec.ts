@@ -58,7 +58,7 @@ interface FontCharFactors {
  */
 const BODY_FONT_FACTORS: Record<string, FontCharFactors> = {
   manrope: { mixed: 0.58, caps: 0.66 },
-  sora: { mixed: 0.64, caps: 0.72 },
+  sora: { mixed: 0.64, caps: 0.8 },
   'plus jakarta sans': { mixed: 0.6, caps: 0.69 },
 };
 const HEADING_FONT_FACTORS: Record<string, FontCharFactors> = {
@@ -99,7 +99,7 @@ interface CatalogVariantMetrics {
 
 const CATALOG_CONTENT_WIDTH = PAGE.width - PAGE.paddingX * 2; // 936
 const SIDE_MAX_WIDTH = 260; // max-width da coluna de preço/CTA no CSS
-const PHOTO_SIZE = 88;
+const PHOTO_SIZE = 160;
 const PHOTO_GAP_MAIN = 10;
 const CTA_HEIGHT = 52;
 const CTA_GAP = 12;
@@ -109,8 +109,8 @@ const DESC_FONT = 32;
 const DESC_LINE_HEIGHT = 1.28;
 /** Nome do item: até 3 linhas (48 caracteres em caixa alta e fonte larga podem exigir a 3ª linha). */
 const MAX_NAME_LINES = 3;
-/** Descrição do item: até 8 linhas (160 caracteres em caixa alta + fonte Sora exigem a 8ª linha). */
-const MAX_DESC_LINES = 8;
+/** Descrição do item: até 10 linhas (160 caracteres em caixa alta + fonte Sora + foto 160px exigem até 10 linhas). */
+const MAX_DESC_LINES = 10;
 /** Margem de segurança por item para arredondamentos de linha/borda do navegador. */
 const SAFETY = 4;
 

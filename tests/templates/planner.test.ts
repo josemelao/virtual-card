@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_GRID, estimateCatalogItemHeight, planCatalog } from '@/templates/planner';
 import { createCategory, createItem } from '@/features/cards/defaults';
-import type { Catalog, CatalogItem, TextScale } from '@/features/cards/schema';
+import { LIMITS, type Catalog, type CatalogItem, type TextScale } from '@/features/cards/schema';
 import type { CatalogVariant } from '@/templates/types';
 
 const LONG_NAME = 'Item de exemplo bem comprido para o catálogo!';
@@ -56,12 +56,12 @@ describe('estimateCatalogItemHeight', () => {
     );
   });
 
-  it('considera foto (mínimo de 88px), preço e variante', () => {
+  it('considera foto (mínimo de 160px), preço e variante', () => {
     const bare = createItem({ id: 'bare', name: 'Item', description: '' });
     const withPhoto = createItem({ id: 'photo', name: 'Item', description: '', photo: { path: 'a/b.webp', width: 700, height: 700 } });
     const withPrice = createItem({ id: 'price', name: 'Item', description: '', priceCents: 9_999_999 });
     for (const variant of VARIANTS) {
-      expect(estimateCatalogItemHeight(withPhoto, 'amplo', variant)).toBeGreaterThanOrEqual(88);
+      expect(estimateCatalogItemHeight(withPhoto, 'amplo', variant)).toBeGreaterThanOrEqual(160);
       expect(estimateCatalogItemHeight(withPrice, 'amplo', variant)).toBeGreaterThan(estimateCatalogItemHeight(bare, 'amplo', variant));
     }
     // cards tem padding horizontal menor (coluna de texto mais estreita) e margem de 10px entre cartões.
@@ -89,7 +89,7 @@ describe('estimateCatalogItemHeight — texto largo em caixa alta', () => {
     expect(plan.pages.length).toBeGreaterThan(1);
     expect(estimateCatalogItemHeight(make('x'), 'maximo', 'linen', fonts)).toBeGreaterThanOrEqual(385);
 
-    // 160 caracteres em caixa alta com Sora exigem 8 linhas (antes o clamp de 7 cortava).
+    // 160 caracteres em caixa alta com Sora + foto 160px exigem até 10 linhas (o clamp anterior cortava).
     const caps160 = 'FEITO COM INGREDIENTES SELECIONADOS E CUIDADO EM CADA DETALHE PRA VOCÊ APROVEITAR O MELHOR DO BAIRRO, COM OPÇÕES PRA TODOS E ATENDIMENTO QUE ACOLHE. '.repeat(2).slice(0, 160);
     const longCaps = createItem({ id: 'caps160', name: capsName, description: caps160, priceCents: 9_999_999, photo });
     expect(estimateCatalogItemHeight(longCaps, 'maximo', 'linen', fonts)).toBeGreaterThanOrEqual(520);
@@ -105,7 +105,7 @@ describe('estimateCatalogItemHeight — texto largo em caixa alta', () => {
   });
 
   it('texto em caixa alta ocupa mais linhas que o mesmo texto em caixa mista na fonte Sora', () => {
-    const mixed = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 100);
+    const mixed = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 90);
     const photo = { path: 'caps/photo.webp', width: 700, height: 700 };
     const fonts = { headingFont: 'Fraunces', bodyFont: 'Sora', verb: 'agendar' as const };
     const itemMixed = createItem({ id: 'm', name: 'Hamburguer artesanal', description: mixed, priceCents: 2500, photo });
@@ -116,7 +116,7 @@ describe('estimateCatalogItemHeight — texto largo em caixa alta', () => {
   });
 
   it('preço maior ocupa mais largura na coluna lateral e reduz a largura disponível para o texto', () => {
-    const desc = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 82);
+    const desc = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 79);
     const photo = { path: 'price/photo.webp', width: 700, height: 700 };
     const fonts = { headingFont: 'Manrope', bodyFont: 'Manrope', verb: 'agendar' as const };
     const cheap = createItem({ id: 'cheap', name: 'X-Burguer', description: desc, priceCents: 2500, photo });
@@ -229,7 +229,7 @@ describe('planCatalog', () => {
         expect(new Set(ids).size).toBe(40);
         const expected = catalog.categories.flatMap((c) => c.items.map((i) => i.id));
         expect(ids).toEqual(expected);
-        expect(plan.pages.length).toBeLessThanOrEqual(20 - 2);
+        expect(plan.pages.length).toBeLessThanOrEqual(LIMITS.maxPdfPages - 2);
         for (const page of plan.pages) {
           let used = 0;
           for (const section of page.sections) {

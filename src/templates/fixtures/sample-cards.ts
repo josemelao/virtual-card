@@ -579,7 +579,7 @@ const CAPS_DESC_BASE =
 /**
  * Cartão de catálogo com texto largo em caixa alta (fonte de corpo pesada, ex.: Sora):
  * 4 categorias × 6 itens = 24 itens, nome 48, descrição 160 em maiúsculas, preço máximo e foto.
- * Pega subestimativas de altura e cortes no limite de linhas do catálogo sem estourar o teto de 20 páginas.
+ * Pega subestimativas de altura e cortes no limite de linhas do catálogo sem estourar o teto de 24 páginas.
  */
 export function buildCapsContent(segment: Segment = 'beauty'): CardContent {
   const content = createEmptyContent(segment);

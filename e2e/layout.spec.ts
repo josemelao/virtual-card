@@ -36,7 +36,7 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
       }
 
       // Textos com limite de linhas precisam caber inteiros (conteúdo máximo do esquema).
-      for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-clamp-8, .tp-desc'))) {
+      for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-clamp-8, .tp-clamp-10, .tp-desc'))) {
         if (el.closest('[aria-hidden="true"]')) continue;
         const style = getComputedStyle(el);
         if (style.display === 'none' || style.visibility === 'hidden') continue;
@@ -55,7 +55,7 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
         // Elementos decorativos (aria-hidden) podem sangrar de propósito; são cortados pela página.
         if (el.closest('[aria-hidden="true"]')) continue;
         // Textos com line-clamp escondem o excesso de propósito (mas são conferidos acima).
-        if (el.closest('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-clamp-8')) continue;
+        if (el.closest('.tp-clamp-1, .tp-clamp-2, .tp-clamp-3, .tp-clamp-4, .tp-clamp-5, .tp-clamp-6, .tp-clamp-7, .tp-clamp-8, .tp-clamp-10')) continue;
 
         const style = getComputedStyle(el);
         if (style.display === 'none' || style.visibility === 'hidden') continue;
@@ -436,5 +436,50 @@ test.describe('Matriz de layout dos 48 modelos', () => {
       }
     }
     expect(failures, `${failures.length} falha(s) no Apetite em 1 coluna:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('itens do catálogo usam foto 160x160 com texto e preço/botão alinhados ao topo (48 modelos)', async ({ page }) => {
+    test.setTimeout(600_000);
+    const failures: string[] = [];
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        await page.goto(`/render-sample/${family.key}/${finish.key}`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const report = await page.evaluate(() => {
+          const sizes = new Set<string>();
+          const leftGaps: number[] = [];
+          const sideGaps: number[] = [];
+          const items = Array.from(document.querySelectorAll<HTMLElement>('.pdf-page[data-page-kind="catalog"] .tp-item'));
+          for (const li of items) {
+            const photo = li.querySelector<HTMLElement>('.tp-item__photo');
+            if (!photo) continue;
+            const pr = photo.getBoundingClientRect();
+            sizes.add(`${Math.round(pr.width)}x${Math.round(pr.height)}`);
+            const left = li.querySelector<HTMLElement>('.tp-item__left');
+            const side = li.querySelector<HTMLElement>('.tp-item__side');
+            if (left) leftGaps.push(Math.round(left.getBoundingClientRect().top - pr.top));
+            if (side) sideGaps.push(Math.round(side.getBoundingClientRect().top - pr.top));
+          }
+          return { photos: sizes.size === 0 ? [] : Array.from(sizes), count: leftGaps.length, leftGaps, sideGaps };
+        });
+        if (report.photos.length === 0) {
+          failures.push(`${id}: nenhum item com foto no catálogo`);
+          continue;
+        }
+        if (report.photos.some((size) => size !== '160x160')) {
+          failures.push(`${id}: foto do item em ${report.photos.join(', ')} (esperado 160x160)`);
+        }
+        const leftOff = report.leftGaps.filter((gap) => Math.abs(gap) > 1);
+        if (leftOff.length > 0) {
+          failures.push(`${id}: texto (tp-item__left) desalinhado do topo da foto (${leftOff.slice(0, 3).join(', ')}px)`);
+        }
+        const sideOff = report.sideGaps.filter((gap) => Math.abs(gap) > 1);
+        if (sideOff.length > 0) {
+          failures.push(`${id}: preço/botão (tp-item__side) desalinhado do topo da foto (${sideOff.slice(0, 3).join(', ')}px)`);
+        }
+      }
+    }
+    expect(failures, `${failures.length} falha(s) de foto/alinhamento do catálogo:\n${failures.join('\n')}`).toEqual([]);
   });
 });

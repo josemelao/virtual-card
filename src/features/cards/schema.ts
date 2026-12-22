@@ -38,7 +38,7 @@ export const LIMITS = {
   maxCategories: 6,
   maxItems: 40,
   maxCardsPerAccount: 20,
-  maxPdfPages: 20,
+  maxPdfPages: 24,
   maxUploadBytes: 5 * 1024 * 1024,
   maxPriceCents: 9_999_999,
   maxImagePixels: 40_000_000,
