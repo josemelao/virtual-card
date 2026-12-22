@@ -19,12 +19,13 @@ import { FaqAccordion } from '@/components/site/faq-accordion';
 import { Reveal } from '@/components/site/reveal';
 import { buttonVariants } from '@/components/ui/button';
 import { brand } from '@/config/brand';
+import { FAMILY_COUNT, FINISHES_PER_FAMILY, MODEL_COUNT } from '@/config/site';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: `${brand.name} — cartões digitais em PDF para negócios do bairro`,
   description:
-    'Escolha entre 48 modelos, monte seu cartão com contatos, catálogo e preços e baixe um PDF com botões clicáveis para compartilhar no WhatsApp. Grátis para começar.',
+    `Escolha entre ${MODEL_COUNT} modelos, monte seu cartão com contatos, catálogo e preços e baixe um PDF com botões clicáveis para compartilhar no WhatsApp. Grátis para começar.`,
   alternates: { canonical: '/' },
   openGraph: {
     title: `${brand.name} — seu negócio na tela de quem importa`,
@@ -138,7 +139,7 @@ const STEPS = [
   {
     icon: Store,
     title: 'Escolha o modelo',
-    text: 'Diga o seu ramo e veja os modelos sugeridos. São 12 famílias com 4 acabamentos cada, todas editáveis depois.',
+    text: `Diga o seu ramo e veja os modelos sugeridos. São ${FAMILY_COUNT} famílias com ${FINISHES_PER_FAMILY} acabamentos cada, todas editáveis depois.`,
   },
   {
     icon: Palette,
@@ -225,7 +226,7 @@ export default function HomePage() {
                   Criar meu cartão grátis <ArrowRight aria-hidden="true" />
                 </Link>
                 <a href="#modelos" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
-                  Ver os 48 modelos
+                  {`Ver os ${MODEL_COUNT} modelos`}
                 </a>
               </div>
 
@@ -280,8 +281,8 @@ export default function HomePage() {
           <div className="container-page relative pb-12">
             <dl className="grid grid-cols-3 divide-x divide-line rounded-[26px] border border-line bg-surface/80 px-2 py-5 shadow-card backdrop-blur sm:px-4">
               {[
-                { value: '48', label: 'modelos prontos' },
-                { value: '12', label: 'famílias visuais' },
+                { value: String(MODEL_COUNT), label: 'modelos prontos' },
+                { value: String(FAMILY_COUNT), label: 'famílias visuais' },
                 { value: 'R$ 0', label: 'para começar' },
               ].map((stat) => (
                 <div key={stat.label} className="px-3 text-center sm:px-6">
@@ -386,7 +387,7 @@ export default function HomePage() {
             </div>
 
             <p className="mt-10 text-center text-[13px] text-paper/55">
-              Estes são só 12 dos 48 modelos. Todos ficam liberados para você escolher na galeria.
+              {`Estes são só 12 dos ${MODEL_COUNT} modelos. Todos ficam liberados para você escolher na galeria.`}
             </p>
           </div>
         </section>

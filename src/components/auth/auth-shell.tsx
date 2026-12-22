@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ArrowUpRight, Check, Sparkles } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
+import { brand } from '@/config/brand';
+import { MODEL_COUNT } from '@/config/site';
 
 const bullets = [
-  '48 modelos com a cara do seu ramo',
+  `${MODEL_COUNT} modelos com a cara do seu ramo`,
   'Serviços, menu e preços no mesmo cartão',
   'PDF pronto para enviar no WhatsApp',
 ];
@@ -70,7 +72,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-4">{children}</div>
         <p className="mt-8 text-center text-[12px] text-muted/80 lg:text-right">
-          Dúvidas? Fale com a gente em <span className="font-medium text-muted">contato@cartaodobairro.com.br</span>
+          Dúvidas? Fale com a gente em <span className="font-medium text-muted">{brand.supportEmail}</span>
         </p>
       </main>
     </div>
