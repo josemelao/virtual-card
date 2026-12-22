@@ -10,13 +10,43 @@ test.describe('Páginas públicas', () => {
     await expect(page.getByRole('heading', { name: /Doze estilos diferentes/ })).toBeVisible();
     await expect(page.locator('#modelos img')).toHaveCount(12);
     await expect(page.getByRole('heading', { name: /Um PDF leve/ })).toBeVisible();
-    await expect(page.locator('#duvidas details')).toHaveCount(6);
+    await expect(page.locator('#duvidas [data-faq-item]')).toHaveCount(6);
     await expect(page.locator('footer').getByText(/Feito para negócios do bairro/)).toBeVisible();
 
     // Navegação por âncora leva à seção de modelos.
     await page.getByRole('link', { name: 'Ver os 48 modelos' }).click();
     await expect(page).toHaveURL(/#modelos$/);
     await expect(page.getByRole('heading', { name: /Doze estilos diferentes/ })).toBeInViewport();
+  });
+
+  test('FAQ anima ao abrir/fechar e funciona pelo teclado', async ({ page }) => {
+    await page.goto('/');
+    const items = page.locator('#duvidas [data-faq-item]');
+    await expect(items).toHaveCount(6);
+    const second = items.nth(1);
+    const button = second.locator('button[aria-expanded]');
+    const panel = second.locator('[role="region"]');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toHaveAttribute('inert', '');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).not.toHaveAttribute('inert');
+    const transition = await panel.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { property: style.transitionProperty, rows: style.gridTemplateRows };
+    });
+    expect(transition.property).toContain('grid-template-rows');
+    expect(transition.rows).not.toBe('0px');
+    await page.keyboard.press('Space');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toHaveAttribute('inert', '');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    const duration = await panel.evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(duration).toMatch(/^(0s|0\.01ms|1e-05s)$/);
   });
 
   test('termos e privacidade abrem com conteúdo completo', async ({ page }) => {

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  ChevronDown,
   Clock3,
   Layers,
   MousePointerClick,
@@ -16,6 +15,8 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
+import { FaqAccordion } from '@/components/site/faq-accordion';
+import { Reveal } from '@/components/site/reveal';
 import { buttonVariants } from '@/components/ui/button';
 import { brand } from '@/config/brand';
 import { cn } from '@/lib/utils';
@@ -420,6 +421,7 @@ export default function HomePage() {
                 O cliente abre no celular e resolve tudo sem sair do arquivo: fala com você, vê onde fica e escolhe o que quer pedir.
               </p>
 
+              <Reveal delay={80}>
               <ul className="mt-8 space-y-6">
                 {FEATURES.map((feature) => {
                   const Icon = feature.icon;
@@ -436,6 +438,7 @@ export default function HomePage() {
                   );
                 })}
               </ul>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -481,23 +484,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {FAQ.map((item, index) => (
-                <details
-                  key={item.q}
-                  className="group rounded-[22px] border border-line bg-surface px-5 shadow-[0_10px_24px_-22px_rgba(30,27,23,0.4)] open:shadow-card sm:px-6"
-                  open={index === 0}
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-display text-[20px] font-semibold leading-snug tracking-[-0.01em] text-ink [&::-webkit-details-marker]:hidden">
-                    {item.q}
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-paper text-muted transition group-open:rotate-180 group-open:bg-accent-soft group-open:text-accent">
-                      <ChevronDown className="size-4" aria-hidden="true" />
-                    </span>
-                  </summary>
-                  <p className="pb-5 pr-10 text-[14.5px] leading-relaxed text-muted">{item.a}</p>
-                </details>
-              ))}
-            </div>
+            <FaqAccordion items={FAQ} />
           </div>
         </section>
 
