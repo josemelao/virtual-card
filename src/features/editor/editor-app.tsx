@@ -341,24 +341,32 @@ export function EditorApp({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div aria-live="polite" className="hidden items-center gap-1.5 text-xs font-medium text-muted md:flex">
+            <div
+              aria-live="polite"
+              data-save-status={autosave.status}
+              className="flex items-center gap-1.5 text-xs font-medium text-muted"
+            >
               {autosave.status === 'saved' && (
                 <>
-                  <CheckCircle2 className="size-4 text-accent" aria-hidden="true" />
-                  <span>{savedTime ? `Salvo às ${savedTime}` : 'Tudo salvo'}</span>
+                  <CheckCircle2
+                    key={autosave.lastSavedAt ?? 'saved'}
+                    className="save-pulse size-4 text-accent"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only md:not-sr-only">{savedTime ? `Salvo às ${savedTime}` : 'Tudo salvo'}</span>
                 </>
               )}
               {autosave.status === 'saving' && (
                 <>
                   <Spinner className="size-3.5 text-accent" label="Salvando" />
-                  <span>Salvando…</span>
+                  <span className="sr-only md:not-sr-only">Salvando…</span>
                 </>
               )}
               {autosave.status === 'error' && (
                 <>
                   <TriangleAlert className="size-4 text-danger" aria-hidden="true" />
                   <button type="button" onClick={() => void autosave.retry()} className="font-semibold text-danger underline underline-offset-2 hover:text-[#96190f]">
-                    Erro ao salvar · Tentar de novo
+                    <span className="sr-only md:not-sr-only">Erro ao salvar · Tentar de novo</span>
                   </button>
                 </>
               )}
@@ -388,7 +396,13 @@ export function EditorApp({
               <Smartphone aria-hidden="true" />
               <span>Prévia</span>
             </Button>
-            <Button size="md" onClick={() => void downloadPdf()} disabled={downloading} className="px-4 sm:px-5">
+            <Button
+              size="md"
+              onClick={() => void downloadPdf()}
+              disabled={downloading}
+              aria-busy={downloading}
+              className="px-4 sm:px-5"
+            >
               {downloading ? <Spinner className="size-[18px]" label="Gerando PDF" /> : <Download aria-hidden="true" />}
               <span className="hidden sm:inline">{downloading ? 'Gerando PDF…' : 'Baixar PDF'}</span>
               <span className="sm:hidden">{downloading ? 'Gerando…' : 'PDF'}</span>
@@ -454,6 +468,7 @@ export function EditorApp({
             aria-labelledby={`tab-${tab}`}
             className="mt-3.5 scroll-mt-24 rounded-[28px] border border-line bg-surface p-4 shadow-card sm:mt-4 sm:p-5"
           >
+            <div key={tab} className="editor-panel-enter">
             {tab === 'modelo' && (
               <ModelPanel
                 segment={doc.segment}
@@ -488,6 +503,7 @@ export function EditorApp({
               />
             )}
             {tab === 'informacoes' && <InfoPanel content={doc.content} update={update} />}
+            </div>
           </section>
 
           <p className="mt-4 px-2 text-center text-xs leading-relaxed text-muted lg:hidden">

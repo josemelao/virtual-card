@@ -73,6 +73,28 @@
   }
 }
 
+@keyframes ui-preview-next {
+  from {
+    opacity: 0;
+    translate: 10px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ui-preview-prev {
+  from {
+    opacity: 0;
+    translate: -10px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 @keyframes ui-slide-up {
   from {
     opacity: 0;
@@ -122,12 +144,11 @@
 }
 
 .preview-page-enter-next {
-  animation: ui-tab-in 180ms var(--ease-out) both;
+  animation: ui-preview-next 180ms var(--ease-out) both;
 }
 
 .preview-page-enter-prev {
-  animation: ui-tab-in 180ms var(--ease-out) both;
-  --tw-enter-sign: -1;
+  animation: ui-preview-prev 180ms var(--ease-out) both;
 }
 
 .save-pulse {

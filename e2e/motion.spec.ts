@@ -59,6 +59,79 @@ test.describe('Movimento e feedback visual', () => {
     }
   });
 
+  test('editor dá feedback visual em abas, prévia e autosave no celular', async ({ page }) => {
+    const user = await createUserAndSignIn(page);
+    const admin = adminClient();
+    const content = {
+      businessName: 'Ateliê Movimento',
+      categoryLabel: 'Beleza',
+      description: 'Cuidado de verdade para o seu dia a dia.',
+      signature: null,
+      textScale: 'amplo',
+      logo: null,
+      coverPhoto: null,
+      coverPhotoFocusX: 50,
+      coverPhotoFocusY: 50,
+      coverPhotoZoom: 1,
+      actionColumns: null,
+      actions: [{ type: 'whatsapp', enabled: true, label: 'Falar no WhatsApp', value: '(11) 98765-4321' }],
+      catalog: {
+        enabled: true,
+        title: 'Serviços',
+        verb: 'agendar',
+        categories: [
+          { id: 'cat-1', name: 'Unhas', items: [{ id: 'item-1', name: 'Esmaltação', description: 'Cor lisa e brilho.', priceCents: 5000, photo: null, action: false }] },
+          { id: 'cat-2', name: 'Cílios', items: [{ id: 'item-2', name: 'Volume', description: 'Fios leves.', priceCents: 8000, photo: null, action: false }] },
+        ],
+      },
+      hours: 'Seg a sáb · 9h às 19h',
+      address: 'Rua das Acácias, 128',
+      notes: '',
+    };
+    try {
+      const { data: inserted, error } = await admin
+        .from('cards')
+        .insert({ user_id: user.userId, segment: 'beauty', family_key: 'editorial', finish_key: 'marfim', content })
+        .select('id')
+        .single();
+      if (error || !inserted) throw error ?? new Error('insert card failed');
+      const cardId = inserted.id as string;
+
+      await page.goto(`/cartoes/${cardId}`);
+      await expect(page.locator('#editor-panel')).toBeVisible();
+
+      // 1) Troca de aba: conteúdo do painel entra com animação.
+      await page.getByRole('tab', { name: 'Catálogo' }).click();
+      const panelAnim = await page.locator('#editor-panel .editor-panel-enter').evaluate((el) => getComputedStyle(el).animationName);
+      expect(panelAnim).toBe('ui-tab-in');
+
+      // 2) Prévia paginada: próxima página anima na direção correta.
+      await page.getByRole('button', { name: 'Próxima página' }).click();
+      const preview = page.locator('[data-preview-direction="next"]').first();
+      await expect(preview).toBeVisible();
+      expect(await preview.evaluate((el) => getComputedStyle(el).animationName)).toBe('ui-preview-next');
+
+      // 3) No celular, o status de salvamento fica visível no cabeçalho e pulsa ao salvar.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.getByRole('tab', { name: 'Identidade' }).click();
+      await page.locator('#identity-name').fill('Ateliê Movimento 2');
+      await expect
+        .poll(
+          async () => {
+            const { data } = await admin.from('cards').select('content').eq('id', cardId).single();
+            return (data?.content as { businessName?: string } | null)?.businessName;
+          },
+          { timeout: 15000 },
+        )
+        .toBe('Ateliê Movimento 2');
+      const mobileStatus = page.locator('header [data-save-status]');
+      await expect(mobileStatus).toBeVisible();
+      await expect(mobileStatus).toHaveAttribute('data-save-status', 'saved');
+    } finally {
+      await deleteUserCompletely(user.userId);
+    }
+  });
+
   test('navegação interna mostra progresso de rota e conclui ao chegar', async ({ page }) => {
     const user = await createUserAndSignIn(page);
     try {

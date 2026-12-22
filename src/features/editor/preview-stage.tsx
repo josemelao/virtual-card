@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScaledPage } from '@/features/preview/scaled-page';
 import { cn } from '@/lib/utils';
 import { RenderPage } from '@/templates/card-document';
@@ -97,6 +97,24 @@ export function PreviewStage({
   const zoomIn = () => setZoom((value) => value + ZOOM_STEP);
   const resetZoom = () => setZoom(1);
 
+  // Direção da troca de página para a micro-transição (fade + slide curto).
+  const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
+  const dirTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (dirTimer.current !== null) window.clearTimeout(dirTimer.current);
+    },
+    [],
+  );
+  const goToPage = (nextIndex: number) => {
+    const clamped = Math.min(Math.max(nextIndex, 0), model.pages.length - 1);
+    if (clamped === safeIndex) return;
+    setDirection(clamped > safeIndex ? 'next' : 'prev');
+    if (dirTimer.current !== null) window.clearTimeout(dirTimer.current);
+    dirTimer.current = window.setTimeout(() => setDirection(null), 260);
+    onPageChange(clamped);
+  };
+
   return (
     <div
       className={cn(
@@ -125,23 +143,30 @@ export function PreviewStage({
       )}
 
       <div className="relative min-h-0 flex-1">
-        <ScaledPage
+        <div
           key={pageKey}
-          fit="contain"
-          zoom={zoom}
-          className="absolute inset-0"
+          data-preview-direction={direction ?? 'none'}
+          className={
+            direction === 'next'
+              ? 'preview-page-enter-next absolute inset-0'
+              : direction === 'prev'
+                ? 'preview-page-enter-prev absolute inset-0'
+                : 'absolute inset-0'
+          }
         >
-          <div style={textScaleCssVars(model.textScale)} data-text-scale={model.textScale}>
-            <RenderPage family={family} model={model} page={page} />
-          </div>
-        </ScaledPage>
+          <ScaledPage fit="contain" zoom={zoom} className="absolute inset-0">
+            <div style={textScaleCssVars(model.textScale)} data-text-scale={model.textScale}>
+              <RenderPage family={family} model={model} page={page} />
+            </div>
+          </ScaledPage>
+        </div>
       </div>
 
       <div className={cn('flex shrink-0 flex-col items-center gap-2', variant === 'desktop' ? 'pt-3' : 'pb-1 pt-3')}>
         <div className="flex w-full max-w-[320px] items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => onPageChange(Math.max(0, safeIndex - 1))}
+            onClick={() => goToPage(Math.max(0, safeIndex - 1))}
             disabled={safeIndex === 0}
             aria-label="Página anterior"
             className="flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm transition hover:border-ink/25 disabled:opacity-35 disabled:hover:border-line"
@@ -156,7 +181,7 @@ export function PreviewStage({
           </div>
           <button
             type="button"
-            onClick={() => onPageChange(Math.min(model.pages.length - 1, safeIndex + 1))}
+            onClick={() => goToPage(Math.min(model.pages.length - 1, safeIndex + 1))}
             disabled={safeIndex === model.pages.length - 1}
             aria-label="Próxima página"
             className="flex size-10 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm transition hover:border-ink/25 disabled:opacity-35 disabled:hover:border-line"
@@ -171,7 +196,7 @@ export function PreviewStage({
               <button
                 key={`${item.kind}-${item.anchorId}`}
                 type="button"
-                onClick={() => onPageChange(index)}
+                onClick={() => goToPage(index)}
                 aria-label={`Ir para ${PAGE_LABELS[item.kind] ?? 'página'} ${index + 1}`}
                 aria-current={index === safeIndex ? 'true' : undefined}
                 className={cn(

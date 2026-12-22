@@ -294,7 +294,7 @@ export function IdentityPanel({
           </div>
 
           {coverUrl ? (
-            <div className="mt-3.5 border-t border-line pt-3.5" data-cover-adjust-section>
+            <div className="editor-panel-enter mt-3.5 border-t border-line pt-3.5" data-cover-adjust-section>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h4 className="text-[13px] font-semibold text-ink">Ajustar foto de capa</h4>
