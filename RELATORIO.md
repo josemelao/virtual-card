@@ -312,3 +312,29 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 | Layout — mínimo, crop, logo, Apetite 1 coluna | ✅ todos verdes |
 | E2E editor/upload/web-card/web-layout/PDF 48/48 | ✅ 29 passando + 1 pulado |
 | Artefatos | ✅ capturas (25), miniaturas (48), exemplos e docs regenerados |
+
+---
+
+## 14. Ajuste de catálogo — foto 160×160 e alinhamento ao topo (22/12/2026)
+
+**Estado:** implementado e validado no commit desta rodada, a pedido do usuário para testar visualmente.
+
+### O que mudou
+
+- **Foto do item do catálogo (PDF/prévia):** `.tp-item__photo` e `.tp-cat-cards .tp-item__photo` passaram de 88×88 px para **160×160 px** (`object-fit: cover`, mesmo raio proporcional). No planejador, `PHOTO_SIZE` passou de 88 para 160 para refletir a nova largura/altura mínima do item na estimativa de linhas e na paginação; testes unitários que citavam o mínimo de 88 px foram atualizados. A página web `/c/<slug>` (classes `.wc-*`) não foi alterada.
+- **Alinhamento ao topo:** `.tp-item` e `.tp-item__main` passaram de `align-items: center` para `align-items: flex-start`, e `.tp-item__left` de `justify-content: center` para `justify-content: flex-start`. Com isso foto, nome/descrição (`tp-item__left`) e preço/botão (`tp-item__side`) começam na mesma linha superior do item. O preço/botão alinhado ao topo é uma decisão visual fácil de reverter isoladamente caso não agrade.
+- **Impacto na paginação e limites:** com fotos maiores, itens com foto ficam com altura mínima de 160 px + padding e a coluna de texto fica mais estreita; o planejador repagina automaticamente. No exemplo de beleza (Editorial Marfim), a página 1 passou a comportar Unhas + Cílios e Combos foi para a página 2 (2 itens) — expectativas de `render-model.test.ts` atualizadas. No estresse máximo (40 itens com foto 160 px), alguns modelos passaram de 20 para 22 páginas, então `LIMITS.maxPdfPages` subiu de **20 para 24** (testes passaram a usar a constante). O pior caso de texto (160 caracteres em caixa alta com Sora em modelo estreito) passou a exigir 10 linhas: a descrição foi para **`tp-clamp-10`** (`MAX_DESC_LINES = 10`) e o fator Sora caixa alta subiu para 0,80; a matriz `caps` (24 itens) valida os 48 modelos sem corte.
+
+### Evidências desta rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + unitários) | ✅ 15 arquivos, **118 testes** |
+| `npm run test:db` (RLS, Storage, publicações) | ✅ 3 arquivos, **18 testes** |
+| `npm run build` | ✅ compilado sem erros |
+| `npx playwright test` (suíte completa) | ✅ **30 passando + 1 pulado** (visual opcional) |
+| Layout — foto 160×160 + alinhamento ao topo (48 modelos) | ✅ fotos sempre 160×160; `tp-item__left` e `tp-item__side` alinhados ao topo da foto (≤1 px) |
+| Layout — estresse com foto 160 px | ✅ até 22 páginas (teto 24), 40 itens, sem estouro/corte |
+| Layout — demais matrizes (curto, estresse 48×3, crop, logo, caps 160, mínimo, pills/Urbano, Apetite 1 coluna) | ✅ todas verdes |
+| E2E editor/upload/web-card/web-layout/PDF 48/48 | ✅ 30 passando + 1 pulado |
+| Artefatos | ✅ capturas (25), miniaturas (48), exemplos e docs regenerados |

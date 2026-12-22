@@ -2,7 +2,7 @@
 
 **Data:** 22/12/2026  
 **Repositório:** https://github.com/josemelao/virtual-card (branch `main`)  
-**Estado:** rodada de polimento F–I concluída e commitada. A rodada de feedback visual (seção 7 — capas fluidas, catálogo com altura real, foto contida + ajuste inline, logo preenchendo o quadro) foi **implementada e validada em 22/12/2026** (commits `14bea11`, `a0469e6`, `a6ee473`, `86162cc`, `4d1ca07`, `ecb6b47`). Uma **segunda rodada de feedback visual** (pills de categoria, folga do título do Urbano, gap preço→botão e estimativa de catálogo por fonte/caixa) foi implementada e validada na sequência.
+**Estado:** rodada de polimento F–I concluída e commitada. A rodada de feedback visual (seção 7 — capas fluidas, catálogo com altura real, foto contida + ajuste inline, logo preenchendo o quadro) foi **implementada e validada em 22/12/2026** (commits `14bea11`, `a0469e6`, `a6ee473`, `86162cc`, `4d1ca07`, `ecb6b47`). Uma **segunda rodada de feedback visual** (pills de categoria, folga do título do Urbano, gap preço→botão e estimativa de catálogo por fonte/caixa) foi implementada e validada na sequência, seguida de um ajuste de catálogo (foto 160×160 px e alinhamento ao topo).
 
 Este documento registra o contexto, as decisões tomadas ao longo da conversa, o que já está implementado e o plano da próxima rodada, para continuidade em outro computador.
 
@@ -69,7 +69,8 @@ Instruções completas de instalação, banco local/hospedado, Auth, Storage, SM
 - `a6ee473` **C — foto contida + ajuste inline:** `overflow: hidden` no herói do Técnico (auditados os 12 wrappers; teste de zoom contido em 48 modelos); modal de capa só seleciona/baixa foto e fecha ao escolher; ajuste inline na aba Identidade com preview ao vivo no desktop e preview compacto do cartão no celular; E2E `editor-tweaks`/`upload` atualizados.
 - `86162cc` **D — logo preenchendo o quadro:** `object-fit: cover` + `width/height: 100%` + padding 0 nos quadros quadrados/redondos das 7 famílias, no medalhão do Editorial, no selo de sumário/catálogo, no thumbnail do editor e no topo da web; logo larga 600×200 no E2E de upload e teste nos 48 modelos (`?logo=1`).
 - **Segunda rodada de feedback visual (22/12/2026):** pills de categoria em `<p>` (Apetite/Delicado/Bairro/Confiança) restaurados com especificidade maior que o reset `.pdf-page p`; título do Urbano com `margin-top: 24px`; gap preço→botão 12px (CSS + `CTA_GAP`); estimativa do catálogo por fonte/caixa (tabelas medidas), coluna lateral calculada pelo preço+CTA (até 260px), verbo no CTA, descrição até 8 linhas (`tp-clamp-8`), fixture `caps` com 24 itens × descrição 160 em caixa alta; piso do herói do Delicado 340→314px. Verificação: `npm run verify` 118 testes; `npm run test:db` 18; build ok; Playwright 29 passando + 1 pulado.
-- **E — fechamento:** `npm run verify` 118 testes/15 arquivos; `npm run test:db` 18/18; `npm run build` ok; E2E completo 29 passando + 1 pulado (visual opcional), após a segunda rodada de feedback e correções da revisão final (Apetite 1 coluna, estimativa em caixa alta/caps, cantos do Técnico, trava de upload no modal de capa e teto de herói com fixture minimal); capturas, miniaturas e exemplos regenerados; README/RELATORIO/planejamento atualizados; commits enviados ao GitHub.
+- **Ajuste de catálogo (22/12/2026):** foto do item no catálogo do PDF/prévia de 88×88 para 160×160 px (CSS + `PHOTO_SIZE` no planejador) e alinhamento ao topo de `.tp-item`, `.tp-item__main` e `.tp-item__left` (foto, texto e preço/botão na mesma linha superior). Verificação: `npm run verify` 118 testes; build ok; Playwright 30 passando + 1 pulado.
+- **E — fechamento:** `npm run verify` 118 testes/15 arquivos; `npm run test:db` 18/18; `npm run build` ok; E2E completo 30 passando + 1 pulado (visual opcional), após a segunda rodada de feedback, ajuste de catálogo e correções da revisão final (Apetite 1 coluna, estimativa em caixa alta/caps, cantos do Técnico, trava de upload no modal de capa e teto de herói com fixture minimal); capturas, miniaturas e exemplos regenerados; README/RELATORIO/planejamento atualizados; commits enviados ao GitHub.
 
 ---
 
@@ -136,7 +137,7 @@ npm run dev
 - Amostras: `/render-sample/<familia>/<acabamento>?fixture=stress&scale=amplo|maior|maximo` e `/web-sample/<familia>/<acabamento>`
 - Testes: `npm run verify`; `npm run test:db`; `npx playwright test` (Edge/Chrome + Supabase local); `CAPTURE_UI=1 npx playwright test e2e/visual.spec.ts`; `npm run build`.
 
-Última verificação registrada (22/12/2026): 118 testes unitários (15 arquivos), 18 de banco (3 arquivos), build ok, Playwright 29 passando + 1 pulado (visual opcional) contra o servidor local.
+Última verificação registrada (22/12/2026): 118 testes unitários (15 arquivos), 18 de banco (3 arquivos), build ok, Playwright 30 passando + 1 pulado (visual opcional) contra o servidor local.
 
 ---
 
