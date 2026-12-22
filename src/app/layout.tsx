@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Toaster } from 'sonner';
+import { RouteProgress } from '@/components/app/route-progress';
 import { brand, getSiteUrl } from '@/config/brand';
 import './globals.css';
 import '@/templates/styles/document.css';
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth">
       <body className="min-h-dvh antialiased">
+        <RouteProgress />
         {children}
         <Toaster
           position="bottom-center"

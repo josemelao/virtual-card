@@ -58,4 +58,33 @@ test.describe('Movimento e feedback visual', () => {
       await deleteUserCompletely(user.userId);
     }
   });
+
+  test('navegação interna mostra progresso de rota e conclui ao chegar', async ({ page }) => {
+    const user = await createUserAndSignIn(page);
+    try {
+      await page.goto('/cartoes');
+      await page.evaluate(() => {
+        const store = { states: [] as string[] };
+        (window as unknown as { __progressStates: string[] }).__progressStates = store.states;
+        const record = () => {
+          const state = document.querySelector('[data-route-progress]')?.getAttribute('data-state');
+          if (state && store.states[store.states.length - 1] !== state) store.states.push(state);
+        };
+        record();
+        new MutationObserver(record).observe(document.documentElement, {
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['data-state'],
+        });
+      });
+      await page.getByRole('link', { name: /Criar (meu primeiro|novo) cartão/ }).first().click();
+      await page.waitForURL(/\/cartoes\/novo$/);
+      await expect(page.getByRole('heading', { name: /Primeiro, para quem é o seu cartão/ })).toBeVisible();
+      const states = await page.evaluate(() => (window as unknown as { __progressStates: string[] }).__progressStates);
+      expect(states).toContain('loading');
+      expect(states).toContain('done');
+    } finally {
+      await deleteUserCompletely(user.userId);
+    }
+  });
 });
