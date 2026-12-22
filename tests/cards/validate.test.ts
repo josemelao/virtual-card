@@ -128,7 +128,7 @@ describe('esquema e padrões', () => {
     expect(food.catalog.verb).toBe('pedir');
     expect(createEmptyContent('beauty').catalog.verb).toBe('agendar');
     expect(createEmptyContent('services').catalog.title).toBe('Serviços');
-    expect(SEGMENTS).toEqual(['beauty', 'services', 'food', 'other']);
+    expect(SEGMENTS).toEqual(['beauty', 'services', 'food', 'digital', 'independent', 'other']);
   });
 
   it('começa com apenas o WhatsApp ligado por padrão', () => {

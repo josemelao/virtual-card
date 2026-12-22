@@ -5,13 +5,17 @@ test.describe('Galeria pública de modelos', () => {
   test('visitante filtra, busca, abre o preview, troca acabamento e vai para o cadastro', async ({ page }) => {
     await page.goto('/modelos');
     await expect(page.getByRole('heading', { level: 1, name: /Um cartão com a cara do seu negócio/ })).toBeVisible();
-    await expect(page.locator('[data-models-count]')).toContainText('48');
-    await expect(page.locator('main ul img')).toHaveCount(48);
+    await expect(page.locator('[data-models-count]')).toContainText('72');
+    await expect(page.locator('main ul img')).toHaveCount(72);
 
     await page.getByRole('button', { name: /^Beleza e estética/ }).click();
     await expect(page.locator('[data-models-count]')).toContainText('16');
     await expect(page.locator('main ul img')).toHaveCount(16);
 
+    await page.getByRole('button', { name: /^Todos/ }).click();
+    await page.getByRole('button', { name: /^Serviços digitais/ }).click();
+    await expect(page.locator('[data-models-count]')).toContainText('12');
+    await expect(page.locator('main ul img')).toHaveCount(12);
     await page.getByRole('button', { name: /^Todos/ }).click();
     await page.locator('#models-search').fill('Noir');
     await expect(page.locator('[data-models-count]')).toContainText('4');

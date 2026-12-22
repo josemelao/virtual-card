@@ -87,6 +87,21 @@ describe('RLS, limites e storage (Supabase local)', () => {
     expect(error).not.toBeNull();
   });
 
+  it('aceita os novos segmentos digital e independent', async () => {
+    const digital = await b.client
+      .from('cards')
+      .insert({ ...cardPayload(b.id, 'digital'), family_key: 'pulso', finish_key: 'neon' })
+      .select('id')
+      .single();
+    expect(digital.error).toBeNull();
+    const independent = await b.client
+      .from('cards')
+      .insert({ ...cardPayload(b.id, 'independent'), family_key: 'cuidado', finish_key: 'sereno' })
+      .select('id')
+      .single();
+    expect(independent.error).toBeNull();
+  });
+
   it('usuário A não consegue mover o próprio cartão para outro dono', async () => {
     const { data: mine } = await a.client.from('cards').select('id').eq('user_id', a.id).limit(1);
     const { error } = await a.client.from('cards').update({ user_id: b.id }).eq('id', mine![0].id);

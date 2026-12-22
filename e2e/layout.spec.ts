@@ -114,7 +114,7 @@ async function inspectCoverGap(page: Page) {
   });
 }
 
-test.describe('Matriz de layout dos 48 modelos', () => {
+test.describe('Matriz de layout dos modelos do catálogo', () => {
   test('conteúdo curto no preset Máximo preenche a capa sem vão entre identidade e ações', async ({ page }) => {
     test.setTimeout(1_200_000);
     const failures: string[] = [];
@@ -299,11 +299,11 @@ test.describe('Matriz de layout dos 48 modelos', () => {
         }
       }
     }
-    if (checkedFrames === 0) failures.push('nenhum quadro de logo quadrado foi encontrado nos 48 modelos');
+    if (checkedFrames === 0) failures.push('nenhum quadro de logo quadrado foi encontrado nos modelos');
     expect(failures, `${failures.length} falha(s) de logo:\n${failures.join('\n')}`).toEqual([]);
   });
 
-  test('catálogo com texto largo em caixa alta não é subestimado nem cortado (48 modelos)', async ({ page }) => {
+  test('catálogo com texto largo em caixa alta não é subestimado nem cortado', async ({ page }) => {
     test.setTimeout(1_200_000);
     const failures: string[] = [];
     for (const family of CATALOG_FAMILIES) {
@@ -438,7 +438,7 @@ test.describe('Matriz de layout dos 48 modelos', () => {
     expect(failures, `${failures.length} falha(s) no Apetite em 1 coluna:\n${failures.join('\n')}`).toEqual([]);
   });
 
-  test('itens do catálogo usam foto 160x160 com texto e preço/botão alinhados ao topo (48 modelos)', async ({ page }) => {
+  test('itens do catálogo usam foto 160x160 com texto e preço/botão alinhados ao topo', async ({ page }) => {
     test.setTimeout(600_000);
     const failures: string[] = [];
     for (const family of CATALOG_FAMILIES) {

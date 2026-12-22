@@ -1,7 +1,8 @@
 import type { ComponentType, CSSProperties } from 'react';
 import type { ActionType, Segment, TextScale } from '@/features/cards/schema';
+import type { ResolvedModelTexts } from './model-texts';
 
-export type Universe = 'beauty' | 'services' | 'food';
+export type Universe = 'beauty' | 'services' | 'food' | 'digital' | 'independent';
 
 export interface FinishSummary {
   key: string;
@@ -19,6 +20,8 @@ export interface FamilyMeta {
   description: string;
   bestFor: string;
   finishes: FinishSummary[];
+  /** Famílias “coringa” que funcionam bem sem foto/logo por design. */
+  supportsNoMedia?: boolean;
 }
 
 export interface RenderAction {
@@ -49,6 +52,8 @@ export interface CoverModel {
   description: string;
   /** null = frase padrão da família; "" = escondida; texto = personalizada. */
   signature: string | null;
+  /** Microtextos já resolvidos da família (null = não renderizar). */
+  modelTexts: ResolvedModelTexts;
   monogram: string;
   logoSrc: string | null;
   coverPhotoSrc: string | null;

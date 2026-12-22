@@ -26,7 +26,7 @@ function contrast(a: string, b: string): number {
 const TEXT = 4.5;
 
 describe('contraste dos acabamentos (WCAG AA para texto)', () => {
-  it('botões primários, textos e rótulos têm contraste suficiente em todos os 48 acabamentos', () => {
+  it('botões primários, textos e rótulos têm contraste suficiente em todos os 72 acabamentos', () => {
     const failures: string[] = [];
     for (const [familyKey, finishes] of Object.entries(FINISH_TOKENS)) {
       for (const finish of finishes) {
@@ -52,7 +52,7 @@ describe('contraste dos acabamentos (WCAG AA para texto)', () => {
     expect(failures, `${failures.length} par(es) abaixo de ${TEXT}:1:\n${failures.join('\n')}`).toEqual([]);
   });
 
-  it('a cor de destaque para textos grandes/ícones mantém ao menos 3:1 em todos os 48 acabamentos', () => {
+  it('a cor de destaque para textos grandes/ícones mantém ao menos 3:1 em todos os 72 acabamentos', () => {
     const failures: string[] = [];
     for (const [familyKey, finishes] of Object.entries(FINISH_TOKENS)) {
       for (const finish of finishes) {

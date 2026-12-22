@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T17:23:40.302Z",
+  "generatedAt": "2026-12-22T19:28:50.499Z",
   "models": [
     {
       "id": "editorial:marfim",
@@ -336,6 +336,174 @@
       "finish": "creme",
       "thumbnail": "/gallery/forno--creme.webp",
       "name": "Forno Creme"
+    },
+    {
+      "id": "pulso:neon",
+      "family": "pulso",
+      "finish": "neon",
+      "thumbnail": "/gallery/pulso--neon.webp",
+      "name": "Pulso Neon"
+    },
+    {
+      "id": "pulso:chrom",
+      "family": "pulso",
+      "finish": "chrom",
+      "thumbnail": "/gallery/pulso--chrom.webp",
+      "name": "Pulso Chrom"
+    },
+    {
+      "id": "pulso:sunset",
+      "family": "pulso",
+      "finish": "sunset",
+      "thumbnail": "/gallery/pulso--sunset.webp",
+      "name": "Pulso Sunset"
+    },
+    {
+      "id": "pulso:menta",
+      "family": "pulso",
+      "finish": "menta",
+      "thumbnail": "/gallery/pulso--menta.webp",
+      "name": "Pulso Menta"
+    },
+    {
+      "id": "estudio:galeria",
+      "family": "estudio",
+      "finish": "galeria",
+      "thumbnail": "/gallery/estudio--galeria.webp",
+      "name": "Estúdio Galeria"
+    },
+    {
+      "id": "estudio:carvao",
+      "family": "estudio",
+      "finish": "carvao",
+      "thumbnail": "/gallery/estudio--carvao.webp",
+      "name": "Estúdio Carvão"
+    },
+    {
+      "id": "estudio:salvia",
+      "family": "estudio",
+      "finish": "salvia",
+      "thumbnail": "/gallery/estudio--salvia.webp",
+      "name": "Estúdio Sálvia"
+    },
+    {
+      "id": "estudio:areia",
+      "family": "estudio",
+      "finish": "areia",
+      "thumbnail": "/gallery/estudio--areia.webp",
+      "name": "Estúdio Areia"
+    },
+    {
+      "id": "assinatura:marinho",
+      "family": "assinatura",
+      "finish": "marinho",
+      "thumbnail": "/gallery/assinatura--marinho.webp",
+      "name": "Assinatura Marinho"
+    },
+    {
+      "id": "assinatura:borgonha",
+      "family": "assinatura",
+      "finish": "borgonha",
+      "thumbnail": "/gallery/assinatura--borgonha.webp",
+      "name": "Assinatura Borgonha"
+    },
+    {
+      "id": "assinatura:pedra",
+      "family": "assinatura",
+      "finish": "pedra",
+      "thumbnail": "/gallery/assinatura--pedra.webp",
+      "name": "Assinatura Pedra"
+    },
+    {
+      "id": "assinatura:esmeralda",
+      "family": "assinatura",
+      "finish": "esmeralda",
+      "thumbnail": "/gallery/assinatura--esmeralda.webp",
+      "name": "Assinatura Esmeralda"
+    },
+    {
+      "id": "cuidado:sereno",
+      "family": "cuidado",
+      "finish": "sereno",
+      "thumbnail": "/gallery/cuidado--sereno.webp",
+      "name": "Cuidado Sereno"
+    },
+    {
+      "id": "cuidado:lavanda",
+      "family": "cuidado",
+      "finish": "lavanda",
+      "thumbnail": "/gallery/cuidado--lavanda.webp",
+      "name": "Cuidado Lavanda"
+    },
+    {
+      "id": "cuidado:areia",
+      "family": "cuidado",
+      "finish": "areia",
+      "thumbnail": "/gallery/cuidado--areia.webp",
+      "name": "Cuidado Areia"
+    },
+    {
+      "id": "cuidado:noite",
+      "family": "cuidado",
+      "finish": "noite",
+      "thumbnail": "/gallery/cuidado--noite.webp",
+      "name": "Cuidado Noite"
+    },
+    {
+      "id": "atelie:kraft",
+      "family": "atelie",
+      "finish": "kraft",
+      "thumbnail": "/gallery/atelie--kraft.webp",
+      "name": "Ateliê Kraft"
+    },
+    {
+      "id": "atelie:barro",
+      "family": "atelie",
+      "finish": "barro",
+      "thumbnail": "/gallery/atelie--barro.webp",
+      "name": "Ateliê Barro"
+    },
+    {
+      "id": "atelie:linho",
+      "family": "atelie",
+      "finish": "linho",
+      "thumbnail": "/gallery/atelie--linho.webp",
+      "name": "Ateliê Linho"
+    },
+    {
+      "id": "atelie:tinta",
+      "family": "atelie",
+      "finish": "tinta",
+      "thumbnail": "/gallery/atelie--tinta.webp",
+      "name": "Ateliê Tinta"
+    },
+    {
+      "id": "rota-movel:laranja",
+      "family": "rota-movel",
+      "finish": "laranja",
+      "thumbnail": "/gallery/rota-movel--laranja.webp",
+      "name": "Rota Móvel Laranja"
+    },
+    {
+      "id": "rota-movel:grafite",
+      "family": "rota-movel",
+      "finish": "grafite",
+      "thumbnail": "/gallery/rota-movel--grafite.webp",
+      "name": "Rota Móvel Grafite"
+    },
+    {
+      "id": "rota-movel:azul",
+      "family": "rota-movel",
+      "finish": "azul",
+      "thumbnail": "/gallery/rota-movel--azul.webp",
+      "name": "Rota Móvel Azul"
+    },
+    {
+      "id": "rota-movel:verde",
+      "family": "rota-movel",
+      "finish": "verde",
+      "thumbnail": "/gallery/rota-movel--verde.webp",
+      "name": "Rota Móvel Verde"
     }
   ]
 }

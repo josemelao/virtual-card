@@ -70,7 +70,7 @@ test.describe.serial('Jornada completa do lojista', () => {
     await page.getByRole('button', { name: /Beleza e estética/ }).click();
 
     const modelButtons = page.getByRole('button', { name: /^Ver modelo / });
-    await expect(modelButtons).toHaveCount(12);
+    await expect(modelButtons).toHaveCount(18);
 
     await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
     const dialog = page.getByRole('dialog');

@@ -8,6 +8,7 @@ import {
   resolveQuickAction,
 } from '@/features/cards/links';
 import { actionKey, LIMITS, type CardRecord } from '@/features/cards/schema';
+import { resolveModelTexts } from './model-texts';
 import { CATALOG_INDEX_ANCHOR, planCatalog } from './planner';
 import { getFinishDefinition } from './registry';
 import type {
@@ -53,7 +54,7 @@ export function displayBusinessName(businessName: string): string {
 }
 
 export function buildCoverModel(
-  record: Pick<CardRecord, 'content'>,
+  record: Pick<CardRecord, 'content' | 'familyKey'>,
   assetUrls: Record<string, string>,
   catalogCta: CoverModel['catalogCta'],
 ): CoverModel {
@@ -81,6 +82,7 @@ export function buildCoverModel(
     categoryLabel: content.categoryLabel.trim(),
     description: content.description.trim(),
     signature: content.signature,
+    modelTexts: resolveModelTexts(record.familyKey, content.modelTexts),
     monogram: getMonogram(content.businessName),
     logoSrc: content.logo ? assetUrls[content.logo.path] ?? null : null,
     coverPhotoSrc: content.coverPhoto ? assetUrls[content.coverPhoto.path] ?? null : null,

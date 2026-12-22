@@ -218,3 +218,28 @@ O usuário testou o PDF/página no app com o cartão “Lanchonete do Gordão”
 - **Acessibilidade:** auditoria automática de contraste AA na landing (`a11y-contrast.spec.ts`), textos essenciais ≥12 px, foco/teclado preservados.
 - **Evidências:** `npm run verify` 121 testes; `npm run test:db` 18; build ok; Playwright 36 passando + 1 pulado.
 - **Próximo passo aprovado:** P1 (nova identidade “gráfica de bairro”, landing/builder e galeria `/modelos`), depois P2 (6 famílias novas/72 modelos) e P3 (registro de ideias premium, sem implementar).
+
+---
+
+## 10. Rodada P1 — nova identidade “gráfica de bairro”, landing e /modelos (22/12/2026)
+
+- **Status:** implementada e validada (commit `feat(brand,site,ui): nova identidade grafica de bairro, landing com mini-builder e galeria de modelos`).
+- **Identidade:** tokens em `src/config/theme.ts` espelhados em `globals.css` (papel/tinta/verde tinta + vermelhão `#AD3414` ajustado para contraste ≥4,5:1 inclusive sobre papel forte), Manrope como corpo e Fraunces como display, marca-carimbo (`BrandMark`/`icon.svg`), botões táteis com sombra offset, novos primitivos visuais (dialog/input/switch/badge/help-tip).
+- **Landing:** header com menu mobile acessível, hero editorial com **mini-builder ao vivo** (nome + nicho, 3 capas renderizadas com templates reais), passos numerados sem cards, vitrine por nichos com capas reais e abas (Beleza, Serviços, Alimentação, Digital, Autônomos, Outros), encarte de recursos com imagens reais, ticker de públicos (pausa no hover, estático em reduced motion), FAQ editorial animado, CTA em bloco-carimbo e rodapé.
+- **Galeria pública `/modelos`:** 72 modelos, fichas de filtro por nicho, busca, contagem dinâmica, preview em diálogo com troca de acabamentos por paleta, CTA que leva visitante a `/criar-conta?modelo=...` e logado a `/cartoes/novo?modelo=...`; wizard abre com o modelo pré-selecionado; sitemap inclui `/modelos`.
+- **Auth/painel/editor:** AuthShell em split editorial sem blobs/Sparkles; AppHeader e CardsGrid com tinta, bordas e sombras de impressão; editor com palco “bancada de gráfica”, abas e prévia com o movimento do P0; contratos de teste preservados.
+- **Decisões:** `Cuidado` usa `decoration: 'garden'` (o nome `arch` já pertence à Editorial, e o teste exige 18 motivos únicos); `Rota Móvel` usa a chave `rota-movel` e nome “Rota Móvel” para não colidir com a família `rota` já existente.
+
+---
+
+## 11. Rodada P2 — 6 famílias novas, 72 modelos e textos do modelo (22/12/2026)
+
+- **Status:** implementada e validada; 48 modelos antigos intocados.
+- **Novos segmentos:** `digital` (“Serviços digitais & criadores”) e `independent` (“Autônomos & a domicílio”) em `SEGMENTS`/`SEGMENT_LABELS`, wizard, filtros, rótulos de universo; migração `20261223000001_segments_expand.sql` amplia os CHECKs de `cards` e `card_publications` (teste de banco cobre inserção nos novos segmentos).
+- **Famílias novas (4 acabamentos cada):** Pulso (Neon, Chrom, Sunset, Menta — catálogo `bold`), Estúdio (Galeria, Carvão, Sálvia, Areia — `linen`), Assinatura (Marinho, Borgonha, Pedra, Esmeralda — `menu`), Cuidado (Sereno, Lavanda, Areia, Noite — `cards`), Ateliê (Kraft, Barro, Linho, Tinta — `cards`), Rota Móvel (Laranja, Grafite, Azul, Verde — `bold`). Paletas ajustadas onde o contraste WCAG exigiu (ex.: vermelhão/acentos e tons de texto do Ateliê Barro).
+- **Layouts e regras:** cada capa tem herói fluido com teto 1150px, identidade e bloco inferior com `margin-top: auto`, ações que esticam/encolhem, `data-density` (denso com 5+ botões/CTA ou textos longos), `data-name-size` (xl/lg/md), foto de capa opcional com foco/zoom (contida em quadro `overflow: hidden`), logo opcional em quadro fixo `cover` sem padding e fallback gráfico próprio (inclusive sem foto/logo). Catálogo e sumário reutilizam os shells existentes.
+- **Textos do modelo (`modelTexts`):** campos `badge`, `kicker`, `tag`, `credential` e `highlight` no conteúdo (default seguro para cartões antigos via Zod/normalize, sem migração de banco); resolução tri-state por família; seção “Textos do modelo” na aba Identidade com dica, contador, ocultar ao apagar e “Restaurar padrão”; “CRP 00/00000” nunca é padrão (registro profissional nasce vazio); textos persistem ao trocar de família e vão para prévia, PDF e página web. Seção “Textos do modelo” não aparece nas 12 famílias antigas.
+- **Web card:** novas decorações `wc--deco-pulse`, `wc--deco-collage`, `wc--deco-crest`, `wc--deco-garden`, `wc--deco-stamp` e `wc--deco-hazard` no fim de `web-card.css`, sem alterar as classes antigas.
+- **Fixtures e artefatos:** amostras próprias para os 6 novos modelos (com fotos stock locais já existentes), `gallery:generate` gerou 72 miniaturas, fixtures curto/estresse/mínimo/caps funcionam nos novos universos.
+- **Testes novos:** `tests/templates/model-texts.test.ts`, `tests/brand-tokens.test.ts`, `tests/site-content.test.tsx`, `tests/app-feedback.test.tsx`; E2E `landing.spec.ts`, `models-gallery.spec.ts`, `model-texts.spec.ts`, `new-models-dense.spec.ts` (24 novos em estresse@Máximo e short@Máximo com foto+logo+5 botões+catálogo) e matrizes existentes passando a iterar 72 modelos.
+- **Observação:** o teste `new-models-dense` cobre exatamente o cenário pedido pelo usuário (imagens + máximo de botões + preset Máximo); as lâminas de QA dos 24 modelos em `stress@Máximo` foram geradas e revisadas visualmente antes do fechamento.

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { CATALOG_FAMILIES } from '../src/templates/catalog-data';
+import { CATALOG_FAMILIES, TOTAL_MODELS } from '../src/templates/catalog-data';
 import { LIMITS } from '../src/features/cards/schema';
 
 /** Normaliza texto extraído do PDF: alguns modelos usam maiúsculas e espaçamento entre letras. */
@@ -13,10 +13,10 @@ function normalizeText(value: string): string {
 }
 
 /**
- * Gera um PDF real (via Chromium, com o conteúdo de estresse) para cada um dos 48 modelos
+ * Gera um PDF real (via Chromium, com o conteúdo de estresse) para cada um dos modelos do catálogo
  * e confere páginas, formato 9:16, texto, links e tamanho. Roda contra a rota de amostra.
  */
-test('os 48 modelos geram PDFs válidos com o conteúdo de estresse', async ({ page }) => {
+test('os modelos do catálogo geram PDFs válidos com o conteúdo de estresse', async ({ page }) => {
   test.setTimeout(900_000);
   const failures: string[] = [];
   let checked = 0;
@@ -85,7 +85,7 @@ test('os 48 modelos geram PDFs válidos com o conteúdo de estresse', async ({ p
     }
   }
 
-  console.log(`PDFs verificados: ${checked}/48 · maior arquivo: ${largestModel} (${(largestBytes / 1024 / 1024).toFixed(2)} MB)`);
+  console.log(`PDFs verificados: ${checked}/${TOTAL_MODELS} · maior arquivo: ${largestModel} (${(largestBytes / 1024 / 1024).toFixed(2)} MB)`);
   expect(failures, `${failures.length} falha(s):\n${failures.join('\n')}`).toEqual([]);
-  expect(checked).toBe(48);
+  expect(checked).toBe(TOTAL_MODELS);
 });

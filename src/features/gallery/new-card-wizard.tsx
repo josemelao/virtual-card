@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Sparkles, Shapes, UtensilsCrossed, Wrench } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Sparkles, Shapes, Smartphone, UtensilsCrossed, Wrench } from 'lucide-react';
 import { createCardAction } from '@/actions/cards';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,20 +13,17 @@ import type { Segment } from '@/features/cards/schema';
 import { SEGMENT_LABELS } from '@/features/cards/schema';
 import { cn } from '@/lib/utils';
 import { FAMILY_COUNT } from '@/config/site';
-import { getFamily, listFamilies, resolveFinishKey, UNIVERSE_LABELS } from '@/templates/registry';
-import type { FamilyDefinition, Universe } from '@/templates/types';
+import { getFamily, listFamilies, resolveFinishKey, segmentForUniverse, UNIVERSE_LABELS } from '@/templates/registry';
+import type { FamilyDefinition } from '@/templates/types';
 
 const SEGMENT_OPTIONS: { id: Segment; description: string; icon: typeof Sparkles }[] = [
   { id: 'beauty', description: 'Manicure, salão, barbearia, maquiagem', icon: Sparkles },
   { id: 'services', description: 'Oficina, eletricista, pet, assistência técnica', icon: Wrench },
   { id: 'food', description: 'Lanchonete, pizzaria, café, doces', icon: UtensilsCrossed },
+  { id: 'digital', description: 'Social media, design, dev, consultoria online', icon: Smartphone },
+  { id: 'independent', description: 'Eletricista, diarista, técnico, pet, beleza móvel', icon: Shapes },
   { id: 'other', description: 'Moda, saúde, variedades e outros', icon: Shapes },
 ];
-
-function segmentForUniverse(universe: Universe): Segment {
-  if (universe === 'beauty' || universe === 'services' || universe === 'food') return universe;
-  return 'other';
-}
 
 export function NewCardWizard({
   initialModel,
@@ -97,7 +94,7 @@ export function NewCardWizard({
         </p>
       </div>
 
-      <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label="Ramo do negócio">
+      <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Ramo do negócio">
         {SEGMENT_OPTIONS.map((option) => {
           const Icon = option.icon;
           const active = segment === option.id;

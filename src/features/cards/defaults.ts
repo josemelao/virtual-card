@@ -8,6 +8,7 @@ import {
   type CatalogVerb,
   type Segment,
   LIMITS,
+  DEFAULT_MODEL_TEXTS,
 } from './schema';
 
 export const DEFAULT_ACTION_LABELS: Record<ActionType, string> = {
@@ -70,6 +71,7 @@ export function createEmptyContent(segment: Segment): CardContent {
     categoryLabel: '',
     description: '',
     signature: null,
+    modelTexts: { ...DEFAULT_MODEL_TEXTS },
     textScale: 'amplo',
     logo: null,
     coverPhoto: null,

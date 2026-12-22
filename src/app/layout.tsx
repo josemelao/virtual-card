@@ -5,6 +5,7 @@ import { brand, getSiteUrl } from '@/config/brand';
 import './globals.css';
 import '@/templates/styles/document.css';
 import '@/templates/families/families.css';
+import '@/templates/families/new-families.css';
 import '@/templates/web/web-card.css';
 
 export const metadata: Metadata = {

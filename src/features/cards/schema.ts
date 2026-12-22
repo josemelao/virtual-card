@@ -1,13 +1,35 @@
 import { z } from 'zod';
 
-export const SEGMENTS = ['beauty', 'services', 'food', 'other'] as const;
+export const SEGMENTS = ['beauty', 'services', 'food', 'digital', 'independent', 'other'] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
 export const SEGMENT_LABELS: Record<Segment, string> = {
   beauty: 'Beleza e estética',
   services: 'Serviços do bairro',
   food: 'Alimentação',
+  digital: 'Serviços digitais & criadores',
+  independent: 'Autônomos & a domicílio',
   other: 'Outro ramo',
+};
+
+/** Limites dos microtextos específicos dos novos modelos (todos editáveis/ocultáveis). */
+export const MODEL_TEXT_LIMITS = { badge: 32, kicker: 40, tag: 32, credential: 40, highlight: 40 } as const;
+
+export const modelTextsSchema = z.object({
+  badge: z.string().trim().max(MODEL_TEXT_LIMITS.badge).nullable(),
+  kicker: z.string().trim().max(MODEL_TEXT_LIMITS.kicker).nullable(),
+  tag: z.string().trim().max(MODEL_TEXT_LIMITS.tag).nullable(),
+  credential: z.string().trim().max(MODEL_TEXT_LIMITS.credential).nullable(),
+  highlight: z.string().trim().max(MODEL_TEXT_LIMITS.highlight).nullable(),
+});
+export type ModelTexts = z.infer<typeof modelTextsSchema>;
+
+export const DEFAULT_MODEL_TEXTS: ModelTexts = {
+  badge: null,
+  kicker: null,
+  tag: null,
+  credential: null,
+  highlight: null,
 };
 
 export const ACTION_TYPES = ['whatsapp', 'phone', 'instagram', 'location', 'website', 'email', 'custom'] as const;
@@ -137,6 +159,8 @@ export const cardContentSchema = z
     description: z.string().trim().max(LIMITS.description),
     /** null = usa a frase padrão do modelo (quando existe); "" = esconde a frase. */
     signature: z.string().trim().max(LIMITS.signature).nullable(),
+    /** Textos específicos dos novos modelos: null = padrão da família; "" = oculto; texto = customizado. */
+    modelTexts: modelTextsSchema.default({ ...DEFAULT_MODEL_TEXTS }),
     textScale: z.enum(TEXT_SCALES),
     logo: assetRefSchema.nullable(),
     coverPhoto: assetRefSchema.nullable(),
@@ -175,7 +199,13 @@ export type FamilyKey =
   | 'apetite'
   | 'urbano'
   | 'cafe'
-  | 'forno';
+  | 'forno'
+  | 'pulso'
+  | 'estudio'
+  | 'assinatura'
+  | 'cuidado'
+  | 'atelie'
+  | 'rota-movel';
 
 export interface CardRecord {
   id: string;

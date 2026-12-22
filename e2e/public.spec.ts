@@ -15,7 +15,7 @@ test.describe('Páginas públicas', () => {
     await expect(page.locator('footer').getByText(/Feito para negócios do bairro/)).toBeVisible();
 
     // O CTA de modelos abre a galeria pública completa.
-    await page.getByRole('link', { name: 'Ver os 48 modelos' }).click();
+    await page.getByRole('link', { name: 'Ver os 72 modelos' }).click();
     await expect(page).toHaveURL(/\/modelos$/);
     await expect(page.getByRole('heading', { level: 1, name: /Um cartão com a cara do seu negócio/ })).toBeVisible();
   });

@@ -55,6 +55,7 @@ describe('sincronização rascunho × publicação', () => {
       logo: content.logo,
       description: content.description,
       signature: content.signature,
+      modelTexts: content.modelTexts,
       textScale: content.textScale,
       categoryLabel: content.categoryLabel,
       businessName: content.businessName,

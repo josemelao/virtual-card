@@ -14,7 +14,26 @@ const EXPECTED_ITEMS: Record<string, number> = {
   urbano: 12,
   cafe: 8,
   forno: 10,
+  pulso: 5,
+  estudio: 4,
+  assinatura: 4,
+  cuidado: 3,
+  atelie: 3,
+  'rota-movel': 4,
 };
+
+const EXPECTED_CATEGORIES: Record<string, number> = {
+  pulso: 3,
+  estudio: 3,
+  assinatura: 2,
+  cuidado: 2,
+  atelie: 2,
+  'rota-movel': 2,
+};
+
+function expectedCategoryCount(familyKey: string): number {
+  return EXPECTED_CATEGORIES[familyKey] ?? 3;
+}
 
 interface SlideReport {
   kind: string;
@@ -103,14 +122,15 @@ async function goNext(page: Page) {
   });
 }
 
-test.describe('Versão web em páginas — matriz dos 48 modelos no celular', () => {
+test.describe('Versão web em páginas — matriz dos modelos do catálogo no celular', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('48 combinações navegam pela capa, sumário e catálogo sem estouro e com botões tocáveis', async ({ page }) => {
+  test('todas as combinações navegam pela capa, sumário e catálogo sem estouro e com botões tocáveis', async ({ page }) => {
     test.setTimeout(420_000);
     const failures: string[] = [];
 
     for (const family of CATALOG_FAMILIES) {
+      const categoryCount = expectedCategoryCount(family.key);
       for (const finish of family.finishes) {
         const id = `${family.key}:${finish.key}`;
         await page.goto(`/web-sample/${family.key}/${finish.key}`, { waitUntil: 'load', timeout: 60_000 });
@@ -125,7 +145,10 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
         if (cover.fonts !== 'loaded') failures.push(`${id}: fontes não carregaram (${cover.fonts})`);
 
         const total = cover.total;
-        if (total !== 5) failures.push(`${id}: esperava 5 páginas (capa + sumário + 3 categorias), vieram ${total}`);
+        const expectedTotal = 2 + categoryCount;
+        if (total !== expectedTotal) {
+          failures.push(`${id}: esperava ${expectedTotal} páginas (capa + sumário + ${categoryCount} categorias), vieram ${total}`);
+        }
         let totalItems = 0;
         let totalCtas = 0;
         let catalogSlides = 0;
@@ -142,11 +165,11 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
           if (!slide.pager.buttonsOk) failures.push(`${id}: paginador pequeno na página ${step + 1}`);
           if (slide.kind === 'index') {
             indexSlides++;
-            if (slide.indexEntries !== 3) failures.push(`${id}: sumário com ${slide.indexEntries} entradas (esperado 3)`);
+            if (slide.indexEntries !== categoryCount) failures.push(`${id}: sumário com ${slide.indexEntries} entradas (esperado ${categoryCount})`);
           }
           if (slide.kind === 'catalog') {
             catalogSlides++;
-            if (slide.chips !== 3) failures.push(`${id}: página de categoria com ${slide.chips} chips (esperado 3)`);
+            if (slide.chips !== categoryCount) failures.push(`${id}: página de categoria com ${slide.chips} chips (esperado ${categoryCount})`);
             if (slide.activeChips !== 1) failures.push(`${id}: ${slide.activeChips} chips ativos na página da categoria (esperado 1)`);
             if (slide.anchors.length !== 1) failures.push(`${id}: página de categoria com ${slide.anchors.length} âncoras (esperado 1)`);
             for (const anchor of slide.anchors) anchors.add(anchor);
@@ -160,11 +183,11 @@ test.describe('Versão web em páginas — matriz dos 48 modelos no celular', ()
           }
         }
 
-        if (catalogSlides !== 3) failures.push(`${id}: esperava 3 páginas de categoria, vieram ${catalogSlides}`);
+        if (catalogSlides !== categoryCount) failures.push(`${id}: esperava ${categoryCount} páginas de categoria, vieram ${catalogSlides}`);
         if (indexSlides !== 1) failures.push(`${id}: ${total} páginas sem exatamente um sumário (kinds: ${kinds.join(', ')})`);
         if (totalItems !== EXPECTED_ITEMS[family.key]) failures.push(`${id}: esperava ${EXPECTED_ITEMS[family.key]} itens, vieram ${totalItems}`);
         if (totalCtas !== totalItems) failures.push(`${id}: ${totalCtas} botões de item para ${totalItems} itens`);
-        if (anchors.size !== 3) failures.push(`${id}: âncoras de categoria únicas = ${anchors.size} (${[...anchors].join(', ')})`);
+        if (anchors.size !== categoryCount) failures.push(`${id}: âncoras de categoria únicas = ${anchors.size} (${[...anchors].join(', ')})`);
       }
     }
 

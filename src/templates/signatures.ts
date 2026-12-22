@@ -7,6 +7,7 @@ export const DEFAULT_SIGNATURES: Record<string, string> = {
   apetite: 'feito com carinho, do jeitinho daqui',
   delicado: 'Feito com carinho',
   cafe: 'feito com calma',
+  atelie: 'com tempo e afeto',
 };
 
 export function defaultSignatureFor(familyKey: string): string | null {

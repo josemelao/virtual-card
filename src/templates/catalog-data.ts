@@ -5,7 +5,7 @@
 export interface CatalogFamily {
   key: string;
   name: string;
-  universe: 'beauty' | 'services' | 'food';
+  universe: 'beauty' | 'services' | 'food' | 'digital' | 'independent';
   finishes: { key: string; name: string }[];
 }
 
@@ -140,6 +140,72 @@ export const CATALOG_FAMILIES: CatalogFamily[] = [
       { key: 'azeitona', name: 'Azeitona' },
       { key: 'vinho', name: 'Vinho' },
       { key: 'creme', name: 'Creme' },
+    ],
+  },
+  {
+    key: 'pulso',
+    name: 'Pulso',
+    universe: 'digital',
+    finishes: [
+      { key: 'neon', name: 'Neon' },
+      { key: 'chrom', name: 'Chrom' },
+      { key: 'sunset', name: 'Sunset' },
+      { key: 'menta', name: 'Menta' },
+    ],
+  },
+  {
+    key: 'estudio',
+    name: 'Estúdio',
+    universe: 'digital',
+    finishes: [
+      { key: 'galeria', name: 'Galeria' },
+      { key: 'carvao', name: 'Carvão' },
+      { key: 'salvia', name: 'Sálvia' },
+      { key: 'areia', name: 'Areia' },
+    ],
+  },
+  {
+    key: 'assinatura',
+    name: 'Assinatura',
+    universe: 'digital',
+    finishes: [
+      { key: 'marinho', name: 'Marinho' },
+      { key: 'borgonha', name: 'Borgonha' },
+      { key: 'pedra', name: 'Pedra' },
+      { key: 'esmeralda', name: 'Esmeralda' },
+    ],
+  },
+  {
+    key: 'cuidado',
+    name: 'Cuidado',
+    universe: 'independent',
+    finishes: [
+      { key: 'sereno', name: 'Sereno' },
+      { key: 'lavanda', name: 'Lavanda' },
+      { key: 'areia', name: 'Areia' },
+      { key: 'noite', name: 'Noite' },
+    ],
+  },
+  {
+    key: 'atelie',
+    name: 'Ateliê',
+    universe: 'independent',
+    finishes: [
+      { key: 'kraft', name: 'Kraft' },
+      { key: 'barro', name: 'Barro' },
+      { key: 'linho', name: 'Linho' },
+      { key: 'tinta', name: 'Tinta' },
+    ],
+  },
+  {
+    key: 'rota-movel',
+    name: 'Rota Móvel',
+    universe: 'independent',
+    finishes: [
+      { key: 'laranja', name: 'Laranja' },
+      { key: 'grafite', name: 'Grafite' },
+      { key: 'azul', name: 'Azul' },
+      { key: 'verde', name: 'Verde' },
     ],
   },
 ];

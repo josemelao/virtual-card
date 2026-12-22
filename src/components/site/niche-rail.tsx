@@ -10,6 +10,8 @@ const NICHE_TABS = [
   { id: 'beauty', label: 'Beleza', families: ['editorial', 'noir', 'delicado'] },
   { id: 'services', label: 'Serviços', families: ['confianca', 'bairro', 'tecnico'] },
   { id: 'food', label: 'Alimentação', families: ['apetite', 'urbano', 'cafe'] },
+  { id: 'digital', label: 'Digital', families: ['pulso', 'estudio', 'assinatura'] },
+  { id: 'independent', label: 'Autônomos', families: ['cuidado', 'atelie', 'rota-movel'] },
   { id: 'other', label: 'Outros', families: ['forno', 'cristal', 'rota'] },
 ] as const;
 

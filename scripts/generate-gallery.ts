@@ -1,4 +1,4 @@
-// Gera as 48 miniaturas da galeria a partir das amostras reais dos modelos.
+// Gera as 72 miniaturas da galeria a partir das amostras reais dos modelos.
 // Requer o servidor de desenvolvimento rodando (npm run dev) e ENABLE_SAMPLE_RENDER=1.
 // Uso: npm run gallery:generate
 import { chromium } from 'playwright-core';

@@ -1750,3 +1750,154 @@ html:has(.wc) {
     scroll-behavior: auto !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Novas identidades (P2): pulse, collage, crest, garden, stamp, hazard
+   -------------------------------------------------------------------------- */
+
+.wc--deco-pulse .wc-topMono,
+.wc--deco-collage .wc-topMono,
+.wc--deco-crest .wc-topMono,
+.wc--deco-garden .wc-topMono,
+.wc--deco-stamp .wc-topMono,
+.wc--deco-hazard .wc-topMono {
+  border-radius: 14px;
+}
+
+.wc--deco-pulse .wc-category {
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc--deco-pulse .wc-action {
+  border-radius: 14px;
+  border-color: var(--line);
+  background: var(--bg-alt);
+}
+
+.wc--deco-pulse .wc-action--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc--deco-pulse .wc-action--primary .wc-actionIcon,
+.wc--deco-pulse .wc-action--primary .wc-actionArrow {
+  color: var(--accent-ink);
+}
+
+.wc--deco-collage .wc-action {
+  border-radius: 7px;
+  border-width: 1.5px;
+  border-bottom: 2px solid var(--ink);
+  background: transparent;
+}
+
+.wc--deco-collage .wc-action--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc--deco-collage .wc-action--primary .wc-actionIcon,
+.wc--deco-collage .wc-action--primary .wc-actionArrow {
+  color: var(--accent-ink);
+}
+
+.wc--deco-crest .wc-topLabel {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.wc--deco-crest .wc-identity {
+  text-align: center;
+}
+
+.wc--deco-crest .wc-desc {
+  margin-inline: auto;
+}
+
+.wc--deco-crest .wc-action {
+  border-radius: 8px;
+  border-width: 2px;
+  border-color: var(--ink);
+}
+
+.wc--deco-crest .wc-action--primary {
+  border-color: var(--accent);
+}
+
+.wc--deco-garden .wc-identity {
+  text-align: center;
+}
+
+.wc--deco-garden .wc-desc {
+  margin-inline: auto;
+}
+
+.wc--deco-garden .wc-category {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc--deco-garden .wc-action {
+  border-radius: 999px;
+}
+
+.wc--deco-stamp .wc-identity {
+  text-align: center;
+}
+
+.wc--deco-stamp .wc-desc {
+  margin-inline: auto;
+}
+
+.wc--deco-stamp .wc-action {
+  border-radius: 10px;
+  border: 2px dashed var(--ink);
+  background: var(--surface);
+}
+
+.wc--deco-stamp .wc-action--primary {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc--deco-stamp .wc-action--primary .wc-actionIcon,
+.wc--deco-stamp .wc-action--primary .wc-actionArrow {
+  color: var(--accent-ink);
+}
+
+.wc--deco-hazard .wc-name {
+  font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.wc--deco-hazard .wc-category {
+  border-radius: 4px;
+  border-bottom: 3px solid var(--accent);
+  background: transparent;
+  padding-inline: 0;
+}
+
+.wc--deco-hazard .wc-action {
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.wc--deco-hazard .wc-action--primary {
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wc--deco-hazard .wc-action--primary .wc-actionIcon,
+.wc--deco-hazard .wc-action--primary .wc-actionArrow {
+  color: var(--accent-ink);
+}

@@ -12,7 +12,7 @@ test.describe('Nova landing — gráfica de bairro', () => {
     await expect(page.getByRole('heading', { name: /Um PDF leve/ })).toBeVisible();
     await expect(page.locator('#duvidas [data-faq-item]')).toHaveCount(6);
     await expect(page.locator('footer').getByText(/Feito para negócios do bairro/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Ver os 48 modelos' })).toHaveAttribute('href', '/modelos');
+    await expect(page.getByRole('link', { name: 'Ver os 72 modelos' })).toHaveAttribute('href', '/modelos');
   });
 
   test('mini-builder atualiza a capa ao vivo e troca de nicho', async ({ page }) => {
@@ -45,9 +45,9 @@ test.describe('Nova landing — gráfica de bairro', () => {
     await expect(page.locator('#modelos').getByText('12 destaques de alimentação')).toBeVisible();
   });
 
-  test('link "Ver os 48 modelos" abre a galeria pública', async ({ page }) => {
+  test('link "Ver os 72 modelos" abre a galeria pública', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Ver os 48 modelos' }).click();
+    await page.getByRole('link', { name: 'Ver os 72 modelos' }).click();
     await expect(page).toHaveURL(/\/modelos$/);
     await expect(page.getByRole('heading', { level: 1, name: /Um cartão com a cara do seu negócio/ })).toBeVisible();
   });

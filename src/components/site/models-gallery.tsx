@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { getFinishDefinition, UNIVERSE_LABELS, type GalleryModel } from '@/templates/registry';
 import type { Universe } from '@/templates/types';
 
-const UNIVERSE_ORDER: Universe[] = ['beauty', 'services', 'food'];
+const UNIVERSE_ORDER: Universe[] = ['beauty', 'services', 'food', 'digital', 'independent'];
 
 export function ModelsGallery({
   models,

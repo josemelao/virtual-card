@@ -3,18 +3,24 @@ import { CATALOG_FAMILIES, TOTAL_MODELS } from '@/templates/catalog-data';
 import { FAMILIES, getFinishDefinition, isValidModel, listGalleryModels, resolveFinishKey, getFamilyOrFallback } from '@/templates/registry';
 import { cardContentSchema, LIMITS } from '@/features/cards/schema';
 import {
+  buildAssinaturaSampleContent,
+  buildAtelieSampleContent,
   buildBeautySampleContent,
   buildCafeSampleContent,
+  buildCuidadoSampleContent,
+  buildEstudioSampleContent,
   buildFoodSampleContent,
   buildFornoSampleContent,
+  buildPulsoSampleContent,
+  buildRotaMovelSampleContent,
   buildServicesSampleContent,
   buildStressContent,
 } from '@/templates/fixtures/sample-cards';
 
 describe('registro de modelos', () => {
-  it('tem 12 famílias com 4 acabamentos cada = 48 modelos', () => {
-    expect(FAMILIES).toHaveLength(12);
-    expect(TOTAL_MODELS).toBe(48);
+  it('tem 18 famílias com 4 acabamentos cada = 72 modelos', () => {
+    expect(FAMILIES).toHaveLength(18);
+    expect(TOTAL_MODELS).toBe(72);
     for (const family of FAMILIES) {
       expect(family.finishes, family.key).toHaveLength(4);
       expect(new Set(family.finishes.map((finish) => finish.key)).size, family.key).toBe(4);
@@ -33,19 +39,26 @@ describe('registro de modelos', () => {
     }
   });
 
-  it('lista os 48 modelos com sugestões primeiro, sem esconder nenhum', () => {
+  it('lista os 72 modelos com sugestões primeiro, sem esconder nenhum', () => {
     const beauty = listGalleryModels('beauty');
-    expect(beauty).toHaveLength(48);
+    expect(beauty).toHaveLength(72);
     expect(beauty.slice(0, 16).every((model) => model.suggested && model.universe === 'beauty')).toBe(true);
     expect(beauty.slice(16).some((model) => model.suggested)).toBe(false);
 
+    const digital = listGalleryModels('digital');
+    expect(digital).toHaveLength(72);
+    expect(digital.slice(0, 12).every((model) => model.suggested && model.universe === 'digital')).toBe(true);
+    const independent = listGalleryModels('independent');
+    expect(independent).toHaveLength(72);
+    expect(independent.slice(0, 12).every((model) => model.suggested && model.universe === 'independent')).toBe(true);
+
     const other = listGalleryModels('other');
-    expect(other).toHaveLength(48);
+    expect(other).toHaveLength(72);
     expect(other.every((model) => !model.suggested)).toBe(true);
-    expect(listGalleryModels().map((model) => model.id)).toHaveLength(48);
+    expect(listGalleryModels().map((model) => model.id)).toHaveLength(72);
   });
 
-  it('expõe os tokens completos de cada acabamento e mantém os 12 motivos visuais únicos', () => {
+  it('expõe os tokens completos de cada acabamento e mantém os 18 motivos visuais únicos', () => {
     const decorations = new Set<string>();
     for (const family of FAMILIES) {
       for (const summary of family.finishes) {
@@ -61,8 +74,8 @@ describe('registro de modelos', () => {
       }
       decorations.add(getFinishDefinition(family.key, family.finishes[0].key).decoration);
     }
-    // Cada família tem um motivo visual próprio (arch, oval, blob, blocks, band, diagonal, hard-shadow, blueprint, fullbleed, street, polaroid, circle).
-    expect(decorations.size).toBe(12);
+    // Cada família tem um motivo visual próprio; as 6 novas acrescentam pulse, collage, crest, garden, stamp e hazard.
+    expect(decorations.size).toBe(18);
     // Acabamento desconhecido cai no primeiro da família.
     expect(getFinishDefinition('editorial', 'nao-existe').key).toBe('marfim');
     expect(getFinishDefinition('inexistente', 'x').key).toBe('marfim');
@@ -85,6 +98,12 @@ describe('fixtures de exemplo e estresse', () => {
     food: buildFoodSampleContent(),
     cafe: buildCafeSampleContent(),
     forno: buildFornoSampleContent(),
+    pulso: buildPulsoSampleContent(),
+    estudio: buildEstudioSampleContent(),
+    assinatura: buildAssinaturaSampleContent(),
+    cuidado: buildCuidadoSampleContent(),
+    atelie: buildAtelieSampleContent(),
+    rotaMovel: buildRotaMovelSampleContent(),
   };
 
   it('todos os exemplos passam no esquema e têm WhatsApp válido', () => {

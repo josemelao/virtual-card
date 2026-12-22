@@ -19,6 +19,12 @@ const SAMPLES = {
   foodPizza: sampleAsset('food-pizza', 700, 700),
   foodDrink: sampleAsset('food-drink', 700, 700),
   foodCoffee: sampleAsset('food-coffee', 700, 700),
+  stockFlores: sampleAsset('stock-flores', 900, 600),
+  stockModa: sampleAsset('stock-moda', 900, 601),
+  stockBolo: sampleAsset('stock-bolo', 900, 662),
+  stockOficina: sampleAsset('stock-oficina', 900, 600),
+  stockLimpeza: sampleAsset('stock-limpeza', 900, 600),
+  stockAcademia: sampleAsset('stock-academia', 900, 600),
 } as const;
 
 export const SAMPLE_ASSET_URLS: Record<string, string> = Object.fromEntries(
@@ -377,12 +383,288 @@ export function buildFornoSampleContent(): CardContent {
   return content;
 }
 
+export function buildPulsoSampleContent(): CardContent {
+  const content = createEmptyContent('digital');
+  content.businessName = 'Lia Marques';
+  content.categoryLabel = 'Design & Social Media';
+  content.description = 'Identidade visual, conteúdo e landing pages para marcas que querem crescer no digital.';
+  content.coverPhoto = SAMPLES.stockModa.ref;
+  content.hours = 'Atendimento online · Seg a sex, 9h às 18h';
+  content.address = 'Atendimento remoto para todo o Brasil';
+  content.notes = 'Orçamento sem compromisso pelo WhatsApp';
+  content.actions = withActions({
+    whatsapp: { label: 'Chamar no WhatsApp', value: '(11) 98765-4321' },
+    instagram: { label: 'Ver portfólio', value: '@liamarques.design' },
+    website: { label: 'Visitar site', value: 'www.liamarques.design' },
+    email: { label: 'Enviar briefing', value: 'oi@liamarques.design' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Serviços',
+    verb: 'agendar',
+    categories: [
+      createCategory({
+        id: 'pulso-marca',
+        name: 'Identidade visual',
+        items: [
+          createItem({ id: 'pulso-1', name: 'Logo + manual de marca', description: 'Símbolo, tipografia, cores e aplicações prontas para usar.', priceCents: 280000, photo: SAMPLES.stockModa.ref }),
+          createItem({ id: 'pulso-2', name: 'Redesign de marca', description: 'Atualização de identidade sem perder o reconhecimento.', priceCents: 220000 }),
+        ],
+      }),
+      createCategory({
+        id: 'pulso-social',
+        name: 'Social media',
+        items: [
+          createItem({ id: 'pulso-3', name: 'Gestão mensal de conteúdo', description: 'Planejamento, 12 posts e relatório de resultados.', priceCents: 120000, photo: SAMPLES.stockFlores.ref }),
+          createItem({ id: 'pulso-4', name: 'Pacote de 6 criativos', description: 'Artes avulsas para campanhas e lançamentos.', priceCents: 68000 }),
+        ],
+      }),
+      createCategory({
+        id: 'pulso-sites',
+        name: 'Sites & landing pages',
+        items: [
+          createItem({ id: 'pulso-5', name: 'Landing page de conversão', description: 'Página rápida, responsiva e pronta para anúncios.', priceCents: 240000 }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildEstudioSampleContent(): CardContent {
+  const content = createEmptyContent('digital');
+  content.businessName = 'Estúdio Aurora';
+  content.categoryLabel = 'Fotografia & Direção de arte';
+  content.description = 'Ensaios, campanhas e projetos autorais com olhar editorial e luz natural.';
+  content.coverPhoto = SAMPLES.stockFlores.ref;
+  content.hours = 'Seg a sex · 9h às 18h';
+  content.address = 'Rua das Palmeiras, 42 · Vila Nova';
+  content.notes = 'Projetos autorais e comerciais · Orçamento sob medida';
+  content.actions = withActions({
+    whatsapp: { label: 'Solicitar orçamento', value: '(11) 98765-4321' },
+    instagram: { label: 'Ver Instagram', value: '@estudioaurora' },
+    website: { label: 'Ver portfólio completo', value: 'www.estudioaurora.com.br' },
+    email: { label: 'Falar por e-mail', value: 'contato@estudioaurora.com.br' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Portfólio',
+    verb: 'agendar',
+    categories: [
+      createCategory({
+        id: 'estudio-ensaios',
+        name: 'Ensaios',
+        items: [
+          createItem({ id: 'estudio-1', name: 'Ensaio editorial', description: 'Direção de arte, 2 horas de sessão e 20 fotos tratadas.', priceCents: 180000, photo: SAMPLES.stockModa.ref }),
+          createItem({ id: 'estudio-2', name: 'Ensaio pessoal', description: 'Sessão de 1 hora em estúdio ou locação externa.', priceCents: 95000 }),
+        ],
+      }),
+      createCategory({
+        id: 'estudio-campanhas',
+        name: 'Campanhas',
+        items: [
+          createItem({ id: 'estudio-3', name: 'Campanha de produto', description: 'Fotos de catálogo, redes sociais e anúncios.', priceCents: 320000, photo: SAMPLES.stockFlores.ref }),
+        ],
+      }),
+      createCategory({
+        id: 'estudio-autoral',
+        name: 'Projetos autorais',
+        items: [
+          createItem({ id: 'estudio-4', name: 'Série documental', description: 'Projeto de 12 imagens com tratamento autoral.', priceCents: 260000 }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildAssinaturaSampleContent(): CardContent {
+  const content = createEmptyContent('digital');
+  content.businessName = 'Marina Costa';
+  content.categoryLabel = 'Consultoria estratégica';
+  content.description = 'Planejamento financeiro e posicionamento para pequenos negócios que querem crescer com clareza.';
+  content.coverPhoto = SAMPLES.stockOficina.ref;
+  content.hours = 'Seg a sex · 9h às 18h';
+  content.address = 'Atendimento online e presencial · São Paulo';
+  content.notes = 'Diagnóstico inicial gratuito · Agenda com hora marcada';
+  content.actions = withActions({
+    whatsapp: { label: 'Agendar conversa', value: '(11) 98765-4321' },
+    instagram: { label: 'Ver conteúdo', value: '@marinacosta.consulta' },
+    website: { label: 'Conhecer o método', value: 'www.marinacosta.com.br' },
+    email: { label: 'Enviar e-mail', value: 'contato@marinacosta.com.br' },
+    custom: { label: 'Baixar apresentação', value: 'www.marinacosta.com.br/apresentacao' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Serviços',
+    verb: 'agendar',
+    categories: [
+      createCategory({
+        id: 'assinatura-consultoria',
+        name: 'Consultoria',
+        items: [
+          createItem({ id: 'assinatura-1', name: 'Diagnóstico de negócio', description: 'Sessão de 2 horas com plano de ação priorizado.', priceCents: 150000, photo: SAMPLES.stockOficina.ref }),
+          createItem({ id: 'assinatura-2', name: 'Planejamento financeiro', description: 'Fluxo de caixa, precificação e metas para 12 meses.', priceCents: 320000, photo: SAMPLES.stockAcademia.ref }),
+        ],
+      }),
+      createCategory({
+        id: 'assinatura-acompanhamento',
+        name: 'Acompanhamento',
+        items: [
+          createItem({ id: 'assinatura-3', name: 'Mentoria mensal', description: 'Dois encontros por mês e suporte por WhatsApp.', priceCents: 180000 }),
+          createItem({ id: 'assinatura-4', name: 'Comitê de crescimento', description: 'Reunião trimestral com indicadores e metas.', priceCents: 240000 }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildCuidadoSampleContent(): CardContent {
+  const content = createEmptyContent('independent');
+  content.businessName = 'Clínica Sereno';
+  content.categoryLabel = 'Psicologia & Bem-estar';
+  content.description = 'Atendimento acolhedor para ansiedade, autoestima e momentos de transição.';
+  content.coverPhoto = SAMPLES.stockFlores.ref;
+  content.hours = 'Seg a sex · 8h às 19h · Online e presencial';
+  content.address = 'Rua das Acácias, 128 · Vila Nova';
+  content.notes = 'Agendamento pelo WhatsApp · Convênios e particular';
+  content.actions = withActions({
+    whatsapp: { label: 'Agendar consulta', value: '(11) 98765-4321' },
+    instagram: { label: 'Ver Instagram', value: '@clinicasereno' },
+    location: { label: 'Como chegar' },
+    website: { label: 'Agendar online', value: 'www.clinicasereno.com.br' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Atendimentos',
+    verb: 'agendar',
+    categories: [
+      createCategory({
+        id: 'cuidado-terapia',
+        name: 'Psicoterapia',
+        items: [
+          createItem({ id: 'cuidado-1', name: 'Sessão individual', description: 'Encontro de 50 minutos, online ou presencial.', priceCents: 18000, photo: SAMPLES.stockFlores.ref }),
+          createItem({ id: 'cuidado-2', name: 'Acompanhamento mensal', description: 'Quatro sessões com horário fixo na semana.', priceCents: 64000 }),
+        ],
+      }),
+      createCategory({
+        id: 'cuidado-avaliacao',
+        name: 'Avaliações',
+        items: [
+          createItem({ id: 'cuidado-3', name: 'Avaliação inicial', description: 'Escuta inicial e orientação de próximos passos.', priceCents: 22000, photo: SAMPLES.stockAcademia.ref }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildAtelieSampleContent(): CardContent {
+  const content = createEmptyContent('independent');
+  content.businessName = 'Ateliê Barro & Fio';
+  content.categoryLabel = 'Cerâmica & Encomendas';
+  content.description = 'Peças feitas à mão, com tempo e afeto, para presentear ou decorar a sua casa.';
+  content.coverPhoto = SAMPLES.stockModa.ref;
+  content.hours = 'Ter a sáb · 10h às 18h · Encomendas pelo WhatsApp';
+  content.address = 'Rua do Mercado, 34 · Centro';
+  content.notes = 'Feito sob encomenda · Entrega no bairro';
+  content.actions = withActions({
+    whatsapp: { label: 'Encomendar no WhatsApp', value: '(11) 98765-4321' },
+    instagram: { label: 'Ver o ateliê', value: '@barroefio' },
+    location: { label: 'Visitar o ateliê' },
+    custom: { label: 'Ver catálogo em PDF', value: 'www.barroefio.com.br/catalogo' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Encomendas',
+    verb: 'pedir',
+    categories: [
+      createCategory({
+        id: 'atelie-ceramica',
+        name: 'Cerâmica',
+        items: [
+          createItem({ id: 'atelie-1', name: 'Jogo de xícaras', description: 'Duas xícaras esmaltadas, feitas no torno.', priceCents: 14000, photo: SAMPLES.stockBolo.ref }),
+          createItem({ id: 'atelie-2', name: 'Vaso orgânico', description: 'Peça única em grês, altura de 24 cm.', priceCents: 9500 }),
+        ],
+      }),
+      createCategory({
+        id: 'atelie-presentes',
+        name: 'Presentes',
+        items: [
+          createItem({ id: 'atelie-3', name: 'Kit presente', description: 'Caneca, pratinho e cartão escrito à mão.', priceCents: 12000, photo: SAMPLES.stockFlores.ref }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildRotaMovelSampleContent(): CardContent {
+  const content = createEmptyContent('independent');
+  content.businessName = 'Eletro Rápido 24h';
+  content.categoryLabel = 'Eletricista & Reparos';
+  content.description = 'Atendimento em domicílio com hora marcada para instalações, reparos e emergências.';
+  content.coverPhoto = SAMPLES.stockOficina.ref;
+  content.hours = 'Todos os dias · 7h às 22h';
+  content.address = 'Atende em domicílio · Zona Sul e Centro';
+  content.notes = 'Orçamento na hora · Pix e cartão';
+  content.actions = withActions({
+    whatsapp: { label: 'Chamar no WhatsApp', value: '(11) 98765-4321' },
+    phone: { label: 'Ligar agora', value: '(11) 3456-7890' },
+    location: { label: 'Ver área de atendimento' },
+    custom: { label: 'Tabela de serviços', value: 'www.eletrorapido.com.br/servicos' },
+  });
+  content.catalog = {
+    enabled: true,
+    title: 'Serviços',
+    verb: 'agendar',
+    categories: [
+      createCategory({
+        id: 'rota-eletrica',
+        name: 'Elétrica',
+        items: [
+          createItem({ id: 'rota-1', name: 'Instalação de chuveiro', description: 'Troca ou instalação nova com teste de segurança.', priceCents: 12000, photo: SAMPLES.stockOficina.ref }),
+          createItem({ id: 'rota-2', name: 'Revisão de tomadas', description: 'Até 6 pontos revisados e identificados.', priceCents: 18000 }),
+        ],
+      }),
+      createCategory({
+        id: 'rota-reparos',
+        name: 'Montagem & Reparos',
+        items: [
+          createItem({ id: 'rota-3', name: 'Montagem de móveis', description: 'Guarda-roupa, cômoda ou estante, com ferramentas inclusas.', priceCents: 15000, photo: SAMPLES.stockLimpeza.ref }),
+          createItem({ id: 'rota-4', name: 'Pequenos reparos', description: 'Prateleiras, quadros, fechaduras e ajustes do dia a dia.', priceCents: 9000 }),
+        ],
+      }),
+    ],
+  };
+  return content;
+}
+
+export function buildDigitalSampleContent(): CardContent {
+  return buildPulsoSampleContent();
+}
+
+export function buildIndependentSampleContent(): CardContent {
+  return buildCuidadoSampleContent();
+}
+
 export function buildSampleContent(universe: Universe, familyKey?: string): CardContent {
   if (universe === 'services') return buildServicesSampleContent();
   if (universe === 'food') {
     if (familyKey === 'cafe') return buildCafeSampleContent();
     if (familyKey === 'forno') return buildFornoSampleContent();
     return buildFoodSampleContent();
+  }
+  if (universe === 'digital') {
+    if (familyKey === 'estudio') return buildEstudioSampleContent();
+    if (familyKey === 'assinatura') return buildAssinaturaSampleContent();
+    return buildPulsoSampleContent();
+  }
+  if (universe === 'independent') {
+    if (familyKey === 'atelie') return buildAtelieSampleContent();
+    if (familyKey === 'rota-movel') return buildRotaMovelSampleContent();
+    return buildCuidadoSampleContent();
   }
   return buildBeautySampleContent();
 }
@@ -423,7 +705,7 @@ const STRESS_CATEGORY_NAMES = [
  * observações 100, 5 botões com rótulos de 24 caracteres + botão do catálogo,
  * título do catálogo 24, 6 categorias com nomes de até 24, 40 itens com nome 48,
  * descrição 160, preço máximo e foto.
- * Usado nos testes de layout para garantir que nada estoura em nenhum dos 48 modelos.
+ * Usado nos testes de layout para garantir que nada estoura em nenhum dos modelos do catálogo.
  */
 export function buildStressContent(segment: Segment = 'beauty'): CardContent {
   const content = createEmptyContent(segment);
@@ -655,7 +937,11 @@ export function buildMinimalRecord(segment: Segment = 'beauty', familyKey = 'edi
 }
 
 export function segmentUniverse(segment: Segment): Universe {
-  return segment === 'food' ? 'food' : segment === 'services' ? 'services' : 'beauty';
+  if (segment === 'food') return 'food';
+  if (segment === 'services') return 'services';
+  if (segment === 'digital') return 'digital';
+  if (segment === 'independent') return 'independent';
+  return 'beauty';
 }
 
 export const SAMPLE_SEGMENTS = SEGMENTS;

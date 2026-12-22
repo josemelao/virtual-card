@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Segment } from '@/features/cards/schema';
 import { PanelIntro } from '@/features/editor/fields';
+import { FINISHES_PER_FAMILY, MODEL_COUNT } from '@/config/site';
 import { FAMILIES, getFamilyOrFallback, listFamilies, resolveFinishKey, UNIVERSE_LABELS } from '@/templates/registry';
 import { cn } from '@/lib/utils';
 
@@ -88,7 +89,7 @@ export function ModelPanel({
           <h3 id="family-title" className="text-sm font-bold text-ink">
             Famílias de layout
           </h3>
-          <span className="text-xs font-medium text-muted">{FAMILIES.length} famílias · 48 modelos</span>
+          <span className="text-xs font-medium text-muted">{FAMILIES.length} famílias · {MODEL_COUNT} modelos ({FINISHES_PER_FAMILY} acabamentos cada)</span>
         </div>
         {universe && segment !== 'other' && (
           <p className="mt-1 text-xs leading-relaxed text-muted">

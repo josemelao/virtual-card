@@ -13,6 +13,7 @@ import { CoverPhotoDialog, uploadCardImageFile } from '@/features/editor/photo-d
 import { ScaledPage } from '@/features/preview/scaled-page';
 import { cn } from '@/lib/utils';
 import { RenderPage } from '@/templates/card-document';
+import { modelTextFieldsFor } from '@/templates/model-texts';
 import { defaultSignatureFor } from '@/templates/signatures';
 import { TEXT_SCALE_OPTIONS, textScaleCssVars } from '@/templates/text-scale';
 import type { CardRenderModel, FamilyDefinition } from '@/templates/types';
@@ -67,6 +68,7 @@ export function IdentityPanel({
   const logoUrl = content.logo ? assetUrls[content.logo.path] : null;
   const coverUrl = content.coverPhoto ? assetUrls[content.coverPhoto.path] : null;
   const activeScale = TEXT_SCALE_OPTIONS.find((option) => option.value === content.textScale) ?? TEXT_SCALE_OPTIONS[0];
+  const modelTextFields = modelTextFieldsFor(familyKey);
 
   return (
     <div>
@@ -182,6 +184,65 @@ export function IdentityPanel({
           </div>
           <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{activeScale.description}</p>
         </div>
+
+        {modelTextFields.length > 0 ? (
+          <section aria-labelledby="identity-model-texts-title" data-model-texts className="border-t border-[var(--color-line)] pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 id="identity-model-texts-title" className="text-[13px] font-semibold text-ink">
+                Textos do modelo
+              </h3>
+              <span className="text-[12px] text-muted">Opcional</span>
+            </div>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">
+              Selos, etiquetas e registros deste modelo. Apague o texto para ocultar; você pode restaurar o padrão quando quiser.
+            </p>
+            <div className="mt-3 space-y-3">
+              {modelTextFields.map(({ key, field }) => {
+                const current = content.modelTexts[key];
+                const value = current === null ? (field.default ?? '') : current;
+                return (
+                  <Field
+                    key={key}
+                    label={field.label}
+                    htmlFor={`model-text-${key}`}
+                    count={{ value: value.length, max: field.limit }}
+                    hint={field.hint}
+                  >
+                    <Input
+                      id={`model-text-${key}`}
+                      value={value}
+                      maxLength={field.limit}
+                      placeholder={field.placeholder ?? 'Apague para ocultar'}
+                      onChange={(event) =>
+                        update((contentNow) => ({
+                          ...contentNow,
+                          modelTexts: {
+                            ...contentNow.modelTexts,
+                            [key]: event.target.value === '' ? '' : event.target.value,
+                          },
+                        }))
+                      }
+                    />
+                    {current !== null ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          update((contentNow) => ({
+                            ...contentNow,
+                            modelTexts: { ...contentNow.modelTexts, [key]: null },
+                          }))
+                        }
+                        className="mt-1 block text-[12px] font-semibold text-accent underline decoration-accent/30 underline-offset-2 hover:text-accent-strong"
+                      >
+                        Restaurar padrão
+                      </button>
+                    ) : null}
+                  </Field>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
         <section aria-labelledby="identity-images-title" className="border-t border-line pt-4">
           <div className="flex items-center justify-between gap-2">
