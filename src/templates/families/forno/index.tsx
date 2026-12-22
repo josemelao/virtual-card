@@ -126,8 +126,8 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-forno__top">
           <div className="f-forno__brand">
             {cover.logoSrc ? (
-              <span className="f-forno__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-forno__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-forno__topmono">{cover.monogram}</span>

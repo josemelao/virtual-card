@@ -124,7 +124,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
   return (
     <PageFrame id="capa" className={`${styles.page} tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
       <div className={styles.top}>
-        {cover.logoSrc ? <img className={styles.logo} src={cover.logoSrc} alt="" /> : <span className={styles.topMono}>{cover.monogram}</span>}
+        {cover.logoSrc ? <img className={styles.logo} src={cover.logoSrc} alt="" data-logo /> : <span className={styles.topMono}>{cover.monogram}</span>}
         <span className={styles.topLabel}>Cartão digital</span>
       </div>
 
@@ -140,8 +140,8 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
             </div>
           )}
         </div>
-          <div className={`${styles.medallion} ${cover.logoSrc ? styles.medallionWithLogo : ''}`}>
-            {cover.logoSrc ? <img className={styles.medallionLogo} src={cover.logoSrc} alt="" /> : <span>{cover.monogram}</span>}
+          <div className={`${styles.medallion} ${cover.logoSrc ? styles.medallionWithLogo : ''}`} data-logo-frame>
+            {cover.logoSrc ? <img className={styles.medallionLogo} src={cover.logoSrc} alt="" data-logo /> : <span>{cover.monogram}</span>}
           </div>
         </div>
       </div>

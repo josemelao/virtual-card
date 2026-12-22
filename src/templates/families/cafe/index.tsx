@@ -129,8 +129,8 @@ function CafeCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-cafe__top">
           <div className="f-cafe__brand">
             {cover.logoSrc ? (
-              <span className="f-cafe__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-cafe__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-cafe__topmono">{cover.monogram}</span>

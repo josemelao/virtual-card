@@ -260,8 +260,8 @@
 }
 
 img.tp-store__logo {
-  object-fit: contain;
-  padding: 8px;
+  object-fit: cover;
+  padding: 0;
   box-sizing: border-box;
 }
 
@@ -525,9 +525,11 @@ img.tp-store__logo {
 }
 
 .tp-catalog__badge img {
-  max-width: 72%;
-  max-height: 72%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
 }
 
 .tp-catalog__content {

@@ -126,8 +126,8 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-confianca__top">
           <div className="f-confianca__brand">
             {cover.logoSrc ? (
-              <span className="f-confianca__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-confianca__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-confianca__topmono">{cover.monogram}</span>

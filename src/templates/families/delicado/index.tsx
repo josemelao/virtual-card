@@ -136,7 +136,7 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
       <div className="f-delicado__inner">
         <header className="f-delicado__top">
           <div className="f-delicado__brand">
-            {cover.logoSrc ? <img className="f-delicado__logo" src={cover.logoSrc} alt="" /> : <span className="f-delicado__topmono">{cover.monogram}</span>}
+            {cover.logoSrc ? <img className="f-delicado__logo" src={cover.logoSrc} alt="" data-logo /> : <span className="f-delicado__topmono">{cover.monogram}</span>}
             <span className="f-delicado__toplabel">Cartão digital</span>
           </div>
           <span className="f-delicado__topdot" aria-hidden="true" />

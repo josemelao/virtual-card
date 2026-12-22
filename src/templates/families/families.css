@@ -3945,3 +3945,30 @@
   margin-top: 10px;
 }
 
+/* ==========================================================================
+   Logos em quadros fixos — cortar para preencher (object-fit: cover, sem padding)
+   Vale para os quadros quadrados/redondos das 12 famílias e do editor.
+   ========================================================================== */
+.f-bairro__logoWrap,
+.f-cafe__logoWrap,
+.f-confianca__logoWrap,
+.f-cristal__logoWrap,
+.f-forno__logoWrap,
+.f-tecnico__logoWrap,
+.f-urbano__logoWrap {
+  padding: 0;
+}
+.f-bairro__logoWrap img,
+.f-cafe__logoWrap img,
+.f-confianca__logoWrap img,
+.f-cristal__logoWrap img,
+.f-forno__logoWrap img,
+.f-tecnico__logoWrap img,
+.f-urbano__logoWrap img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+

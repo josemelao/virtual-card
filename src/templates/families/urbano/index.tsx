@@ -124,8 +124,8 @@ function UrbanoCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-urbano__top">
           <div className="f-urbano__brand">
             {cover.logoSrc ? (
-              <span className="f-urbano__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-urbano__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-urbano__topmono">{cover.monogram}</span>

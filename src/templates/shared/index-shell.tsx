@@ -14,7 +14,7 @@ export function IndexPageShell({ page, tokens }: { page: IndexPageModel; tokens:
       <header className="tp-index__head">
         <div className="tp-store">
           {page.logoSrc ? (
-            <img src={page.logoSrc} className="tp-store__logo" alt="" />
+            <img src={page.logoSrc} className="tp-store__logo" alt="" data-logo />
           ) : (
             <span className="tp-store__mono" aria-hidden="true">
               {page.monogram}

@@ -141,7 +141,7 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-apetite__top">
           {cover.logoSrc ? (
             <span className="f-apetite__logoWrap">
-              <img src={cover.logoSrc} alt="" />
+              <img src={cover.logoSrc} alt="" data-logo />
             </span>
           ) : (
             <span className="f-apetite__topmono">{cover.monogram}</span>

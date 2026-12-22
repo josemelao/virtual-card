@@ -124,7 +124,7 @@ function RotaCover({ cover, finishKey, page }: CoverProps) {
           <div className="f-rota__brand">
             {cover.logoSrc ? (
               <span className="f-rota__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-rota__topmono">

@@ -53,7 +53,7 @@ export function CatalogPageShell({ page, tokens }: { page: CatalogPageModel; tok
           <h1 className="tp-catalog__title tp-clamp-2">{page.catalogTitle}</h1>
         </div>
         <div className="tp-catalog__badge" aria-hidden="true">
-          {page.logoSrc ? <img src={page.logoSrc} alt="" /> : <span>{page.monogram}</span>}
+          {page.logoSrc ? <img src={page.logoSrc} alt="" data-logo /> : <span>{page.monogram}</span>}
         </div>
       </header>
 

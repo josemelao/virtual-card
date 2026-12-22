@@ -126,8 +126,8 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-bairro__top">
           <div className="f-bairro__brand">
             {cover.logoSrc ? (
-              <span className="f-bairro__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-bairro__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-bairro__topmono">{cover.monogram}</span>

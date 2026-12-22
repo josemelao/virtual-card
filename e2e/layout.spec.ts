@@ -129,6 +129,15 @@ test.describe('Matriz de layout dos 48 modelos', () => {
         const problems = [...layout.issues, ...layout.clipped];
         if (problems.length > 0) failures.push(`[${id}] curto@maximo (${layout.pages} pág.): ${problems.join(' | ')}`);
         if (layout.fontsStatus !== 'loaded') failures.push(`[${id}] curto@maximo: fontes não terminaram de carregar (${layout.fontsStatus})`);
+        // Catálogo com altura real do conteúdo: os 5 itens curtos cabem em uma página e nenhum cartão passa de 220px.
+        const catalogCheck = await page.evaluate(() => {
+          const items = Array.from(document.querySelectorAll<HTMLElement>('.pdf-page[data-page-kind="catalog"] .tp-item'));
+          return { count: items.length, maxHeight: Math.round(Math.max(0, ...items.map((el) => el.getBoundingClientRect().height))) };
+        });
+        if (catalogCheck.count !== 5) failures.push(`[${id}] curto@maximo: catálogo renderizou ${catalogCheck.count} itens em vez de 5`);
+        if (catalogCheck.maxHeight > 220) {
+          failures.push(`[${id}] curto@maximo: cartão do catálogo com ${catalogCheck.maxHeight}px de altura (máx. 220px para conteúdo curto)`);
+        }
         const gap = await inspectCoverGap(page);
         if ('error' in gap) failures.push(`[${id}] curto@maximo: ${gap.error}`);
         else {
@@ -181,5 +190,96 @@ test.describe('Matriz de layout dos 48 modelos', () => {
     }
 
     expect(failures, `${failures.length} falha(s) de layout:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('foto de capa com zoom fica contida no quadro dedicado em todos os modelos', async ({ page }) => {
+    test.setTimeout(600_000);
+    const failures: string[] = [];
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        await page.goto(`/render-sample/${family.key}/${finish.key}?crop=1`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const report = await page.evaluate(() => {
+          const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+          const img = cover?.querySelector<HTMLElement>('[data-cover-photo]');
+          if (!cover || !img) return { error: 'foto de capa ausente' };
+          if (!/scale\(1\.8\)/.test(img.getAttribute('style') ?? '')) return { error: 'zoom não aplicado à foto' };
+          let el: HTMLElement | null = img.parentElement;
+          let clip: string | null = null;
+          while (el && el !== cover) {
+            const style = getComputedStyle(el);
+            if (/(hidden|clip|auto|scroll)/.test(`${style.overflowX} ${style.overflowY}`)) {
+              clip = String(el.className).split(' ').slice(0, 2).join('.');
+              break;
+            }
+            el = el.parentElement;
+          }
+          return { clip };
+        });
+        if ('error' in report) failures.push(`${id}: ${report.error}`);
+        else if (!report.clip) failures.push(`${id}: zoom da foto escapa sem quadro com overflow hidden antes da página`);
+      }
+    }
+    expect(failures, `${failures.length} falha(s) de contenção da foto:\n${failures.join('\n')}`).toEqual([]);
+  });
+
+  test('logo preenche os quadros quadrados dos modelos (cover, sem padding interno)', async ({ page }) => {
+    test.setTimeout(600_000);
+    const failures: string[] = [];
+    let checkedFrames = 0;
+    for (const family of CATALOG_FAMILIES) {
+      for (const finish of family.finishes) {
+        const id = `${family.key}:${finish.key}`;
+        await page.goto(`/render-sample/${family.key}/${finish.key}?logo=1`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const report = await page.evaluate(() => {
+          const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+          if (!cover) return { error: 'capa ausente' };
+          const logos = Array.from(cover.querySelectorAll<HTMLImageElement>('img[data-logo]'));
+          if (logos.length === 0) return { error: 'nenhuma logo com data-logo na capa' };
+          const frames = Array.from(cover.querySelectorAll<HTMLElement>('[data-logo-frame]')).map((frame) => {
+            const img = frame.querySelector<HTMLImageElement>('img[data-logo]');
+            if (!img) return { error: 'quadro sem img[data-logo]' };
+            const style = getComputedStyle(img);
+            const parentStyle = getComputedStyle(frame);
+            return {
+              width: img.clientWidth,
+              height: img.clientHeight,
+              frameWidth: frame.clientWidth,
+              frameHeight: frame.clientHeight,
+              fit: style.objectFit,
+              padding: Math.max(
+                parseFloat(parentStyle.paddingTop),
+                parseFloat(parentStyle.paddingRight),
+                parseFloat(parentStyle.paddingBottom),
+                parseFloat(parentStyle.paddingLeft),
+              ),
+              overflow: parentStyle.overflow,
+            };
+          });
+          return { frames };
+        });
+        if ('error' in report) {
+          failures.push(`${id}: ${report.error}`);
+          continue;
+        }
+        for (const frame of report.frames) {
+          if ('error' in frame) {
+            failures.push(`${id}: ${frame.error}`);
+            continue;
+          }
+          checkedFrames += 1;
+          if (frame.fit !== 'cover') failures.push(`${id}: quadro do logo com object-fit ${frame.fit}`);
+          if (frame.padding !== 0) failures.push(`${id}: quadro do logo com padding interno de ${frame.padding}px`);
+          if (frame.overflow !== 'hidden') failures.push(`${id}: quadro do logo sem overflow hidden`);
+          if (frame.width !== frame.frameWidth || frame.height !== frame.frameHeight) {
+            failures.push(`${id}: logo ${frame.width}x${frame.height} não preenche o quadro ${frame.frameWidth}x${frame.frameHeight}`);
+          }
+        }
+      }
+    }
+    if (checkedFrames === 0) failures.push('nenhum quadro de logo quadrado foi encontrado nos 48 modelos');
+    expect(failures, `${failures.length} falha(s) de logo:\n${failures.join('\n')}`).toEqual([]);
   });
 });

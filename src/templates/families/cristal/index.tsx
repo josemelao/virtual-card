@@ -123,8 +123,8 @@ function CristalCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-cristal__top">
           <div className="f-cristal__brand">
             {cover.logoSrc ? (
-              <span className="f-cristal__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-cristal__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-cristal__topmono">{cover.monogram}</span>

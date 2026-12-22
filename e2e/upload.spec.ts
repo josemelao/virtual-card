@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import { TEST_PASSWORD, deleteUserCompletely, findUserByEmail, inspectPdf, uniqueEmail } from './helpers';
 
 test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e aparece na prévia', async ({ page }) => {
@@ -34,21 +35,49 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     });
     await expect(page.getByText('Formato não aceito. Envie uma imagem JPG, PNG ou WebP.')).toBeVisible({ timeout: 15_000 });
 
-    // 2) Logo JPG válida (é redimensionada e virá WebP no bucket).
-    await page.getByLabel('Enviar logo').setInputFiles(join(process.cwd(), 'public', 'samples', 'beauty-makeup.jpg'));
+    // 2) Logo larga (600×200) válida: é redimensionada e vira WebP no bucket.
+    //    O quadro do editor e os quadros dos modelos devem preencher sem faixa interna (object-fit: cover).
+    const wideLogo = await sharp({
+      create: { width: 600, height: 200, channels: 3, background: { r: 204, g: 74, b: 31 } },
+    })
+      .png()
+      .toBuffer();
+    await page.getByLabel('Enviar logo').setInputFiles({ name: 'logo-largo.png', mimeType: 'image/png', buffer: wideLogo });
     const logoPreview = page.getByAltText('Prévia de enviar logo');
     await expect(logoPreview).toBeVisible({ timeout: 20_000 });
     await expect(logoPreview).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/card-assets\//);
+    const logoFrame = await logoPreview.evaluate((el) => {
+      const parent = el.parentElement!;
+      const style = getComputedStyle(el);
+      const parentStyle = getComputedStyle(parent);
+      return {
+        fit: style.objectFit,
+        width: el.clientWidth,
+        height: el.clientHeight,
+        frameWidth: parent.clientWidth,
+        frameHeight: parent.clientHeight,
+        padding: Math.max(
+          parseFloat(parentStyle.paddingTop),
+          parseFloat(parentStyle.paddingRight),
+          parseFloat(parentStyle.paddingBottom),
+          parseFloat(parentStyle.paddingLeft),
+        ),
+      };
+    });
+    expect(logoFrame.fit).toBe('cover');
+    expect(logoFrame.width).toBe(logoFrame.frameWidth);
+    expect(logoFrame.height).toBe(logoFrame.frameHeight);
+    expect(logoFrame.padding).toBe(0);
 
-    // 3) Foto de capa JPG válida (pelo modal de foto de capa).
+    // 3) Foto de capa JPG válida (pelo modal de seleção; ao escolher, fecha e abre o ajuste inline).
     await page.getByRole('button', { name: 'Escolher foto', exact: true }).click();
     const coverDialog = page.getByRole('dialog');
     await expect(coverDialog.getByRole('heading', { name: 'Foto de capa' })).toBeVisible();
     await coverDialog.getByLabel('Enviar foto de capa').setInputFiles(join(process.cwd(), 'public', 'samples', 'beauty-cover.jpg'));
-    await coverDialog.getByRole('button', { name: 'Concluir', exact: true }).click();
     await expect(coverDialog).toHaveCount(0);
     const coverPreview = page.getByAltText('Prévia de enviar foto de capa');
     await expect(coverPreview).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('#editor-panel [data-cover-adjust]')).toBeVisible();
 
     await expect(page.getByText(/Salvo às|Tudo salvo/)).toBeVisible({ timeout: 15_000 });
 
@@ -59,6 +88,26 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     for (const src of await previewImgs.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src') ?? ''))) {
       expect(src).toContain('/storage/v1/object/sign/card-assets/');
     }
+    // No medalhão (quadro quadrado com overflow) a logo também preenche o quadro sem padding interno.
+    const medallionLogo = page.locator('.pdf-preview-scaler [data-logo]').last();
+    const medallionFrame = await medallionLogo.evaluate((el) => {
+      const parent = el.parentElement!;
+      const ps = getComputedStyle(parent);
+      return {
+        fit: getComputedStyle(el).objectFit,
+        width: el.clientWidth,
+        height: el.clientHeight,
+        frameWidth: parent.clientWidth,
+        frameHeight: parent.clientHeight,
+        padding: Math.max(parseFloat(ps.paddingTop), parseFloat(ps.paddingRight), parseFloat(ps.paddingLeft)),
+        overflow: ps.overflow,
+      };
+    });
+    expect(medallionFrame.fit).toBe('cover');
+    expect(medallionFrame.width).toBe(medallionFrame.frameWidth);
+    expect(medallionFrame.height).toBe(medallionFrame.frameHeight);
+    expect(medallionFrame.padding).toBe(0);
+    expect(medallionFrame.overflow).toBe('hidden');
 
     // Recarrega e confirma que os uploads persistiram e as URLs foram reassinadas.
     await page.reload();
@@ -89,6 +138,7 @@ test('upload de logo e capa pelo editor persiste, rejeita arquivo inválido e ap
     // Remover a capa e salvar novamente.
     await page.getByRole('button', { name: 'Remover' }).last().click();
     await expect(page.getByAltText('Prévia de enviar foto de capa')).toHaveCount(0);
+    await expect(page.locator('#editor-panel [data-cover-adjust]')).toHaveCount(0);
     await expect(page.getByText(/Salvo às|Tudo salvo/)).toBeVisible({ timeout: 15_000 });
     await page.reload();
     await page.getByRole('tab', { name: 'Identidade' }).click();

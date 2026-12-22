@@ -194,7 +194,7 @@ export function IdentityPanel({
             <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-line bg-paper/50 p-2.5">
               <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface">
                 {logoUrl ? (
-                  <img src={logoUrl} alt="Prévia de enviar logo" className="h-full w-full object-contain p-1.5" />
+                  <img src={logoUrl} alt="Prévia de enviar logo" className="h-full w-full object-cover" />
                 ) : (
                   <ImageIcon className="size-5 text-muted/50" aria-hidden="true" />
                 )}

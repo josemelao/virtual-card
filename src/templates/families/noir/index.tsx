@@ -126,7 +126,7 @@ function NoirCover({ cover, finishKey, page }: CoverProps) {
       <div className="f-noir__inner">
         <header className="f-noir__top">
           {cover.logoSrc ? (
-            <img className="f-noir__logo" src={cover.logoSrc} alt="" />
+            <img className="f-noir__logo" src={cover.logoSrc} alt="" data-logo />
           ) : (
             <span className="f-noir__topmono">{cover.monogram}</span>
           )}

@@ -123,8 +123,8 @@ function TecnicoCover({ cover, finishKey, page }: CoverProps) {
         <header className="f-tecnico__top">
           <div className="f-tecnico__brand">
             {cover.logoSrc ? (
-              <span className="f-tecnico__logoWrap">
-                <img src={cover.logoSrc} alt="" />
+              <span className="f-tecnico__logoWrap" data-logo-frame>
+                <img src={cover.logoSrc} alt="" data-logo />
               </span>
             ) : (
               <span className="f-tecnico__topmono">{cover.monogram}</span>
