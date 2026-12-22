@@ -188,7 +188,7 @@ export function IdentityPanel({
             <h3 id="identity-images-title" className="text-[13px] font-semibold text-ink">
               Imagens
             </h3>
-            <span className="text-[11px] text-muted">Opcional</span>
+            <span className="text-[12px] text-muted">Opcional</span>
           </div>
           <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
             <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-line bg-paper/50 p-2.5">
@@ -302,7 +302,7 @@ export function IdentityPanel({
                     Arraste (ou use as setas do teclado) para escolher o ponto focal e o zoom. O cartão atualiza ao vivo.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-paper px-2 py-0.5 text-[10.5px] font-semibold text-muted">Ao vivo</span>
+                <span className="shrink-0 rounded-full bg-paper px-2 py-0.5 text-[12px] font-semibold text-muted">Ao vivo</span>
               </div>
               <div
                 data-compact-preview

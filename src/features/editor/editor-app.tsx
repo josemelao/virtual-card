@@ -335,7 +335,7 @@ export function EditorApp({
               <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
-              <p className="hidden text-[10.5px] font-bold uppercase tracking-[0.15em] text-accent sm:block">Editando cartão</p>
+              <p className="hidden text-[12px] font-bold uppercase tracking-[0.15em] text-accent sm:block">Editando cartão</p>
               <p className="truncate text-[14.5px] font-bold text-ink sm:text-[15.5px]">{displayName}</p>
             </div>
           </div>

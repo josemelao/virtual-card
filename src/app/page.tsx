@@ -263,7 +263,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-[12px] font-bold leading-tight text-ink">
                   PDF com botões
-                  <span className="block text-[11px] font-medium text-muted">clicáveis de verdade</span>
+                  <span className="block text-[12px] font-medium text-muted">clicáveis de verdade</span>
                 </span>
               </div>
               <div className="absolute bottom-[4%] right-[0%] z-20 flex rotate-2 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3.5 py-2.5 shadow-card sm:right-[1%]">
@@ -272,7 +272,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-[12px] font-bold leading-tight text-ink">
                   Catálogo com preços
-                  <span className="block text-[11px] font-medium text-muted">e pedido no WhatsApp</span>
+                  <span className="block text-[12px] font-medium text-muted">e pedido no WhatsApp</span>
                 </span>
               </div>
             </div>
@@ -288,7 +288,7 @@ export default function HomePage() {
                 <div key={stat.label} className="px-3 text-center sm:px-6">
                   <dt className="sr-only">{stat.label}</dt>
                   <dd className="font-display text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink sm:text-[40px]">{stat.value}</dd>
-                  <dd className="mt-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted sm:text-[12.5px]">{stat.label}</dd>
+                  <dd className="mt-1.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-muted sm:text-[12.5px]">{stat.label}</dd>
                 </div>
               ))}
             </dl>
@@ -317,7 +317,7 @@ export default function HomePage() {
                       <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
-                      <span className="font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink/10">0{index + 1}</span>
+                      <span className="font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-ink/10" aria-hidden="true">0{index + 1}</span>
                     </div>
                     <h3 className="mt-5 font-display text-[24px] font-semibold leading-tight tracking-[-0.015em] text-ink">{step.title}</h3>
                     <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{step.text}</p>
@@ -358,7 +358,7 @@ export default function HomePage() {
                 <div key={group.title}>
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                     <h3 className="font-display text-[24px] font-semibold tracking-[-0.015em] text-paper">{group.title}</h3>
-                    <p className="max-w-xl text-[13.5px] leading-relaxed text-paper/60">{group.copy}</p>
+                    <p className="max-w-xl text-[13.5px] leading-relaxed text-paper/70">{group.copy}</p>
                   </div>
                   <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
                     {group.models.map((model) => (
@@ -386,7 +386,7 @@ export default function HomePage() {
               ))}
             </div>
 
-            <p className="mt-10 text-center text-[13px] text-paper/55">
+            <p className="mt-10 text-center text-[13px] text-paper/70">
               {`Estes são só 12 dos ${MODEL_COUNT} modelos. Todos ficam liberados para você escolher na galeria.`}
             </p>
           </div>
@@ -408,7 +408,7 @@ export default function HomePage() {
                 </span>
                 <span className="text-[12px] font-bold leading-tight text-ink">
                   Menu completo
-                  <span className="block text-[11px] font-medium text-muted">Cada item pede no WhatsApp</span>
+                  <span className="block text-[12px] font-medium text-muted">Cada item pede no WhatsApp</span>
                 </span>
               </div>
             </div>
@@ -509,7 +509,7 @@ export default function HomePage() {
                 <h2 className="mt-5 font-display text-[36px] font-semibold leading-[1.03] tracking-[-0.03em] text-balance sm:text-[46px]">
                   Seu próximo cliente pode estar a um toque de distância.
                 </h2>
-                <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-white/75">
+                <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-white/85">
                   Crie sua conta grátis, escolha um modelo e tenha o seu cartão digital pronto para compartilhar hoje mesmo.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -536,7 +536,7 @@ export default function HomePage() {
           </div>
           <nav aria-label="Links do rodapé" className="grid grid-cols-2 gap-x-12 gap-y-2.5 text-sm sm:grid-cols-3">
             <div className="flex flex-col gap-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted/70">Produto</span>
+              <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Produto</span>
               <Link href="/criar-conta" className="font-medium text-ink/80 hover:text-accent">
                 Criar conta grátis
               </Link>
@@ -548,7 +548,7 @@ export default function HomePage() {
               </a>
             </div>
             <div className="flex flex-col gap-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted/70">Legal</span>
+              <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">Legal</span>
               <Link href="/termos" className="font-medium text-ink/80 hover:text-accent">
                 Termos de uso
               </Link>

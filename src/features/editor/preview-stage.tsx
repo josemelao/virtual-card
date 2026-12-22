@@ -132,7 +132,7 @@ export function PreviewStage({
     >
       {variant === 'desktop' && (
         <div className="mb-2 flex shrink-0 items-center justify-between gap-2 px-1.5">
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Prévia ao vivo</span>
+          <span className="shrink-0 text-[12px] font-bold uppercase tracking-[0.16em] text-muted">Prévia ao vivo</span>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
             <ZoomControls zoom={zoom} onZoomOut={zoomOut} onZoomIn={zoomIn} onReset={resetZoom} />
             <span className="hidden min-w-0 max-w-[220px] truncate rounded-full bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline-block">
