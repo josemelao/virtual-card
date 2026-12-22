@@ -12,8 +12,9 @@ import { Spinner } from '@/components/ui/spinner';
 import type { Segment } from '@/features/cards/schema';
 import { SEGMENT_LABELS } from '@/features/cards/schema';
 import { cn } from '@/lib/utils';
-import { listFamilies, UNIVERSE_LABELS } from '@/templates/registry';
-import type { FamilyDefinition } from '@/templates/types';
+import { FAMILY_COUNT } from '@/config/site';
+import { getFamily, listFamilies, resolveFinishKey, UNIVERSE_LABELS } from '@/templates/registry';
+import type { FamilyDefinition, Universe } from '@/templates/types';
 
 const SEGMENT_OPTIONS: { id: Segment; description: string; icon: typeof Sparkles }[] = [
   { id: 'beauty', description: 'Manicure, salão, barbearia, maquiagem', icon: Sparkles },
@@ -22,11 +23,23 @@ const SEGMENT_OPTIONS: { id: Segment; description: string; icon: typeof Sparkles
   { id: 'other', description: 'Moda, saúde, variedades e outros', icon: Shapes },
 ];
 
-export function NewCardWizard() {
+function segmentForUniverse(universe: Universe): Segment {
+  if (universe === 'beauty' || universe === 'services' || universe === 'food') return universe;
+  return 'other';
+}
+
+export function NewCardWizard({
+  initialModel,
+}: {
+  initialModel?: { familyKey: string; finishKey: string } | null;
+} = {}) {
   const router = useRouter();
-  const [segment, setSegment] = useState<Segment | null>(null);
-  const [selected, setSelected] = useState<FamilyDefinition | null>(null);
-  const [finishKey, setFinishKey] = useState<string>('');
+  const initialFamily = initialModel ? getFamily(initialModel.familyKey) ?? null : null;
+  const [segment, setSegment] = useState<Segment | null>(initialFamily ? segmentForUniverse(initialFamily.universe) : null);
+  const [selected, setSelected] = useState<FamilyDefinition | null>(initialFamily);
+  const [finishKey, setFinishKey] = useState<string>(
+    initialFamily && initialModel ? resolveFinishKey(initialFamily, initialModel.finishKey) : '',
+  );
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,7 +93,7 @@ export function NewCardWizard() {
           Primeiro, para quem é o seu cartão?
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">
-          Escolha o ramo do seu negócio. A gente separa os modelos com a sua cara — mas você pode usar qualquer um dos 12.
+          Escolha o ramo do seu negócio. A gente separa os modelos com a sua cara — mas você pode usar qualquer uma das {FAMILY_COUNT} famílias.
         </p>
       </div>
 

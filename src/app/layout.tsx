@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f5f0e7',
+  themeColor: '#f3ebdd',
   width: 'device-width',
   initialScale: 1,
 };
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toaster
           position="bottom-center"
           richColors
-          toastOptions={{ style: { fontFamily: 'Inter, sans-serif' } }}
+          toastOptions={{ style: { fontFamily: 'Manrope, sans-serif' } }}
         />
       </body>
     </html>

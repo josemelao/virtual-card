@@ -23,6 +23,10 @@ test.describe('Captura visual', () => {
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: join(screensDir, '01-landing-desktop.png') });
 
+    await page.goto('/modelos');
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: join(screensDir, '26-modelos-desktop.png') });
+
     await page.goto('/criar-conta');
     await page.screenshot({ path: join(screensDir, '02-signup-desktop.png') });
 
@@ -54,6 +58,7 @@ test.describe('Captura visual', () => {
       await page.getByRole('button', { name: 'Ver modelo Editorial' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Usar este modelo' }).click();
       await page.waitForURL(/\/cartoes\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+      await expect(page.locator('#editor-panel')).toBeVisible({ timeout: 30_000 });
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: join(screensDir, '06-editor-modelo.png') });
 
@@ -153,6 +158,7 @@ test.describe('Captura visual', () => {
       await m.screenshot({ path: join(screensDir, '13-dashboard-mobile.png') });
       await m.getByRole('link', { name: 'Editar Studio Aurora' }).first().click();
       await m.waitForURL(/\/cartoes\/[0-9a-f-]{36}$/);
+      await expect(m.locator('#editor-panel')).toBeVisible({ timeout: 30_000 });
       await m.waitForLoadState('networkidle');
       await m.screenshot({ path: join(screensDir, '14-editor-mobile.png') });
       await m.getByRole('button', { name: /Prévia/ }).click();

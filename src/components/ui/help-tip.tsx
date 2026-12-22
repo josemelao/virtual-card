@@ -86,7 +86,7 @@ export function HelpTip({
         aria-haspopup="dialog"
         aria-controls={id}
         title={`Ajuda: ${label}`}
-        className="inline-flex size-5 items-center justify-center rounded-full text-muted/70 transition hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        className="inline-flex size-5 items-center justify-center rounded-md text-muted transition hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
       >
         <CircleHelp className="size-3.5" aria-hidden="true" />
       </button>
@@ -105,7 +105,7 @@ export function HelpTip({
                 zIndex: 90,
                 visibility: position ? 'visible' : 'hidden',
               }}
-              className="ui-popover rounded-2xl border border-line bg-surface p-3 text-left text-[12px] font-medium leading-relaxed text-muted shadow-float"
+              className="ui-popover rounded-xl border-2 border-ink bg-surface p-3 text-left text-[12px] font-medium leading-relaxed text-muted shadow-[4px_4px_0_var(--color-ink)]"
             >
               {children}
             </div>,

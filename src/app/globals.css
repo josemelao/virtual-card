@@ -2,31 +2,46 @@
 @import "./fonts.css";
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Identidade “gráfica de bairro”. Manter em sincronia com src/config/theme.ts. */
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --color-paper: #f5f0e7;
-  --color-paper-strong: #ebe3d5;
-  --color-surface: #fffdf9;
-  --color-ink: #1e1b17;
-  --color-muted: #6b6257;
-  --color-line: #ddd4c5;
+  --color-paper: #f3ebdd;
+  --color-paper-strong: #e7dbc7;
+  --color-surface: #fffdf7;
+  --color-ink: #1b1713;
+  --color-ink-soft: #3d352c;
+  --color-muted: #5e5549;
+  --color-line: #d7cbb7;
   --color-accent: #1f5b4b;
-  --color-accent-strong: #174538;
-  --color-accent-soft: #dcebe4;
-  --color-sun: #f2b84b;
-  --color-coral: #e8663d;
+  --color-accent-strong: #153f34;
+  --color-accent-soft: #d7e7df;
+  --color-vermilion: #ad3414;
+  --color-vermilion-soft: #f7ddd2;
+  --color-sun: #e9b33f;
+  --color-sage: #a9b7a0;
+  --color-coral: #ad3414;
   --color-danger: #b42318;
   --color-danger-soft: #fde8e5;
 }
 
 :root {
-  --shadow-card: 0 1px 2px rgba(30, 27, 23, 0.05), 0 12px 32px -12px rgba(30, 27, 23, 0.14);
-  --shadow-float: 0 24px 60px -24px rgba(30, 27, 23, 0.35);
+  --shadow-card: 0 1px 0 rgba(27, 23, 19, 0.08), 0 14px 28px -20px rgba(27, 23, 19, 0.35);
+  --shadow-print: 4px 4px 0 var(--color-ink);
+  --shadow-float: 0 22px 48px -26px rgba(27, 23, 19, 0.45);
   /* Movimento (P0): durações e easing únicos para todo o app. */
   --dur-fast: 120ms;
   --dur-base: 220ms;
   --dur-slow: 320ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ui-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 @keyframes ui-fade-in {
@@ -176,7 +191,7 @@
   z-index: 80;
   height: 3px;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-sun) 70%, var(--color-coral));
+  background: linear-gradient(90deg, var(--color-accent), var(--color-sun) 65%, var(--color-vermilion));
   transform-origin: left;
   transition:
     transform var(--dur-slow) var(--ease-out),
@@ -200,6 +215,15 @@
   translate: 0 0;
 }
 
+.marquee-track {
+  animation: ui-marquee 38s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
 @layer base {
   * {
     border-color: var(--color-line);
@@ -212,6 +236,7 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
     font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
   }
@@ -249,8 +274,15 @@
   .shadow-float {
     box-shadow: var(--shadow-float);
   }
+  .shadow-print {
+    box-shadow: var(--shadow-print);
+  }
+  .paper-grain {
+    background-image: radial-gradient(rgba(27, 23, 19, 0.07) 0.6px, transparent 0.6px);
+    background-size: 16px 16px;
+  }
   .grain {
-    background-image: radial-gradient(rgba(30, 27, 23, 0.08) 0.6px, transparent 0.6px);
+    background-image: radial-gradient(rgba(27, 23, 19, 0.08) 0.6px, transparent 0.6px);
     background-size: 18px 18px;
   }
 }
@@ -269,5 +301,8 @@
     opacity: 1 !important;
     translate: none !important;
     transition: none !important;
+  }
+  .marquee-track {
+    animation: none !important;
   }
 }

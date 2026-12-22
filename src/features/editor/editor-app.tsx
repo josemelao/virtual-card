@@ -324,18 +324,18 @@ export function EditorApp({
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b-2 border-ink/90 bg-paper/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[72px] max-w-[1500px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/cartoes"
               aria-label="Voltar para meus cartões"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-ink/[0.05] hover:text-ink"
+              className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-ink/[0.06] hover:text-ink"
             >
               <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
-              <p className="hidden text-[12px] font-bold uppercase tracking-[0.15em] text-accent sm:block">Editando cartão</p>
+              <p className="hidden text-[12px] font-extrabold uppercase tracking-[0.15em] text-vermilion sm:block">Editando cartão</p>
               <p className="truncate text-[14.5px] font-bold text-ink sm:text-[15.5px]">{displayName}</p>
             </div>
           </div>
@@ -425,13 +425,13 @@ export function EditorApp({
             ref={tablistRef}
             role="tablist"
             aria-label="Seções do cartão"
-            className="relative grid grid-cols-5 gap-1 rounded-[24px] border border-line bg-surface p-1.5 shadow-sm"
+            className="relative grid grid-cols-5 gap-1 rounded-[16px] border-2 border-ink bg-surface p-1.5 shadow-[4px_4px_0_rgba(27,23,19,0.9)]"
           >
             <span
               aria-hidden="true"
               data-tab-indicator
               className={cn(
-                'pointer-events-none absolute bottom-1.5 left-0 top-1.5 z-0 rounded-[17px] bg-accent shadow-[0_8px_16px_-10px_rgba(31,91,75,0.9)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,0.8,0.28,1)] motion-reduce:transition-none xl:rounded-full',
+                'pointer-events-none absolute bottom-1.5 left-0 top-1.5 z-0 rounded-[11px] bg-ink shadow-[0_6px_14px_-10px_rgba(27,23,19,0.9)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,0.8,0.28,1)] motion-reduce:transition-none',
                 tabIndicator.ready ? 'opacity-100' : 'opacity-0',
               )}
               style={{ transform: `translateX(${tabIndicator.left}px)`, width: tabIndicator.width }}
@@ -450,8 +450,8 @@ export function EditorApp({
                   aria-controls="editor-panel"
                   onClick={() => changeTab(item.id)}
                   className={cn(
-                    'relative z-10 inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1 text-[10.5px] font-semibold leading-none transition-colors duration-200 sm:h-12 sm:text-[11.5px] xl:h-12 xl:flex-row xl:gap-1.5 xl:rounded-full xl:px-1.5 xl:text-[12.5px]',
-                    active ? 'text-white' : 'text-muted hover:bg-ink/[0.05] hover:text-ink',
+                    'relative z-10 inline-flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[11px] px-1 text-[10.5px] font-bold leading-none transition-colors duration-200 sm:h-12 sm:text-[11.5px] xl:h-12 xl:flex-row xl:gap-1.5 xl:px-1.5 xl:text-[12.5px]',
+                    active ? 'text-paper' : 'text-muted hover:bg-ink/[0.05] hover:text-ink',
                   )}
                 >
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -466,7 +466,7 @@ export function EditorApp({
             id="editor-panel"
             role="tabpanel"
             aria-labelledby={`tab-${tab}`}
-            className="mt-3.5 scroll-mt-24 rounded-[28px] border border-line bg-surface p-4 shadow-card sm:mt-4 sm:p-5"
+            className="mt-4 scroll-mt-24 rounded-[18px] border-2 border-ink bg-surface p-4 shadow-[4px_4px_0_rgba(27,23,19,0.9)] sm:mt-5 sm:p-5"
           >
             <div key={tab} className="editor-panel-enter">
             {tab === 'modelo' && (
@@ -519,17 +519,17 @@ export function EditorApp({
       </main>
 
       {mobilePreviewOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#EAE2D6] lg:hidden" role="dialog" aria-modal="true" aria-label="Prévia do cartão">
-          <div className="flex h-16 shrink-0 items-center justify-between border-b border-ink/10 px-4">
+        <div className="mobile-sheet-enter fixed inset-0 z-50 flex flex-col bg-paper-strong lg:hidden" role="dialog" aria-modal="true" aria-label="Prévia do cartão">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b-2 border-ink/85 px-4">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Prévia do cartão</p>
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-vermilion">Prévia do cartão</p>
               <p className="truncate text-sm font-bold text-ink">{displayName}</p>
             </div>
             <button
               type="button"
               onClick={() => setMobilePreviewOpen(false)}
               aria-label="Fechar prévia"
-              className="flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-sm transition hover:bg-white"
+              className="flex size-10 items-center justify-center rounded-lg border-2 border-ink bg-surface text-ink transition hover:bg-paper active:translate-x-[2px] active:translate-y-[2px]"
             >
               <X className="size-5" aria-hidden="true" />
             </button>

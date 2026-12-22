@@ -9,34 +9,27 @@ export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y-2 divide-ink/15 border-y-2 border-ink">
       {items.map((item, index) => {
         const open = openIndex === index;
         const buttonId = `faq-button-${index}`;
         const panelId = `faq-panel-${index}`;
         return (
-          <div
-            key={item.q}
-            data-faq-item
-            className={cn(
-              'rounded-[22px] border border-line bg-surface px-5 shadow-[0_10px_24px_-22px_rgba(30,27,23,0.4)] transition-shadow duration-200 open:shadow-card sm:px-6',
-              open && 'shadow-card',
-            )}
-          >
+          <div key={item.q} data-faq-item className="group">
             <button
               id={buttonId}
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpenIndex(open ? null : index)}
-              className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-[20px] font-semibold leading-snug tracking-[-0.01em] text-ink"
+              className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-[21px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors duration-200 hover:text-accent sm:text-[23px]"
             >
               {item.q}
               <span
                 aria-hidden="true"
                 className={cn(
-                  'flex size-8 shrink-0 items-center justify-center rounded-full bg-paper text-muted transition duration-200 ease-out',
-                  open && 'rotate-180 bg-accent-soft text-accent',
+                  'flex size-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink/20 bg-surface text-ink transition duration-200 ease-out',
+                  open && 'rotate-180 border-ink bg-vermilion text-paper',
                 )}
               >
                 <ChevronDown className="size-4" />
@@ -53,7 +46,7 @@ export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
               )}
             >
               <div className="overflow-hidden">
-                <p className="pb-5 pr-10 text-[14.5px] leading-relaxed text-muted">{item.a}</p>
+                <p className="max-w-[62ch] pb-5 pr-10 text-[14.5px] leading-relaxed text-muted">{item.a}</p>
               </div>
             </div>
           </div>

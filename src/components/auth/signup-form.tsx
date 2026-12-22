@@ -10,16 +10,24 @@ import { FieldHint, Label } from '@/components/ui/label';
 
 const initial: AuthFormState = {};
 
-export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
+export function SignupForm({ googleEnabled, selectedModel }: { googleEnabled: boolean; selectedModel?: string | null }) {
   const [state, action] = useActionState(signUpAction, initial);
 
   if (state.checkEmail) return <CheckEmailPanel email={state.checkEmail} />;
 
   return (
     <div>
-      <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Grátis para começar</p>
+      <p className="text-[12px] font-extrabold uppercase tracking-[0.16em] text-vermilion">Grátis para começar</p>
       <h1 className="mt-2.5 font-display text-[38px] font-semibold leading-[1.05] tracking-[-0.025em] sm:text-[42px]">Crie seu cartão do bairro</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-muted">Leva menos de um minuto. Depois é escolher um modelo, preencher e baixar o PDF.</p>
+      {selectedModel && (
+        <p
+          data-selected-model
+          className="mt-4 rounded-xl border-2 border-ink bg-surface px-3.5 py-2.5 text-[13px] font-semibold text-ink shadow-[3px_3px_0_var(--color-ink)]"
+        >
+          Modelo escolhido: <strong className="font-extrabold text-accent">{selectedModel}</strong>
+        </p>
+      )}
 
       <div className="mt-7 space-y-4">
         {state.error && <FormAlert tone="error">{state.error}</FormAlert>}

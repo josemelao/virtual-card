@@ -3,17 +3,17 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,background-color,color,border-color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-55 active:translate-y-px active:scale-[0.98] [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition-[transform,background-color,color,border-color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-55 active:translate-x-[2px] active:translate-y-[2px] active:scale-[0.98] active:shadow-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-white shadow-[0_8px_18px_-10px_rgba(31,91,75,0.9)] hover:bg-accent-strong',
-        secondary: 'border border-line bg-surface text-ink hover:border-ink/25 hover:bg-white',
-        outline: 'border border-accent/30 bg-transparent text-accent hover:bg-accent-soft',
+        primary: 'bg-ink text-paper shadow-[2px_2px_0_var(--color-vermilion)] hover:bg-accent-strong',
+        secondary: 'border-2 border-ink/85 bg-surface text-ink shadow-[2px_2px_0_var(--color-ink)] hover:bg-paper-strong',
+        outline: 'border-2 border-accent/50 bg-transparent text-accent hover:bg-accent-soft',
         ghost: 'text-ink hover:bg-ink/[0.06]',
-        danger: 'bg-danger text-white hover:bg-[#96190f]',
-        soft: 'bg-accent-soft text-accent-strong hover:bg-[#cfe2da]',
-        sun: 'bg-sun text-ink hover:bg-[#e8aa36]',
+        danger: 'bg-danger text-white shadow-[2px_2px_0_var(--color-ink)] hover:bg-[#96190f]',
+        soft: 'border border-accent/20 bg-accent-soft text-accent-strong hover:bg-[#cfe2da]',
+        sun: 'border-2 border-ink bg-sun text-ink shadow-[2px_2px_0_var(--color-ink)] hover:bg-[#e0a52f]',
       },
       size: {
         sm: 'h-9 px-3.5 text-[13px] [&_svg]:size-4',

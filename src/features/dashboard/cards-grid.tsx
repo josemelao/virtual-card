@@ -52,7 +52,7 @@ function PublishedPill({ slug, name }: { slug: string; name: string }) {
         target="_blank"
         rel="noopener noreferrer"
         title={`Abrir página publicada de ${name}`}
-        className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-accent/20 bg-accent-soft/60 px-2.5 py-1.5 text-[11.5px] font-bold text-accent-strong transition hover:bg-accent-soft"
+        className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border-2 border-ink/15 bg-accent-soft/60 px-2.5 py-1.5 text-[11.5px] font-bold text-accent-strong transition hover:border-ink/40"
       >
         <Globe className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="truncate">/c/{slug}</span>
@@ -62,7 +62,7 @@ function PublishedPill({ slug, name }: { slug: string; name: string }) {
         onClick={() => void copy()}
         aria-label={`Copiar link público de ${name}`}
         title="Copiar link"
-        className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-muted transition hover:border-ink/25 hover:text-ink"
+        className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-ink/15 bg-surface text-muted transition hover:border-ink/40 hover:text-ink"
       >
         {copied ? <Check className="size-3.5 text-accent" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
       </button>
@@ -90,14 +90,14 @@ function CardCoverPreview({ card, assetUrls }: { card: CardRecord; assetUrls: Re
   const coverPage = model.pages[0];
 
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-line bg-paper-strong shadow-[0_16px_34px_-24px_rgba(30,27,23,0.55)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[0_24px_44px_-24px_rgba(30,27,23,0.6)]" data-card-cover>
+    <div className="relative overflow-hidden rounded-[14px] bg-paper-strong ring-2 ring-ink shadow-[4px_4px_0_var(--color-ink)] transition duration-200 group-hover:-translate-y-1 group-hover:shadow-[6px_6px_0_var(--color-vermilion)]" data-card-cover>
       <ScaledPage fit="width">
         <div style={textScaleCssVars(model.textScale)} data-text-scale={model.textScale}>
           <RenderPage family={family} model={model} page={coverPage} />
         </div>
       </ScaledPage>
       {card.content.businessName.trim().length < 2 && (
-        <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#8a5a09] shadow-sm">
+        <span className="absolute left-3 top-3 rounded-md border border-ink bg-sun px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink">
           Rascunho
         </span>
       )}
@@ -205,7 +205,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
                   {/* Overlay irmão da prévia (não envolve os links internos do cartão, evitando âncoras aninhadas). */}
                   <Link
                     href={`/cartoes/${card.id}`}
-                    className="absolute inset-0 z-10 rounded-[22px] outline-none focus-visible:ring-3 focus-visible:ring-accent/40"
+                    className="absolute inset-0 z-10 rounded-[14px] outline-none focus-visible:ring-3 focus-visible:ring-accent/40"
                     aria-label={`Editar ${name}`}
                   />
                 </div>
@@ -237,7 +237,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
                     title="Baixar PDF"
                     onClick={() => void downloadPdf(card)}
                     disabled={Boolean(busy)}
-                    className="rounded-full"
+                    className="rounded-lg"
                   >
                     {isPending(card.id, 'download') ? <Spinner label="Gerando PDF" /> : <Download aria-hidden="true" />}
                   </Button>
@@ -248,7 +248,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
                     title="Duplicar cartão"
                     onClick={() => void duplicate(card)}
                     disabled={Boolean(busy)}
-                    className="rounded-full"
+                    className="rounded-lg"
                   >
                     {isPending(card.id, 'duplicate') ? <Spinner label="Duplicando" /> : <Copy aria-hidden="true" />}
                   </Button>
@@ -259,7 +259,7 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
                     title="Excluir cartão"
                     onClick={() => setDeleteTarget({ card, assetUrls, publication })}
                     disabled={Boolean(busy)}
-                    className="rounded-full text-muted hover:border-danger/30 hover:text-danger"
+                    className="rounded-lg text-muted hover:border-danger/30 hover:text-danger"
                   >
                     <Trash2 aria-hidden="true" />
                   </Button>
@@ -272,9 +272,9 @@ export function CardsGrid({ items }: { items: DashboardItem[] }) {
         <li className="min-w-0">
           <Link
             href="/cartoes/novo"
-            className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 self-start rounded-[22px] border border-dashed border-line bg-surface/40 px-4 text-center transition hover:border-accent/50 hover:bg-surface/80"
+            className="flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 self-start rounded-[14px] border-2 border-dashed border-ink/45 bg-surface px-4 text-center shadow-[4px_4px_0_rgba(27,23,19,0.25)] transition hover:border-ink hover:shadow-[6px_6px_0_var(--color-vermilion)]"
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <span className="flex size-12 items-center justify-center rounded-xl border-2 border-ink bg-vermilion text-paper">
               <Plus className="size-5" aria-hidden="true" />
             </span>
             <span className="mt-1 font-display text-[20px] font-semibold leading-tight text-ink">Criar outro cartão</span>

@@ -1,12 +1,5 @@
 /* Arquivos locais em public/fonts (OFL). Veja public/fonts/CREDITS.md. */
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
   font-family: "Fraunces";
   src: url("/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;

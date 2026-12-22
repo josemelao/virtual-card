@@ -26,7 +26,7 @@ function ZoomControls({
 }) {
   return (
     <div
-      className="flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-sm"
+      className="flex shrink-0 items-center gap-0.5 rounded-lg border-2 border-ink/80 bg-surface p-1"
       role="group"
       aria-label="Zoom da prévia"
     >
@@ -36,7 +36,7 @@ function ZoomControls({
         disabled={zoom <= ZOOM_MIN}
         aria-label="Diminuir zoom"
         title="Diminuir zoom"
-        className="flex size-7 items-center justify-center rounded-full text-ink transition hover:bg-ink/[0.06] disabled:opacity-30 disabled:hover:bg-transparent"
+        className="flex size-7 items-center justify-center rounded-md text-ink transition hover:bg-ink/[0.06] disabled:opacity-30 disabled:hover:bg-transparent"
       >
         <ZoomOut className="size-3.5" aria-hidden="true" />
       </button>
@@ -45,7 +45,7 @@ function ZoomControls({
         onClick={onReset}
         aria-label={zoom === 1 ? 'Ajustar zoom à tela' : 'Redefinir zoom'}
         title="Ajustar à tela"
-        className="min-w-[46px] rounded-full px-1.5 py-1 text-[11px] font-bold tabular-nums leading-none text-ink transition hover:bg-ink/[0.06]"
+        className="min-w-[46px] rounded-md px-1.5 py-1 text-[11px] font-bold tabular-nums leading-none text-ink transition hover:bg-ink/[0.06]"
       >
         {zoom === 1 ? 'Ajustar' : `${Math.round(zoom * 100)}%`}
       </button>
@@ -55,7 +55,7 @@ function ZoomControls({
         disabled={zoom >= ZOOM_MAX}
         aria-label="Aumentar zoom"
         title="Aumentar zoom"
-        className="flex size-7 items-center justify-center rounded-full text-ink transition hover:bg-ink/[0.06] disabled:opacity-30 disabled:hover:bg-transparent"
+        className="flex size-7 items-center justify-center rounded-md text-ink transition hover:bg-ink/[0.06] disabled:opacity-30 disabled:hover:bg-transparent"
       >
         <ZoomIn className="size-3.5" aria-hidden="true" />
       </button>
@@ -118,8 +118,8 @@ export function PreviewStage({
   return (
     <div
       className={cn(
-        'flex h-full min-h-0 flex-col rounded-[30px] border border-line',
-        variant === 'mobile' ? 'bg-transparent' : 'bg-[#EAE2D6] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] xl:p-5',
+        'flex h-full min-h-0 flex-col rounded-[18px] border-2 border-ink',
+        variant === 'mobile' ? 'bg-transparent' : 'bg-paper-strong p-4 shadow-[5px_5px_0_rgba(27,23,19,0.9)] xl:p-5',
       )}
       style={{
         backgroundColor: variant === 'mobile' ? 'transparent' : undefined,
@@ -132,10 +132,10 @@ export function PreviewStage({
     >
       {variant === 'desktop' && (
         <div className="mb-2 flex shrink-0 items-center justify-between gap-2 px-1.5">
-          <span className="shrink-0 text-[12px] font-bold uppercase tracking-[0.16em] text-muted">Prévia ao vivo</span>
+          <span className="shrink-0 text-[12px] font-extrabold uppercase tracking-[0.16em] text-vermilion">Prévia ao vivo</span>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
             <ZoomControls zoom={zoom} onZoomOut={zoomOut} onZoomIn={zoomIn} onReset={resetZoom} />
-            <span className="hidden min-w-0 max-w-[220px] truncate rounded-full bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline-block">
+            <span className="hidden min-w-0 max-w-[220px] truncate rounded-md border border-ink/15 bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline-block">
               {family.name} · {model.cover.businessName}
             </span>
           </div>

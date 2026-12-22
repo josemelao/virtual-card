@@ -16,10 +16,10 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { showClose?: boolean }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="ui-overlay fixed inset-0 z-[60] bg-ink/45 backdrop-blur-[3px]" />
+      <DialogPrimitive.Overlay className="ui-overlay fixed inset-0 z-[60] bg-ink/55 backdrop-blur-[3px]" />
       <DialogPrimitive.Content
         className={cn(
-          'ui-dialog fixed left-1/2 top-1/2 z-[61] max-h-[92dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] border border-line bg-paper p-6 shadow-float outline-none sm:p-7',
+          'ui-dialog fixed left-1/2 top-1/2 z-[61] max-h-[92dvh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[20px] border-2 border-ink bg-paper p-6 shadow-[6px_6px_0_var(--color-ink)] outline-none sm:p-7',
           className,
         )}
         {...props}
@@ -28,7 +28,7 @@ export function DialogContent({
         {showClose && (
           <DialogPrimitive.Close
             aria-label="Fechar"
-            className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full text-muted transition hover:bg-ink/[0.06] hover:text-ink"
+            className="absolute right-4 top-4 z-20 flex size-9 items-center justify-center rounded-lg border border-ink/15 bg-surface text-muted transition hover:border-ink/40 hover:text-ink"
           >
             <X className="size-[18px]" aria-hidden="true" />
           </DialogPrimitive.Close>

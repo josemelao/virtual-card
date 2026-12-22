@@ -142,8 +142,8 @@ test.describe('Acessibilidade — contraste', () => {
     for (const selector of [
       'footer span:has-text("Produto")',
       'footer span:has-text("Legal")',
-      'main span:has-text("clicáveis de verdade")',
-      'main span:has-text("Cada item pede no WhatsApp")',
+      'main p:has-text("Sem cartão de crédito")',
+      '#modelos p:has-text("Capas reais geradas")',
     ]) {
       const size = await page.locator(selector).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(size, selector).toBeGreaterThanOrEqual(12);
