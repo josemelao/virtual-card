@@ -30,6 +30,10 @@ Registro vivo das decisões de produto/técnicas que explicam o estado atual do 
 ### Mini-builder da landing
 - **Um único cartão em mockup de smartphone:** `hero-live-builder.tsx` renderiza o preview ao vivo dentro de uma moldura de celular em CSS (tela 9:16 com `overflow-hidden`, `data-phone-mockup`/`data-phone-screen`). As antigas capas de trás inclinadas (`data-hero-card="back"`) foram removidas porque rotacionavam e cortavam o conteúdo. O nome, nicho e CTA continuam ao vivo; `data-hero-card="main"` e `data-family` são contrato de teste.
 
+### Página web — 6 identidades novas e fontes
+- **Heróis próprios na web:** `pulse`, `collage`, `crest`, `garden`, `stamp` e `hazard` têm blocos `.wc-hero--*` próprios (mídia preenchendo o herói, molduras/decorações, fallbacks e `modelTexts`). Sem regra própria, o hero caía no genérico (mídia ~260px em container de 420px, deixando vão).
+- **Fontes da capa:** `.wc--cat-bold .wc-name` foi removido (era regra de catálogo vazando para a capa e forçava fonte do corpo, peso 800 e caixa alta em Pulso/Cristal/Rota/Técnico/Urbano/Rota Móvel). Rota tem regra explícita de caixa alta. Na web, `finishCssVars` é sobrescrito com nomes de fonte citados (`quoteFontFamily`) para `Baloo 2`/`Plus Jakarta Sans` funcionarem; **o PDF não foi alterado** (mantém o quirk documentado do Baloo 2 em Apetite/Bairro).
+
 ### Catálogo
 - **Altura automática do item:** sem altura fixa; o planejador soma alturas reais por item (nome, descrição, foto 160×160, preço, CTA, variante `linen`/`cards`/`menu`/`bold`, preset `1/1,06/1,12`, fontes/pesos do acabamento e verbo do CTA).
 - **Paginação sem vão evitável (P4):** o estimador usa larguras reais dos glifos + kerning de pares (4 fontes de corpo) e simula a quebra de linha palavra a palavra; só quebra quando cabeçalho + item não cabem, com folga de segurança de 1px por item. Regra coberta por `catalog-fit.test.ts` e `e2e/catalog-fit.spec.ts`.

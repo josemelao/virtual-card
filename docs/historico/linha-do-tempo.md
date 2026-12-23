@@ -75,6 +75,13 @@ Cronologia das rodadas de evolução, com os commits de referência, principais 
 - **Evidências:** `npm run verify` 143 testes/22 arquivos; `action-grid` 4/4; `landing` 6/6; auditoria DOM extra de `columns=2` em 10 modelos × 4 fixtures sem estouro/corte.
 - **Handoff:** [`handoffs/2026-12-23-handoff-mini-builder-colunas.md`](./handoffs/2026-12-23-handoff-mini-builder-colunas.md).
 
+## 23/12/2026 — Acabamento web das 6 identidades novas e correção de fontes
+
+- **Heróis das 6 identidades novas na web:** `src/features/web-card/web-card.tsx` e `src/templates/web/web-card.css` ganharam heróis/molduras/decorações/fallbacks e `modelTexts` para `pulse`, `collage`, `crest`, `garden`, `stamp` e `hazard` (antes caíam no hero genérico com imagem em proporção natural, vão de ~160px e sem detalhes). As 12 identidades antigas foram preservadas.
+- **Fontes da capa:** removido `.wc--cat-bold .wc-name` (forçava fonte do corpo, peso 800 e caixa alta em famílias com catálogo `bold`); `quoteFontFamily` cita fontes com espaço **só nas variáveis da página web** (Apetite/Bairro passam a usar `Baloo 2`; o PDF mantém o comportamento anterior).
+- **Testes:** `e2e/web-decoration.spec.ts` (novo, 2 casos: 6 modelos novos + fonte/peso nas 72 combinações), `web-layout` 3/3, `web-card` 1/1 e `verify` 143/22.
+- **Handoff:** [`handoffs/2026-12-23-handoff-web-novas-identidades-fontes.md`](./handoffs/2026-12-23-handoff-web-novas-identidades-fontes.md).
+
 ## Em aberto / próximos passos
 
 - **P3 Premium:** apenas registro em [`planos/2026-12-22-p3-premium-registro.md`](./planos/2026-12-22-p3-premium-registro.md) — não implementar sem novo plano aprovado.

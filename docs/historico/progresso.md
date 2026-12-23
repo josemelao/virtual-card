@@ -19,6 +19,7 @@ Registro versionado do andamento das rodadas. A fonte operacional era `.superpow
 | **P3** — Premium | 📝 somente registro | não implementar sem novo plano aprovado | `planos/2026-12-22-p3-premium-registro.md` |
 | **P4** — colapso, grade de ações, heróis, paginação | ✅ concluída e enviada | `verify` 140/22; `test:db` 19; build ok; full 55 + 1 pulado | `RELATORIO.md` §19, `handoffs/2026-12-23-handoff-p4-ajustes-layout.md` |
 | **Ajuste pós-P4** — mini-builder em celular + 2 colunas explícitas | ✅ concluída | `verify` 143/22; `action-grid` 4/4; `landing` 6/6 | `RELATORIO.md` §20, `handoffs/2026-12-23-handoff-mini-builder-colunas.md` |
+| **Web novas identidades + fontes** | ✅ concluída | `verify` 143/22; `web-decoration` 2; `web-layout` 3; `web-card` 1 | `RELATORIO.md` §21, `handoffs/2026-12-23-handoff-web-novas-identidades-fontes.md` |
 
 ## Ledger detalhado
 
@@ -59,11 +60,16 @@ Registro versionado do andamento das rodadas. A fonte operacional era `.superpow
 - **complete** — seletor “Colunas dos botões”: escolha explícita `actionColumns: 2` virou autoritativa (nunca cai para 1 coluna; encolhe o rótulo em até 10% e depois permite 2 linhas com `tp-clamp-2`), inclusive no modo `packed`; clique em “2 colunas” com valor `null` deixou de ser no-op e o texto de ajuda foi atualizado. `null` mantém o comportamento automático do modelo.
 - **Evidências:** `npm run verify` ✅ 22 arquivos/143 testes; `e2e/action-grid.spec.ts` 4/4 (inclui editor com rótulo longo no Máximo e amostras dos 5 modelos com `columns=2` em padrão e `stress@Máximo` sem corte/overflow); `e2e/landing.spec.ts` 6/6; migração `20261223000001_segments_expand.sql` aplicada no Supabase local (`npx supabase migration up`).
 
+### Web novas identidades + fontes
+
+- **complete** — heróis/molduras/fallbacks e `modelTexts` das 6 identidades novas (`pulse`, `collage`, `crest`, `garden`, `stamp`, `hazard`) implementados em `web-card.tsx` + `web-card.css`; removido `.wc--cat-bold .wc-name` e corrigida a citação de fontes com espaço apenas na web (`Baloo 2` em Apetite/Bairro, `Plus Jakarta Sans` em Pulso Sunset); PDF intocado.
+- **Evidências:** `npm run verify` ✅ 22 arquivos/143 testes; `e2e/web-decoration.spec.ts` 2/2; `e2e/web-layout.spec.ts` 3/3; `e2e/web-card.spec.ts` 1/1; QA visual das 6 amostras em 390 px e desktop sem overflow.
+
 ## Verificação consolidada (estado atual)
 
 | Verificação | Resultado |
 | --- | --- |
-| `npm run verify` (lint + typecheck + Vitest) | ✅ 22 arquivos, 140 testes |
+| `npm run verify` (lint + typecheck + Vitest) | ✅ 22 arquivos, 143 testes |
 | `npm run test:db` | ✅ 3 arquivos, 19 testes |
 | `npm run build` | ✅ sem erros |
 | `npx playwright test` | ✅ 55 passando + 1 pulado (visual opcional) |

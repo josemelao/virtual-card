@@ -503,3 +503,27 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 | `npx playwright test e2e/action-grid.spec.ts` | ✅ **4 passando** (inclui editor: “2 colunas” muda a grade de verdade com “Agendar no WhatsApp”@Máximo; amostras dos 5 modelos com `columns=2` em padrão e `stress@Máximo` sem corte/overflow) |
 | `npx playwright test e2e/landing.spec.ts` | ✅ **6 passando** (inclui mockup de celular visível, cartão contido e sem `data-hero-card="back"`) |
 | Auditoria DOM extra | ✅ 10 modelos de grade × 4 fixtures com `columns=2`: 2 colunas, rótulos ≤ 2 linhas, sem corte/overflow |
+
+---
+
+## 21. Acabamento das novas identidades na página web e correção de fontes (23/12/2026)
+
+**Estado:** implementado e validado localmente.
+
+### Diagnóstico
+- O herói da página web só tinha regras para as 12 identidades antigas. As 6 novas (`pulse`, `collage`, `crest`, `garden`, `stamp`, `hazard`) caíam no hero genérico de 420 px sem mídia dimensionada: a imagem ficava na proporção natural (~260 px), deixando um vão de ~160 px, sem moldura/decoração, e os `modelTexts`/fallbacks não eram renderizados.
+- A regra `.wc--cat-bold .wc-name` (variante de catálogo `bold`) sobrescrevia o título da capa com a fonte do corpo, peso 800 e caixa alta; afetava Pulso Neon/Chrom/Menta, Cristal, Rota, Técnico, Urbano e Rota Móvel. O `Baloo 2` sem aspas também caía para Manrope em Apetite/Bairro.
+
+### O que mudou
+- `src/features/web-card/web-card.tsx`: hero e identidade das 6 identidades novas com marca/emblema, selo/kicker/registro/etiqueta/frase/destaque, fallbacks (botânico etc.) e **variáveis de fonte com aspas apenas na web** (`quoteFontFamily`).
+- `src/templates/web/web-card.css`: blocos `.wc-hero--pulse`, `--collage`, `--crest`, `--garden`, `--stamp` e `--hazard` + classes de apoio (`wc-model*`, `wc-pulseLine`, `wc-crest`, `wc-tape`, etc.) e remoção de `.wc--cat-bold .wc-name` (com regra explícita para Rota). O PDF não foi alterado.
+- `e2e/web-decoration.spec.ts` (novo): cobre os 6 modelos novos (mídia preenchendo o herói, moldura, microtextos, sem overflow) e a fonte/peso da capa nas 72 combinações.
+
+### Evidências
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + Vitest) | ✅ 22 arquivos, **143 testes** |
+| `npx playwright test e2e/web-decoration.spec.ts` | ✅ **2 passando** |
+| `npx playwright test e2e/web-layout.spec.ts` | ✅ **3 passando** (matriz 72 + estresse + interação) |
+| `npx playwright test e2e/web-card.spec.ts` | ✅ **1 passando** |
+| QA visual | ✅ 6 amostras revisadas em 390 px e desktop (sem overflow); Apetite/Brasa publicado passou a usar Baloo 2 na web |

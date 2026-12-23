@@ -277,3 +277,12 @@ O usuário testou o PDF/página no app com o cartão “Lanchonete do Gordão”
 - **Colunas dos botões:** `actionColumns: 2` explícito agora é autoritativo em `action-grid.ts`: nunca vira 1 coluna; reduz o rótulo em até 10% (`--action-label-scale`, piso 0,9) e depois permite 2 linhas (`tp-clamp-2`); `1` força coluna única; `null` mantém o padrão automático do modelo. `packed` não sobrescreve a escolha explícita (`data-action-two`). Clique em “2 colunas” com valor `null` passou a gravar `2`.
 - **Testes:** `tests/templates/action-grid.test.ts` (novos casos de 2 colunas explícitas, escala e quebra), `e2e/action-grid.spec.ts` (editor clicando 2 colunas com rótulo longo no Máximo + amostras `columns=2` em padrão e `stress@Máximo`) e `e2e/landing.spec.ts` (mockup de celular contido).
 - **Evidências:** `npm run verify` 143 testes/22 arquivos; `action-grid` 4/4; `landing` 6/6; migração `20261223000001_segments_expand.sql` aplicada no Supabase local. Handoff: `docs/historico/handoffs/2026-12-23-handoff-mini-builder-colunas.md`.
+
+---
+
+## 15. Acabamento das novas identidades na página web e fontes (23/12/2026)
+
+- **Status:** implementado e validado localmente.
+- **Heróis das 6 novas identidades:** `web-card.tsx` ganhou marca/emblema, selo, kicker, registro, etiqueta, frase, destaque e fallbacks; `web-card.css` ganhou `.wc-hero--pulse/collage/crest/garden/stamp/hazard` (mídia preenchendo o herói, molduras/decorações e sem os vãos de ~160px). As 12 identidades antigas foram preservadas.
+- **Fontes da capa:** removida a regra `.wc--cat-bold .wc-name` (que forçava fonte do corpo, peso 800 e caixa alta em Pulso/Cristal/Rota/Técnico/Urbano/Rota Móvel); adicionada forma explícita para Rota. `Baloo 2`/`Plus Jakarta Sans` são citados com aspas **apenas nas variáveis da página web**, corrigindo Apetite/Bairro sem mexer no PDF.
+- **Testes:** novo `e2e/web-decoration.spec.ts` (2 casos) + `verify` 143, `web-layout` 3/3 e `web-card` 1/1. Handoff: `docs/historico/handoffs/2026-12-23-handoff-web-novas-identidades-fontes.md`.
