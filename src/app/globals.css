@@ -184,12 +184,22 @@
   overflow: hidden;
 }
 
-.ui-collapse[data-state='open'] {
-  animation: ui-collapse-open 280ms var(--ease-out) both;
+/*
+ * Fechado: precisa ficar realmente recolhido já no primeiro mount. O Radix desliga
+ * a animação inline no mount (proteção contra animação de entrada), então a altura 0
+ * não pode depender do keyframe. Sem isso o bloco monta visível e com `inert`.
+ * Aberto: a animação usa fill `backwards` para voltar a `height: auto` ao terminar
+ * (conteúdo editado/validação inline não fica cortado pela altura medida).
+ */
+.ui-collapse[data-state='closed'] {
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: ui-collapse-close 220ms var(--ease-out) both;
 }
 
-.ui-collapse[data-state='closed'] {
-  animation: ui-collapse-close 220ms var(--ease-out) both;
+.ui-collapse[data-state='open'] {
+  animation: ui-collapse-open 280ms var(--ease-out) backwards;
 }
 
 .preview-page-enter-next {

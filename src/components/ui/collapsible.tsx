@@ -26,7 +26,7 @@ export function Collapsible({
     >
       <AccordionPrimitive.Item value="content">
         <AccordionPrimitive.Content forceMount className={cn('ui-collapse', className)}>
-          <div className="min-h-0" inert={!open}>
+          <div className="min-h-0" inert={!open} aria-hidden={!open}>
             {children}
           </div>
         </AccordionPrimitive.Content>

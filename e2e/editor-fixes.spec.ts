@@ -123,4 +123,58 @@ test.describe('Correções do editor — botões, validação e colapso', () => 
       await deleteUserCompletely(userId, email);
     }
   });
+
+  test('item salvo monta recolhido de verdade e novo grupo já aceita clique sem fechar/abrir', async ({ page }) => {
+    const { userId, email, cardId } = await createCard();
+    try {
+      await signInViaUi(page, email, TEST_PASSWORD);
+      await page.goto(`/cartoes/${cardId}`);
+      await expect(page.locator('#editor-panel')).toBeVisible({ timeout: 30_000 });
+      await page.getByRole('tab', { name: 'Catálogo' }).click();
+      await page.locator('#catalog-enabled').click();
+      const category = page.locator('section[aria-label="Categoria 1"]');
+      await expect(category).toBeVisible();
+      await category.locator('input[id^="category-name"]').fill('Lanches');
+      const namedCategory = page.locator('section[aria-label="Lanches"]');
+      await expect(namedCategory).toBeVisible();
+      await namedCategory.locator('input[id^="item-name"]').fill('Combo da Casa');
+      await expect(page.getByText(/Salvo às|Tudo salvo/).first()).toBeVisible({ timeout: 15_000 });
+
+      // Recarrega: o item monta fechado (estado inicial), mas precisa estar realmente recolhido
+      // (sem altura visual nem conteúdo clicável) em vez de "expandido e inert".
+      await page.reload();
+      await expect(page.locator('#editor-panel')).toBeVisible({ timeout: 30_000 });
+      await page.getByRole('tab', { name: 'Catálogo' }).click();
+      const savedCategory = page.locator('section[aria-label="Lanches"]');
+      await expect(savedCategory).toBeVisible();
+      const savedItem = savedCategory.locator('li').first();
+      const savedContent = savedItem.locator('.ui-collapse').first();
+      await expect(savedContent).toHaveAttribute('data-state', 'closed');
+      await expect.poll(async () => savedContent.evaluate((el) => Math.round(el.getBoundingClientRect().height)), { timeout: 5000 }).toBeLessThanOrEqual(2);
+      expect(await savedContent.evaluate((el) => el.querySelector(':scope > div')?.hasAttribute('inert'))).toBe(true);
+
+      // Abrir e clicar imediatamente nos campos, sem precisar fechar/abrir de novo.
+      await savedItem.locator('button[aria-expanded]').first().click();
+      await expect(savedContent).toHaveAttribute('data-state', 'open');
+      const savedName = savedItem.locator('input[id^="item-name"]');
+      await savedName.click();
+      await expect(savedName).toBeFocused();
+      await savedName.fill('Combo da Casa 2');
+
+      // Novo grupo: o primeiro item monta aberto e aceita clique direto.
+      await page.getByRole('button', { name: 'Adicionar categoria' }).click();
+      const newCategory = page.locator('section[aria-label="Categoria 2"]');
+      await expect(newCategory).toBeVisible();
+      const newItem = newCategory.locator('li').first();
+      const newContent = newItem.locator('.ui-collapse').first();
+      await expect(newContent).toHaveAttribute('data-state', 'open');
+      const newName = newItem.locator('input[id^="item-name"]');
+      await newName.click();
+      await expect(newName).toBeFocused();
+      await newName.fill('Item novo');
+      await expect(newName).toHaveValue('Item novo');
+    } finally {
+      await deleteUserCompletely(userId, email);
+    }
+  });
 });
