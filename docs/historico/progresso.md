@@ -18,6 +18,7 @@ Registro versionado do andamento das rodadas. A fonte operacional era `.superpow
 | Pós-QA visual | ✅ concluída | `verify` 132/20; `test:db` 19; build ok; full 50 + 1 pulado | `RELATORIO.md` §18, commit `535fe31` |
 | **P3** — Premium | 📝 somente registro | não implementar sem novo plano aprovado | `planos/2026-12-22-p3-premium-registro.md` |
 | **P4** — colapso, grade de ações, heróis, paginação | ✅ concluída e enviada | `verify` 140/22; `test:db` 19; build ok; full 55 + 1 pulado | `RELATORIO.md` §19, `handoffs/2026-12-23-handoff-p4-ajustes-layout.md` |
+| **Ajuste pós-P4** — mini-builder em celular + 2 colunas explícitas | ✅ concluída | `verify` 143/22; `action-grid` 4/4; `landing` 6/6 | `RELATORIO.md` §20, `handoffs/2026-12-23-handoff-mini-builder-colunas.md` |
 
 ## Ledger detalhado
 
@@ -51,6 +52,12 @@ Registro versionado do andamento das rodadas. A fonte operacional era `.superpow
 - **T3:** complete — Apetite herói 40% (768/700 compact) + rodapé ancorado; Confiança faixa 700/foto 518 (packed 330); Cuidado herói 640/arco 480 100% (packed 300); layout curto@max aceita respiro quando herói no teto; short layout ok. Commit **`3e6bcf0`**.
 - **T4:** complete — `font-metrics.ts` com kerning real (4 fontes de corpo), Baloo 2 efetivo → fonte do corpo, `SAFETY=1`, sem clamps fixos, CTA chrome 68; auditoria DOM 72 × (padrão + estresse 3 escalas) 0 overflow; auditoria paginação 72 padrão 0 quebra evitável; `catalog-fit` 2/2, `action-grid` 2/2; `layout.spec` + `catalog-fit` 11/11. Commit **`0cf2925`**.
 - **T5:** complete — `qa:visual` 36 lâminas revisadas; galeria 24 webp atualizadas (Apetite, Confiança, Pulso, Cuidado, Ateliê, Rota Móvel) + 48 restauradas de HEAD; screenshots 26 recapturadas; examples PDFs atualizados; suíte completa 54 passaram + 1 pulado + 1 expectativa do Cuidado corrigida (`heroCapped`) e `new-models-dense` revalidado 2/2 (total **55 + 1 pulado**); `verify` 140/22, `test:db` 19, build ok; docs/artefatos/handoff no commit **`90a7f86`** e push `origin/main`.
+
+### Ajuste pós-P4 — mini-builder em celular + 2 colunas explícitas
+
+- **complete** — mini-builder da landing (`hero-live-builder.tsx`) trocou o leque de 3 capas inclinadas (que cortava/sobrepunha conteúdo) por um **mockup de smartphone** com um único preview ao vivo contido (tela 9:16, `data-phone-mockup`/`data-phone-screen`); sem overflow no desktop e no celular.
+- **complete** — seletor “Colunas dos botões”: escolha explícita `actionColumns: 2` virou autoritativa (nunca cai para 1 coluna; encolhe o rótulo em até 10% e depois permite 2 linhas com `tp-clamp-2`), inclusive no modo `packed`; clique em “2 colunas” com valor `null` deixou de ser no-op e o texto de ajuda foi atualizado. `null` mantém o comportamento automático do modelo.
+- **Evidências:** `npm run verify` ✅ 22 arquivos/143 testes; `e2e/action-grid.spec.ts` 4/4 (inclui editor com rótulo longo no Máximo e amostras dos 5 modelos com `columns=2` em padrão e `stress@Máximo` sem corte/overflow); `e2e/landing.spec.ts` 6/6; migração `20261223000001_segments_expand.sql` aplicada no Supabase local (`npx supabase migration up`).
 
 ## Verificação consolidada (estado atual)
 

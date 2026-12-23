@@ -481,3 +481,25 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 | `npx playwright test` (suíte completa) | ✅ **55 passando + 1 pulado** (visual opcional). Na rodada completa, 54 passaram + 1 pulado + 1 falha só de expectativa antiga em `new-models-dense` (Cuidado agora tem herói com teto e respiro intencional de 397px no curto@Máximo); expectativa atualizada para `heroCapped` e spec revalidado **2/2** |
 | QA visual / galeria | ✅ `npm run qa:visual` (36 lâminas) revisado; `gallery:generate` atualizou 24 miniaturas (6 famílias alteradas); 48 antigas restauradas de HEAD; `docs/screenshots` recapturadas (26 PNGs) e PDFs de exemplo atualizados |
 | Build de produção | ✅ `npm run build` compilado sem erros |
+
+---
+
+## 20. Ajuste pós-P4 — mini-builder em celular e 2 colunas explícitas (23/12/2026)
+
+**Estado:** implementado e validado localmente.
+
+### O que mudou
+
+- **Mini-builder da landing:** `src/components/site/hero-live-builder.tsx` deixou de mostrar 3 capas inclinadas/sobrepostas (que cortavam conteúdo) e passou a exibir **um único cartão ao vivo dentro de um mockup de smartphone** em CSS (`data-phone-mockup` / `data-phone-screen`), com tela 9:16 contida, sem rotação e sem overflow em desktop/celular. Contratos `data-hero-card="main"`, `data-family`, abas `data-niche` e CTA preservados.
+- **Seletor “Colunas dos botões”:** em `src/templates/shared/action-grid.ts`, `actionColumns: 2` explícito virou autoritativo (`forcedTwo`): nunca cai para 1 coluna; o rótulo encolhe até 10% (`labelScale`, piso 0,9 via `--action-label-scale`) e, se ainda não couber, ocupa até 2 linhas (`wrapQuickIndexes` + `tp-clamp-2`). `actionColumns: 1` força 1 coluna; `null` mantém o padrão automático do modelo (que ainda empilha quando necessário). O modo `packed` não sobrescreve a escolha explícita (`:not([data-action-two="true"])`). Clicar “2 colunas” quando o valor era `null` deixou de ser no-op; texto de ajuda atualizado.
+- **Templates/CSS:** 5 famílias de grade (`apetite`, `pulso`, `cuidado`, `atelie`, `rota-movel`) aplicam a escala/quebra; `families.css`, `new-families.css` e `density.css` atualizados (altura automática no Apetite quando há 2 linhas).
+- **Banco local:** migração pendente `20261223000001_segments_expand.sql` aplicada via `npx supabase migration up`.
+
+### Evidências
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + Vitest) | ✅ 22 arquivos, **143 testes** |
+| `npx playwright test e2e/action-grid.spec.ts` | ✅ **4 passando** (inclui editor: “2 colunas” muda a grade de verdade com “Agendar no WhatsApp”@Máximo; amostras dos 5 modelos com `columns=2` em padrão e `stress@Máximo` sem corte/overflow) |
+| `npx playwright test e2e/landing.spec.ts` | ✅ **6 passando** (inclui mockup de celular visível, cartão contido e sem `data-hero-card="back"`) |
+| Auditoria DOM extra | ✅ 10 modelos de grade × 4 fixtures com `columns=2`: 2 colunas, rótulos ≤ 2 linhas, sem corte/overflow |

@@ -67,6 +67,14 @@ Cronologia das rodadas de evolução, com os commits de referência, principais 
   5. **Fechamento:** QA visual regenerado/revisado, 24 miniaturas atualizadas + 48 restauradas, 26 screenshots, PDFs de exemplo, docs e handoff (`90a7f86`).
 - **Evidências finais:** `verify` 140/22; `test:db` 19; build ok; `layout.spec` + `catalog-fit` 11/11; `action-grid` 2/2; suíte completa **55 passando + 1 pulado** (o único ajuste pós-rodada foi a expectativa de vão do Cuidado em `new-models-dense`, atualizada para `heroCapped` e revalidada 2/2).
 
+## 23/12/2026 — Ajuste pós-P4: mini-builder em celular e 2 colunas explícitas
+
+- **Mini-builder da landing:** `src/components/site/hero-live-builder.tsx` passou a renderizar **um único cartão dentro de um mockup de smartphone** (moldura CSS, tela 9:16, `data-phone-mockup`/`data-phone-screen`). Removidas as capas de trás inclinadas/rotacionadas que vazavam e cortavam o conteúdo; sem overflow em desktop e celular.
+- **Seletor de colunas:** `src/templates/shared/action-grid.ts` agora devolve `forcedTwo`, `labelScale` (piso 0,9) e `wrapQuickIndexes`. `actionColumns: 2` explícito **nunca** vira 1 coluna: encolhe o rótulo em até 10% e, se preciso, permite 2 linhas; `null` mantém o padrão automático do modelo; `1` força coluna única. `packed` não sobrescreve a escolha explícita (`:not([data-action-two="true"])`). Clicar “2 colunas” com valor `null` agora grava `2` de fato.
+- **Arquivos:** `hero-live-builder.tsx`, `action-grid.ts`, `actions-panel.tsx`, templates `apetite`/`pulso`/`cuidado`/`atelie`/`rota-movel` (+ CSS `families.css`, `new-families.css`, `density.css`), testes `tests/templates/action-grid.test.ts`, `e2e/action-grid.spec.ts`, `e2e/landing.spec.ts`.
+- **Evidências:** `npm run verify` 143 testes/22 arquivos; `action-grid` 4/4; `landing` 6/6; auditoria DOM extra de `columns=2` em 10 modelos × 4 fixtures sem estouro/corte.
+- **Handoff:** [`handoffs/2026-12-23-handoff-mini-builder-colunas.md`](./handoffs/2026-12-23-handoff-mini-builder-colunas.md).
+
 ## Em aberto / próximos passos
 
 - **P3 Premium:** apenas registro em [`planos/2026-12-22-p3-premium-registro.md`](./planos/2026-12-22-p3-premium-registro.md) — não implementar sem novo plano aprovado.

@@ -16,7 +16,8 @@ Registro vivo das decisões de produto/técnicas que explicam o estado atual do 
 
 ### Grade de ações em 2 colunas
 - **Só 5 modelos de grade:** Apetite, Pulso, Cuidado, Ateliê e Rota Móvel têm seletor "Colunas dos botões"; os 13 modelos de coluna única não têm. Não abrir 2 colunas para todos preserva os layouts de rótulos longos.
-- **Regra única (sem buracos):** ações rápidas em pares, na ordem; quantidade ímpar → só a última rápida ocupa a linha inteira; catálogo sempre ocupa a linha inteira; o primário é célula normal (não força mais linha inteira). Em `packed`, em 1 coluna escolhida, ou quando algum rótulo não cabe em meia-célula no tamanho de fonte efetivo, o cartão inteiro vira 1 coluna — sem fonte menor e sem quebra. **Onde:** `src/templates/shared/action-grid.ts`, `actions-panel.tsx`, `density.css`.
+- **Escolha explícita é autoritativa (pós-P4):** `actionColumns: 2` sempre renderiza 2 colunas — o rótulo encolhe em até 10% (`--action-label-scale`, piso 0,9) e, se ainda não couber, ocupa até 2 linhas (`tp-clamp-2`); nunca volta sozinho para 1 coluna (nem em `packed`, via `data-action-two`). `actionColumns: 1` força coluna única. `null` mantém o padrão automático do modelo (que ainda pode empilhar para não quebrar rótulo).
+- **Regra única (sem buracos):** ações rápidas em pares, na ordem; quantidade ímpar → só a última rápida ocupa a linha inteira; catálogo sempre ocupa a linha inteira; o primário é célula normal (não força mais linha inteira). No padrão automático, rótulo que não cabe em meia-célula empilha em 1 coluna. **Onde:** `src/templates/shared/action-grid.ts`, `actions-panel.tsx`, `density.css`.
 - **Chrome de 2 colunas:** padding horizontal 10px, ícone 32px (36px no Apetite), gap interno 8px, seta oculta nos 4 modelos novos (18px no Apetite). As medidas espelham `FAMILY_LAYOUT`.
 - **Seletor:** aparece via `supportsActionColumns` nos 5 modelos; texto de ajuda explica pares/ímpar/catálogo/fallback.
 
@@ -25,6 +26,9 @@ Registro vivo das decisões de produto/técnicas que explicam o estado atual do 
 - **Assinatura:** quando há foto, uma única composição (retrato + brasão sobreposto), sem dois círculos empilhados.
 - **Estúdio/Ateliê/Cuidado:** colagem do Estúdio ocupa o herói; polaroid do Ateliê maior; arco do Cuidado preenche a altura.
 - **48 modelos antigos preservados:** as mudanças visuais intencionais em modelos antigos nesta rodada foram Apetite e Confiança (mockups aprovados) e a grade do Apetite; overrides de densidade só valem em `compact/packed`.
+
+### Mini-builder da landing
+- **Um único cartão em mockup de smartphone:** `hero-live-builder.tsx` renderiza o preview ao vivo dentro de uma moldura de celular em CSS (tela 9:16 com `overflow-hidden`, `data-phone-mockup`/`data-phone-screen`). As antigas capas de trás inclinadas (`data-hero-card="back"`) foram removidas porque rotacionavam e cortavam o conteúdo. O nome, nicho e CTA continuam ao vivo; `data-hero-card="main"` e `data-family` são contrato de teste.
 
 ### Catálogo
 - **Altura automática do item:** sem altura fixa; o planejador soma alturas reais por item (nome, descrição, foto 160×160, preço, CTA, variante `linen`/`cards`/`menu`/`bold`, preset `1/1,06/1,12`, fontes/pesos do acabamento e verbo do CTA).
