@@ -3,6 +3,7 @@ import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish'
 import { resolveSignature } from '@/templates/signatures';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
+import { planActionGrid } from '@/templates/shared/action-grid';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
 import { IndexPageShell } from '@/templates/shared/index-shell';
@@ -119,13 +120,15 @@ function getFinish(key: string): TemplateFinish {
 function ApetiteCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const signature = resolveSignature('apetite', cover.signature);
-  const columns = cover.actionColumns === 1 ? 1 : 2;
-  const visibleActions = cover.actions;
-  let wideQuickIndex = -1;
-  if (columns === 2) {
-    const remainingInColumns = cover.catalogCta ? visibleActions.length : visibleActions.length - 1;
-    if (remainingInColumns > 0 && remainingInColumns % 2 === 1) wideQuickIndex = visibleActions.length - 1;
-  }
+  const actionGrid = planActionGrid({
+    family: 'apetite',
+    columns: cover.actionColumns,
+    actions: cover.actions,
+    hasCatalog: Boolean(cover.catalogCta),
+    density: cover.density,
+    textScale: cover.densityTextScale,
+    bodyFont: finish.fonts.body,
+  });
   return (
     <PageFrame id="capa" className={`f-page f-apetite tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-apetite__hero" data-cover-hero>
@@ -163,13 +166,13 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-apetite__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
-            <div className={`f-apetite__actions${columns === 1 ? ' f-apetite__actions--single' : ''}`}>
+            <div className={`f-apetite__actions${actionGrid.singleColumn ? ' f-apetite__actions--single' : ''}`}>
               {cover.actions.map((action, index) => (
                 <a
                   key={action.key}
                   href={action.href}
                   className={`f-apetite__action${index === 0 && !cover.catalogCta ? ' is-primary' : ''}${
-                    columns === 2 && index === wideQuickIndex ? ' f-apetite__action--wide' : ''
+                    actionGrid.wideQuickIndexes.includes(index) ? ' f-apetite__action--wide' : ''
                   }`}
                 >
                   <span className="f-apetite__actionicon">

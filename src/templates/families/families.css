@@ -2580,7 +2580,6 @@
   color: var(--ink);
 }
 
-.f-apetite__action.is-primary:not(.f-apetite__action--wide),
 .f-apetite__action--wide {
   grid-column: 1 / -1;
 }

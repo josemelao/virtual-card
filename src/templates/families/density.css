@@ -212,6 +212,50 @@
 }
 
 
+/* --------------------------------------------------------------------------
+   2 colunas (normal/compact): chrome enxuto para o rótulo caber em 1 linha.
+   Vale só quando a grade NÃO virou coluna única (singleColumn). As medidas
+   espelham FAMILY_LAYOUT em src/templates/shared/action-grid.ts.
+   -------------------------------------------------------------------------- */
+.pdf-page .f-apetite__actions:not(.f-apetite__actions--single) a.f-apetite__action,
+.pdf-page .f-pulso__actions:not(.f-pulso__actions--single) a.f-pulso__action,
+.pdf-page .f-cuidado__actions:not(.f-cuidado__actions--single) a.f-cuidado__action,
+.pdf-page .f-atelie__actions:not(.f-atelie__actions--single) a.f-atelie__action,
+.pdf-page .f-rota-movel__actions:not(.f-rota-movel__actions--single) a.f-rota-movel__action {
+  gap: 8px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.pdf-page .f-apetite__actions:not(.f-apetite__actions--single) [class*="actionicon"] {
+  width: 36px !important;
+  height: 36px !important;
+}
+.pdf-page .f-pulso__actions:not(.f-pulso__actions--single) [class*="actionicon"],
+.pdf-page .f-cuidado__actions:not(.f-cuidado__actions--single) [class*="actionicon"],
+.pdf-page .f-atelie__actions:not(.f-atelie__actions--single) [class*="actionicon"],
+.pdf-page .f-rota-movel__actions:not(.f-rota-movel__actions--single) [class*="actionicon"] {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.pdf-page [class*="__actions"]:not([class*="__actions--single"]) [class*="actionicon"] svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.pdf-page .f-apetite__actions:not(.f-apetite__actions--single) .f-apetite__actionarrow {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.pdf-page .f-pulso__actions:not(.f-pulso__actions--single) [class*="actionarrow"],
+.pdf-page .f-cuidado__actions:not(.f-cuidado__actions--single) [class*="actionarrow"],
+.pdf-page .f-atelie__actions:not(.f-atelie__actions--single) [class*="actionarrow"],
+.pdf-page .f-rota-movel__actions:not(.f-rota-movel__actions--single) [class*="actionarrow"] {
+  display: none !important;
+}
+
 /* Nome no rodapé: 40 caracteres podem ocupar 2 linhas no modo denso (nunca cortar) */
 .f-cover-foot-name {
   display: block;

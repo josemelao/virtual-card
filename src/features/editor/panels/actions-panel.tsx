@@ -15,6 +15,7 @@ import {
 import { actionKey, LIMITS, type ActionItem, type ActionType, type CardContent } from '@/features/cards/schema';
 import { Field, PanelIntro } from '@/features/editor/fields';
 import { ActionIcon } from '@/templates/shared/action-icon';
+import { supportsActionColumns } from '@/templates/shared/action-grid';
 import { cn } from '@/lib/utils';
 import type { UpdateContent } from './identity-panel';
 
@@ -149,7 +150,7 @@ export function ActionsPanel({
         </span>
       </div>
 
-      {familyKey === 'apetite' ? (
+      {supportsActionColumns(familyKey) ? (
         <div className="mb-3 rounded-2xl border border-line bg-paper/60 p-3">
           <span id="action-columns-label" className="block text-[12.5px] font-semibold text-ink">
             Colunas dos botões
@@ -184,7 +185,7 @@ export function ActionsPanel({
             })}
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">
-            Em 2 colunas, quando a quantidade de botões é ímpar o último ocupa a linha inteira. Em 1 coluna todos ficam empilhados.
+            Em 2 colunas os botões rápidos ficam em pares; se a quantidade for ímpar, o último ocupa a linha inteira e o catálogo sempre ocupa a linha inteira. Quando algum rótulo não cabe em 1 linha (ou no modo muito denso), o cartão empilha tudo em 1 coluna para não quebrar o texto.
           </p>
         </div>
       ) : null}

@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
+import { planActionGrid } from '@/templates/shared/action-grid';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
 import { CoverInfo, pageLabel } from '@/templates/shared/cover-parts';
 import { IndexPageShell } from '@/templates/shared/index-shell';
@@ -119,7 +120,15 @@ function CuidadoCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const totalActions = cover.actions.length + (cover.catalogCta ? 1 : 0);
   const nameSize = cover.businessName.length <= 16 ? 'xl' : cover.businessName.length <= 28 ? 'lg' : 'md';
-  const singleColumn = cover.actionColumns === 1 || totalActions === 1;
+  const actionGrid = planActionGrid({
+    family: 'cuidado',
+    columns: cover.actionColumns,
+    actions: cover.actions,
+    hasCatalog: Boolean(cover.catalogCta),
+    density: cover.density,
+    textScale: cover.densityTextScale,
+    bodyFont: finish.fonts.body,
+  });
   const t = cover.modelTexts;
 
   return (
@@ -181,9 +190,9 @@ function CuidadoCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-cuidado__bottom" data-cover-bottom>
           {totalActions > 0 ? (
-            <div className={`f-cuidado__actions${singleColumn ? ' f-cuidado__actions--single' : ''}`}>
+            <div className={`f-cuidado__actions${actionGrid.singleColumn ? ' f-cuidado__actions--single' : ''}`}>
               {cover.actions.map((action, index) => (
-                <a key={action.key} href={action.href} className={`f-cuidado__action${index === 0 ? ' is-primary' : ''}${!singleColumn && cover.actions.length % 2 === 1 && index === cover.actions.length - 1 ? ' f-cuidado__action--wide' : ''}`}>
+                <a key={action.key} href={action.href} className={`f-cuidado__action${index === 0 ? ' is-primary' : ''}${actionGrid.wideQuickIndexes.includes(index) ? ' f-cuidado__action--wide' : ''}`}>
                   <span className="f-cuidado__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
