@@ -3733,17 +3733,17 @@
   padding-top: 14px;
 }
 
-/* Confiança — faixa */
+/* Confiança - faixa (teto ~36% do cartão; foto maior e mais alta para sobrar texto) */
 .f-confianca__hero {
   flex: 999 0 0;
   min-height: 330px;
-  max-height: 1000px;
+  max-height: 700px;
 }
 .f-confianca__photo {
   width: auto;
-  height: 62%;
+  height: 74%;
   min-height: 226px;
-  max-height: 420px;
+  max-height: 520px;
   aspect-ratio: 1;
 }
 .f-confianca__body {
@@ -3864,7 +3864,8 @@
   flex: 999 0 0;
   height: auto;
   min-height: 420px;
-  max-height: 1150px;
+  /* Teto de ~40% do cartão (1080x1920) no preset Amplo; nos modos densos cede mais. */
+  max-height: 768px;
 }
 .f-apetite__body {
   flex: 1 0 auto;
@@ -3872,11 +3873,11 @@
   padding: 0 64px 40px;
 }
 .f-apetite__identity {
-  margin-top: 8px;
+  margin-top: 14px;
 }
 .f-apetite__bottom {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 20px;
 }
 
 /* Urbano — retângulo com sombra */

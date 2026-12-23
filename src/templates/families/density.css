@@ -112,7 +112,7 @@
 .pdf-page[data-density="packed"] .f-bairro__hero { min-height: 200px !important; }
 .pdf-page[data-density="compact"] .f-tecnico__hero { min-height: 250px !important; }
 .pdf-page[data-density="packed"] .f-tecnico__hero { min-height: 200px !important; }
-.pdf-page[data-density="compact"] .f-apetite__hero { min-height: 300px !important; }
+.pdf-page[data-density="compact"] .f-apetite__hero { min-height: 300px !important; max-height: 700px !important; }
 .pdf-page[data-density="packed"] .f-apetite__hero { min-height: 220px !important; }
 .pdf-page[data-density="compact"] .f-urbano__hero { min-height: 250px !important; }
 .pdf-page[data-density="packed"] .f-urbano__hero { min-height: 200px !important; }
@@ -135,9 +135,9 @@
 
 /* Ajustes específicos de mídia no packed */
 .pdf-page[data-density="packed"] .f-confianca__photo {
-  min-height: 150px !important;
-  max-height: 240px !important;
-  height: 48% !important;
+  min-height: 170px !important;
+  max-height: 330px !important;
+  height: 56% !important;
 }
 .pdf-page[data-density="packed"] .f-confianca__top {
   height: 72px !important;
@@ -147,8 +147,9 @@
   max-height: 460px !important;
 }
 .pdf-page[data-density="packed"] .f-cuidado__arch {
-  width: 270px !important;
-  max-height: 250px !important;
+  width: 300px !important;
+  max-height: 100% !important;
+  height: 100% !important;
 }
 .pdf-page[data-density="packed"] .f-atelie__polaroid {
   max-height: 280px !important;
@@ -201,7 +202,6 @@
 }
 .pdf-page[data-density="compact"] .f-apetite__bottom,
 .pdf-page[data-density="packed"] .f-apetite__bottom {
-  margin-top: 10px !important;
   padding-top: 8px !important;
 }
 

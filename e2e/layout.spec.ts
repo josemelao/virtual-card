@@ -146,10 +146,15 @@ async function inspectCoverGap(page: Page) {
     const bottomRect = bottom.getBoundingClientRect();
     const footer = cover.querySelector<HTMLElement>('footer, [class*="__foot"]');
     const footerRect = footer?.getBoundingClientRect();
+    const heroMaxHeight = parseFloat(getComputedStyle(hero).maxHeight);
+    const heroCapped = Number.isFinite(heroMaxHeight) && heroRect.height >= heroMaxHeight - 2;
     return {
       heroGap: Math.round(identityRect.top - heroRect.bottom),
       gap: Math.round(bottomRect.top - identityRect.bottom),
       footerBottom: footerRect ? Math.round(footerRect.bottom - coverRect.top) : null,
+      heroCapped,
+      heroHeight: Math.round(heroRect.height),
+      heroMaxHeight: Number.isFinite(heroMaxHeight) ? Math.round(heroMaxHeight) : null,
     };
   });
 }
@@ -192,7 +197,14 @@ test.describe('Matriz de layout dos modelos do catálogo', () => {
         const gap = await inspectCoverGap(page);
         if ('error' in gap) failures.push(`[${id}] curto@maximo: ${gap.error}`);
         else {
-          if (gap.gap > MAX_GAP) failures.push(`[${id}] curto@maximo: vão de ${gap.gap}px entre identidade e ações (máx. ${MAX_GAP}px)`);
+          // Modelos com teto de imagem (Apetite/Confiança/Cuidado) podem ter respiro intencional
+          // abaixo da identidade quando o herói já bateu no teto; os demais precisam preencher.
+          const maxGap = gap.heroCapped ? 480 : MAX_GAP;
+          if (gap.gap > maxGap) {
+            failures.push(
+              `[${id}] curto@maximo: vão de ${gap.gap}px entre identidade e ações (máx. ${maxGap}px${gap.heroCapped ? '; herói no teto' : ''})`,
+            );
+          }
           if (gap.gap < -2) failures.push(`[${id}] curto@maximo: identidade e ações sobrepostas (${gap.gap}px)`);
           if (gap.heroGap > MAX_GAP) failures.push(`[${id}] curto@maximo: vão de ${gap.heroGap}px entre herói e identidade (máx. ${MAX_GAP}px)`);
           if (gap.heroGap < -2) failures.push(`[${id}] curto@maximo: herói e identidade sobrepostos (${gap.heroGap}px)`);
