@@ -12,7 +12,7 @@ Antes esses arquivos ficavam fora do repositório (`C:\Users\PICHAU\.opencode\pl
 | [`progresso.md`](./progresso.md) | Ledger consolidado de tarefas/checkpoints (o que estava em `.superpowers`), com status, commits e verificações. |
 | [`decisoes.md`](./decisoes.md) | Decisões de produto e técnicas, bugs corrigidos e "quirks" conhecidos (com motivo e impacto). |
 | [`handoffs/`](./handoffs/) | Handoffs por rodada (ponto de retomada, arquivos tocados, verificação, como regenerar artefatos). |
-| [`planos/`](./planos/) | Planos executados (P0, P1, P2, P4) e o registro P3 Premium (backlog, não implementado). |
+| [`planos/`](./planos/) | Planos executados (P0, P1, P2, P4), registro P3 Premium (backlog), estratégia de preço/posicionamento (Claude × Muse × síntese) e roteiro de validação pré-venda (23/12). |
 | [`comparativos/`](./comparativos/) | Comparativos "antes × depois" que foram aprovados antes de codar (ex.: rodada P4). |
 | [`mockups/`](./mockups/) | Mockups aprovados das novas famílias (P2). |
 
@@ -22,6 +22,8 @@ Antes esses arquivos ficavam fora do repositório (`C:\Users\PICHAU\.opencode\pl
 - [`../../planejamento.md`](../../planejamento.md) — planejamento de produto, histórico resumido de commits e decisões de legibilidade.
 - [`../../README.md`](../../README.md) — guia do projeto: funcionalidades, scripts, como testar, arquitetura e regras de layout/paginação.
 - [`../guia-criacao-modelos.md`](../guia-criacao-modelos.md) — **receita canônica para criar/alterar modelos** (escopo, não escopo, passo a passo, definition of done e armadilhas); gatilho de agente na skill `.opencode/skills/criar-modelo/SKILL.md`.
+- [`planos/2026-12-23-estrategia-preco-posicionamento.md`](./planos/2026-12-23-estrategia-preco-posicionamento.md) — decisões de produto, análises Claude/Muse, comparativo, síntese de preço (Free × Pro × Founder) e pesquisa web.
+- [`planos/2026-12-23-roteiro-validacao-pre-venda.md`](./planos/2026-12-23-roteiro-validacao-pre-venda.md) — roteiro concierge de validação (20 negócios, oferta Fundador R$ 197/ano, critérios de decisão).
 - [`../superpowers/specs/`](../superpowers/specs/) e [`../superpowers/plans/`](../superpowers/plans/) — especificação e plano iniciais (17/12/2026).
 - [`../qa/`](../qa/) — 36 lâminas de QA visual (normal e `stress@Máximo`) das 18 famílias.
 - [`../screenshots/`](../screenshots/) — capturas de tela desktop/celular revisadas.

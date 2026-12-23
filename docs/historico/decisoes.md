@@ -4,6 +4,13 @@ Registro vivo das decisões de produto/técnicas que explicam o estado atual do 
 
 > **Receita de modelos:** a visão consolidada de escopo/não escopo, passos, definition of done e armadilhas para criar/alterar modelos está em [`../guia-criacao-modelos.md`](../guia-criacao-modelos.md). Sempre que uma interação definir nova regra de modelo, atualize o guia **e** este arquivo (e, se possível, adicione teste). A skill de agente é `.opencode/skills/criar-modelo/SKILL.md`.
 
+## Negócio e validação
+
+- **Foco do produto:** dor central é manter o cardápio/catálogo **sempre atualizado e fácil de alterar** (preços/sabores/promoções); link/QR bonito e PDF são a vitrine. Pedido montado no WhatsApp é evolução posterior, não MVP.
+- **Atualização pública:** manter o botão “Link”/“Atualizar página publicada” (snapshot manual) e adicionar um botão rápido de atualizar (ícone de duas setas em círculo) à esquerda do Link, que salva e atualiza o online no mesmo slug/QR.
+- **Promoções/destaques (MVP):** toggle **“Destacar”** por item, movendo-o para a seção **“Destaques” no topo** (sai da categoria e volta ao desmarcar). Backlog: promoção “De/Por”, combo como item, “Esgotado hoje” e carrinho/pedido no WhatsApp.
+- **Estratégia de preço/validação:** ver [`planos/2026-12-23-estrategia-preco-posicionamento.md`](./planos/2026-12-23-estrategia-preco-posicionamento.md) (análises Claude/Muse, síntese Free 72 modelos/2 categorias-12 itens/QR/PDF com rodapé; Pro faixa R$ 29,90–34,90/mês ou R$ 249–299/ano; Founder R$ 197/ano; setup opcional) e [`planos/2026-12-23-roteiro-validacao-pre-venda.md`](./planos/2026-12-23-roteiro-validacao-pre-venda.md). **Nada de billing/entitlements antes de 5 pagantes no Pix.**
+
 ## Produto e UX
 
 ### Presets de legibilidade e densidade

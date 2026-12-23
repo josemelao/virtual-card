@@ -82,6 +82,11 @@ Cronologia das rodadas de evolução, com os commits de referência, principais 
 - **Testes:** `e2e/web-decoration.spec.ts` (novo, 2 casos: 6 modelos novos + fonte/peso nas 72 combinações), `web-layout` 3/3, `web-card` 1/1 e `verify` 143/22.
 - **Handoff:** [`handoffs/2026-12-23-handoff-web-novas-identidades-fontes.md`](./handoffs/2026-12-23-handoff-web-novas-identidades-fontes.md).
 
+## 23/12/2026 — Estratégia de preço, posicionamento e roteiro de validação
+
+- **Documentos:** [`planos/2026-12-23-estrategia-preco-posicionamento.md`](./planos/2026-12-23-estrategia-preco-posicionamento.md) (inventário, análises Claude/Muse, comparativo, síntese Free × Pro × Founder, pesquisa web) e [`planos/2026-12-23-roteiro-validacao-pre-venda.md`](./planos/2026-12-23-roteiro-validacao-pre-venda.md) (roteiro concierge de 20 negócios, oferta Fundador R$ 197/ano via Pix, objeções e critérios de decisão).
+- **Decisões de produto registradas:** foco em catálogo sempre atualizado; botão rápido de atualizar à esquerda do “Link” mantendo o fluxo manual; “Destacar” movendo o item para seção “Destaques” no topo; backlog de promoção “De/Por”, combo, “Esgotado hoje” e pedido montado no WhatsApp. Sem billing/entitlements antes de validar pagamento.
+
 ## Em aberto / próximos passos
 
 - **P3 Premium:** apenas registro em [`planos/2026-12-22-p3-premium-registro.md`](./planos/2026-12-22-p3-premium-registro.md) — não implementar sem novo plano aprovado.
