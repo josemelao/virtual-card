@@ -8,7 +8,7 @@ import { LIMITS } from '@/features/cards/schema';
 import { cn } from '@/lib/utils';
 import { RenderPage } from '@/templates/card-document';
 import { buildSampleRecord, SAMPLE_ASSET_URLS } from '@/templates/fixtures/sample-cards';
-import { getFamily } from '@/templates/registry';
+import { galleryThumbnailPath, getFamily } from '@/templates/registry';
 import { buildCardRenderModel } from '@/templates/render-model';
 import type { Universe } from '@/templates/types';
 
@@ -83,28 +83,54 @@ function PreviewCard({
   name,
   category,
   className,
-  main = false,
 }: {
   spec: { universe: Universe; familyKey: string; finishKey: string };
   name: string;
   category: string;
   className?: string;
-  main?: boolean;
 }) {
   const preview = useSamplePreview(spec, name, category);
   if (!preview) return null;
   return (
     <div
-      data-hero-card={main ? 'main' : 'back'}
+      data-hero-card="main"
       data-family={spec.familyKey}
       className={cn(
-        'overflow-hidden rounded-[18px] border-2 border-ink bg-surface shadow-[6px_6px_0_rgba(27,23,19,0.9)]',
+        'overflow-hidden rounded-[18px] border-2 border-ink bg-paper-strong shadow-[6px_6px_0_rgba(27,23,19,0.9)]',
         className,
       )}
     >
       <ScaledPage fit="contain" className="size-full">
         <RenderPage family={preview.family} model={preview.model} page={preview.cover} />
       </ScaledPage>
+    </div>
+  );
+}
+
+/** Capas de trás: miniaturas reais do catálogo (sem card vazio/borda branca). */
+function BackCard({
+  spec,
+  className,
+}: {
+  spec: { familyKey: string; finishKey: string };
+  className?: string;
+}) {
+  return (
+    <div
+      data-hero-card="back"
+      data-family={spec.familyKey}
+      className={cn(
+        'overflow-hidden rounded-[18px] border-2 border-ink bg-paper-strong shadow-[6px_6px_0_rgba(27,23,19,0.9)]',
+        className,
+      )}
+    >
+      <img
+        src={galleryThumbnailPath(spec.familyKey, spec.finishKey)}
+        alt=""
+        width={540}
+        height={960}
+        className="block size-full object-cover"
+      />
     </div>
   );
 }
@@ -169,27 +195,17 @@ export function HeroLiveBuilder() {
       <div className="relative mt-5 h-[400px] sm:h-[500px]">
         <div className="absolute inset-y-0 left-0 right-[26%] hidden items-center sm:flex" aria-hidden="true">
           <div className="h-[74%] w-full -rotate-[7deg] opacity-90">
-            <PreviewCard
-              spec={niche.back[1]}
-              name={displayName}
-              category={niche.category}
-              className="size-full"
-            />
+            <BackCard spec={niche.back[1]} className="size-full" />
           </div>
         </div>
         <div className="absolute inset-y-0 left-[10%] right-[14%] hidden items-center sm:flex" aria-hidden="true">
           <div className="h-[82%] w-full rotate-[5deg] opacity-95">
-            <PreviewCard
-              spec={niche.back[0]}
-              name={displayName}
-              category={niche.category}
-              className="size-full"
-            />
+            <BackCard spec={niche.back[0]} className="size-full" />
           </div>
         </div>
         <div className="relative mx-auto h-full w-[70%] sm:absolute sm:inset-y-0 sm:right-0 sm:left-auto sm:mx-0 sm:w-[58%]">
           <div className="h-full w-full -rotate-[1.5deg] transition-transform duration-300 hover:rotate-0">
-            <PreviewCard spec={niche.main} name={displayName} category={niche.category} className="size-full" main />
+            <PreviewCard spec={niche.main} name={displayName} category={niche.category} className="size-full" />
           </div>
         </div>
       </div>

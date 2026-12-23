@@ -8,6 +8,9 @@ interface LayoutReport {
   clipped: string[];
   items: number;
   fontsStatus: string;
+  coverActions: number;
+  coverFonts: { desc: number; info: number; action: number; foot: number };
+  coverDensity: string | null;
 }
 
 async function inspectLayout(page: Page): Promise<LayoutReport> {
@@ -45,7 +48,21 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
         const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
         const heightClip = el.scrollHeight - el.clientHeight > Math.max(4, line * 0.35);
         const widthClip = el.scrollWidth - el.clientWidth > 4 && /nowrap|clamp-1/.test(String(el.className));
-        if (heightClip || widthClip) {
+        // Clones não herdam as variáveis/fontes da página se forem para o body; anexar ao pai mantém o contexto.
+        let clampedClip = false;
+        if (el.classList.contains('tp-desc')) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 10) {
+            const clone = el.cloneNode(true) as HTMLElement;
+            clone.removeAttribute('class');
+            clone.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;max-height:none;max-width:none;width:${rect.width}px;font-family:${style.fontFamily};font-size:${style.fontSize};font-weight:${style.fontWeight};line-height:${style.lineHeight};letter-spacing:${style.letterSpacing};text-transform:${style.textTransform};margin:0;`;
+            el.parentElement?.appendChild(clone);
+            const fullHeight = clone.getBoundingClientRect().height;
+            clone.remove();
+            clampedClip = fullHeight - el.clientHeight > 4;
+          }
+        }
+        if (heightClip || widthClip || clampedClip) {
           const classes = String(el.className).split(' ').filter((c) => c.startsWith('f-') || c.startsWith('tp-')).slice(0, 2).join('.');
           clipped.push(`página ${index + 1} (${kind}): ${classes}="${text.slice(0, 40)}${text.length > 40 ? '…' : ''}"`);
         }
@@ -81,12 +98,35 @@ async function inspectLayout(page: Page): Promise<LayoutReport> {
       }
     });
 
+    const cover = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"]');
+    const actionLinks = cover
+      ? Array.from(cover.querySelectorAll<HTMLAnchorElement>('[data-cover-bottom] a')).filter(
+          (link) =>
+            !link.closest('.f-info') &&
+            !link.closest('footer') &&
+            !link.closest('[class*="__foot"]') &&
+            !String(link.className).includes('infoLink'),
+        )
+      : [];
+    const fontOf = (selector: string) => {
+      const el = cover?.querySelector<HTMLElement>(selector);
+      return el ? Math.round(parseFloat(getComputedStyle(el).fontSize)) : 0;
+    };
+    const infoEl = cover?.querySelector<HTMLElement>('.f-info') ?? cover?.querySelector<HTMLElement>('[class*="infoLine"]');
     return {
       pages: pages.length,
       issues: issues.slice(0, 12),
       clipped: clipped.slice(0, 12),
       items: document.querySelectorAll('.tp-item').length,
       fontsStatus: document.fonts.status,
+      coverActions: actionLinks.length,
+      coverFonts: {
+        desc: fontOf('.tp-desc'),
+        info: infoEl ? Math.round(parseFloat(getComputedStyle(infoEl).fontSize)) : 0,
+        action: fontOf('[data-cover-bottom] [class*="actionlabel"], [data-cover-bottom] [class*="actionLabel"]'),
+        foot: fontOf('[data-cover-bottom] footer, [data-cover-bottom] [class*="__foot"]'),
+      },
+      coverDensity: cover?.getAttribute('data-density') ?? null,
     };
   });
 }
@@ -196,6 +236,13 @@ test.describe('Matriz de layout dos modelos do catálogo', () => {
           if (stress.pages > LIMITS.maxPdfPages) failures.push(`[${id}] estresse@${scale} gerou ${stress.pages} páginas (máx. ${LIMITS.maxPdfPages})`);
           if (stress.items !== 40) failures.push(`[${id}] estresse@${scale} renderizou ${stress.items} itens em vez de 40`);
           if (stress.fontsStatus !== 'loaded') failures.push(`[${id}] fontes não terminaram de carregar (${stress.fontsStatus})`);
+          // Sempre com conteúdo máximo: todos os botões válidos visíveis e tipografia no piso.
+          if (stress.coverActions !== 6) failures.push(`[${id}] estresse@${scale}: ${stress.coverActions} botões na capa (esperado 6)`);
+          if (stress.coverFonts.desc < 33) failures.push(`[${id}] estresse@${scale}: descrição ${stress.coverFonts.desc}px (piso 33px; 0,94 em acabamentos com ajuste de corpo)`);
+          if (stress.coverFonts.info < 30) failures.push(`[${id}] estresse@${scale}: informações ${stress.coverFonts.info}px (piso 30px; 0,94 em acabamentos com ajuste de corpo)`);
+          if (stress.coverFonts.action < 30) failures.push(`[${id}] estresse@${scale}: rótulo de botão ${stress.coverFonts.action}px (piso 30px)`);
+          if (stress.coverFonts.foot < 24) failures.push(`[${id}] estresse@${scale}: rodapé ${stress.coverFonts.foot}px (piso 24px)`);
+          if (stress.coverDensity !== 'packed') failures.push(`[${id}] estresse@${scale}: densidade ${stress.coverDensity} (esperado packed)`);
         }
       }
     }

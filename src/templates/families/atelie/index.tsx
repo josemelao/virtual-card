@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -119,7 +119,6 @@ function getFinish(key: string): TemplateFinish {
 function AtelieCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const totalActions = cover.actions.length + (cover.catalogCta ? 1 : 0);
-  const dense = totalActions >= 5 || cover.businessName.length > 28 || cover.description.length > 80;
   const nameSize = cover.businessName.length <= 16 ? 'xl' : cover.businessName.length <= 28 ? 'lg' : 'md';
   const singleColumn = cover.actionColumns === 1 || totalActions === 1;
   const signature = resolveSignature('atelie', cover.signature);
@@ -129,9 +128,8 @@ function AtelieCover({ cover, finishKey, page }: CoverProps) {
     <PageFrame
       id="capa"
       className={`f-page f-atelie tp-cat-${finish.catalogVariant}`}
-      style={finishCssVars(finish)}
-      data-page-kind="cover"
-      data-density={dense ? 'dense' : 'normal'}
+      style={coverCssVars(finish, cover)}
+      data-density={cover.density} data-page-kind="cover"
       data-name-size={nameSize}
     >
       <div className="f-atelie__stitch" aria-hidden="true" />
@@ -178,7 +176,7 @@ function AtelieCover({ cover, finishKey, page }: CoverProps) {
           {totalActions > 0 ? (
             <div className={`f-atelie__actions${singleColumn ? ' f-atelie__actions--single' : ''}`}>
               {cover.actions.map((action, index) => (
-                <a key={action.key} href={action.href} className={`f-atelie__action${index === 0 ? ' is-primary' : ''}`}>
+                <a key={action.key} href={action.href} className={`f-atelie__action${index === 0 ? ' is-primary' : ''}${!singleColumn && cover.actions.length % 2 === 1 && index === cover.actions.length - 1 ? ' f-atelie__action--wide' : ''}`}>
                   <span className="f-atelie__actionicon">
                     <ActionIcon type={action.type} />
                   </span>
@@ -189,7 +187,7 @@ function AtelieCover({ cover, finishKey, page }: CoverProps) {
               {cover.catalogCta ? (
                 <a
                   href={cover.catalogCta.href}
-                  className={`f-atelie__action${cover.actions.length === 0 ? ' is-primary' : ''}${cover.actions.length % 2 === 1 && !singleColumn ? ' f-atelie__action--catalogWide' : ''}`}
+                  className={`f-atelie__action f-atelie__action--catalogWide${cover.actions.length === 0 ? ' is-primary' : ''}`}
                 >
                   <span className="f-atelie__actionicon">
                     <BookOpen aria-hidden="true" />
@@ -204,7 +202,7 @@ function AtelieCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} />
 
           <footer className="f-atelie__foot">
-            <span className="tp-clamp-1">{cover.businessName}</span>
+            <span className="f-cover-foot-name">{cover.businessName}</span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>
         </div>

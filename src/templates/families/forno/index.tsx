@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Flame } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -118,7 +118,7 @@ function getFinish(key: string): TemplateFinish {
 function FornoCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   return (
-    <PageFrame id="capa" className={`f-page f-forno tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`f-page f-forno tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-forno__glow" aria-hidden="true" />
       <div className="f-forno__arc" aria-hidden="true" />
 
@@ -197,7 +197,7 @@ function FornoCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} className="f-forno__info" />
 
           <footer className="f-forno__foot">
-            <span className="tp-clamp-1">{cover.businessName}</span>
+            <span className="f-cover-foot-name">{cover.businessName}</span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>
         </div>

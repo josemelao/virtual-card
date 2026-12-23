@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen, ShieldCheck } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -120,7 +120,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const hasPhoto = Boolean(cover.coverPhotoSrc);
   return (
-    <PageFrame id="capa" className={`f-page f-confianca tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`f-page f-confianca tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-confianca__hero" data-cover-hero>
         <div className="f-confianca__stripes" aria-hidden="true" />
         <header className="f-confianca__top">
@@ -194,7 +194,7 @@ function ConfiancaCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} className="f-confianca__info" />
 
           <footer className="f-confianca__foot">
-            <span className="tp-clamp-1">{cover.businessName}</span>
+            <span className="f-cover-foot-name">{cover.businessName}</span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>
         </div>

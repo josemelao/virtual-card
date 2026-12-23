@@ -35,6 +35,28 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes ui-collapse-open {
+  from {
+    height: 0;
+    opacity: 0.35;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes ui-collapse-close {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0.35;
+  }
+}
+
 @keyframes ui-marquee {
   from {
     transform: translateX(0);
@@ -156,6 +178,18 @@
 
 .editor-panel-enter {
   animation: ui-tab-in 180ms var(--ease-out) both;
+}
+
+.ui-collapse {
+  overflow: hidden;
+}
+
+.ui-collapse[data-state='open'] {
+  animation: ui-collapse-open 280ms var(--ease-out) both;
+}
+
+.ui-collapse[data-state='closed'] {
+  animation: ui-collapse-close 220ms var(--ease-out) both;
 }
 
 .preview-page-enter-next {

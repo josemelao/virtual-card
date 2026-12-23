@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { resolveSignature } from '@/templates/signatures';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
@@ -120,7 +120,7 @@ function DelicadoCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const signature = resolveSignature('delicado', cover.signature);
   return (
-    <PageFrame id="capa" className={`f-page f-delicado tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`f-page f-delicado tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-delicado__blob f-delicado__blob--a" aria-hidden="true" />
       <div className="f-delicado__blob f-delicado__blob--b" aria-hidden="true" />
       <span className="f-delicado__spark f-delicado__spark--a" aria-hidden="true">

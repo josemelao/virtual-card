@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties } from 'react';
 import type { ActionType, Segment, TextScale } from '@/features/cards/schema';
+import type { CoverDensity } from './cover-density';
 import type { ResolvedModelTexts } from './model-texts';
 
 export type Universe = 'beauty' | 'services' | 'food' | 'digital' | 'independent';
@@ -54,6 +55,10 @@ export interface CoverModel {
   signature: string | null;
   /** Microtextos já resolvidos da família (null = não renderizar). */
   modelTexts: ResolvedModelTexts;
+  /** Nível de densidade calculado a partir do conteúdo real. */
+  density: CoverDensity;
+  /** Escala tipográfica efetiva da capa (piso 1×; no denso, no máximo −10% do preset). */
+  densityTextScale: number;
   monogram: string;
   logoSrc: string | null;
   coverPhotoSrc: string | null;

@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { buildPdfFilename } from '@/features/cards/format';
 import type { CardRecord, CardContent, Segment } from '@/features/cards/schema';
+import { resolveQuickAction } from '@/features/cards/links';
 import { validateForExport, type ExportIssue, type ExportSection } from '@/features/cards/validate';
 import { IssuesDialog } from '@/features/editor/issues-dialog';
 import { ActionsPanel } from '@/features/editor/panels/actions-panel';
@@ -203,6 +204,19 @@ export function EditorApp({
     setTimeout(() => document.getElementById('info-address')?.focus({ preventScroll: true }), 140);
   }, [changeTab]);
 
+  const goToActions = useCallback(
+    (actionType = 'whatsapp') => {
+      changeTab('botoes');
+      setTimeout(() => {
+        const element = document.getElementById(`action-${actionType}-value`);
+        if (!element) return;
+        element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        element.focus({ preventScroll: true });
+      }, 160);
+    },
+    [changeTab],
+  );
+
   const fixIssue = useCallback(
     (issue: ExportIssue) => {
       changeTab(SECTION_TAB[issue.section]);
@@ -321,6 +335,12 @@ export function EditorApp({
 
   const savedTime = formatSavedTime(autosave.lastSavedAt);
   const displayName = doc.content.businessName.trim() || 'Novo cartão';
+  const pendingActionCount = doc.content.actions.filter((action) => {
+    if (!action.enabled) return false;
+    if (!action.label.trim()) return true;
+    if (action.type === 'location') return !doc.content.address.trim();
+    return !resolveQuickAction(action, doc.content).ok;
+  }).length;
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -499,7 +519,7 @@ export function EditorApp({
                 assetUrls={assetUrls}
                 update={update}
                 onAssetUrl={registerAssetUrl}
-                onGoToActions={() => changeTab('botoes')}
+                onGoToActions={goToActions}
               />
             )}
             {tab === 'informacoes' && <InfoPanel content={doc.content} update={update} />}
@@ -513,7 +533,14 @@ export function EditorApp({
 
         <aside className="hidden min-w-0 lg:block">
           <div className="sticky top-[88px] h-[calc(100dvh-112px)] min-h-[520px]">
-            <PreviewStage family={family} model={model} pageIndex={pageIndex} onPageChange={setPageIndex} />
+            <PreviewStage
+              family={family}
+              model={model}
+              pageIndex={pageIndex}
+              onPageChange={setPageIndex}
+              pendingActions={pendingActionCount}
+              onReviewActions={() => changeTab('botoes')}
+            />
           </div>
         </aside>
       </main>
@@ -535,7 +562,18 @@ export function EditorApp({
             </button>
           </div>
           <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col px-4 pb-4 pt-3">
-            <PreviewStage family={family} model={model} pageIndex={pageIndex} onPageChange={setPageIndex} variant="mobile" />
+            <PreviewStage
+              family={family}
+              model={model}
+              pageIndex={pageIndex}
+              onPageChange={setPageIndex}
+              variant="mobile"
+              pendingActions={pendingActionCount}
+              onReviewActions={() => {
+                setMobilePreviewOpen(false);
+                changeTab('botoes');
+              }}
+            />
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -118,7 +118,6 @@ function getFinish(key: string): TemplateFinish {
 function EstudioCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   const totalActions = cover.actions.length + (cover.catalogCta ? 1 : 0);
-  const dense = totalActions >= 5 || cover.businessName.length > 28 || cover.description.length > 80;
   const nameSize = cover.businessName.length <= 16 ? 'xl' : cover.businessName.length <= 28 ? 'lg' : 'md';
   const t = cover.modelTexts;
 
@@ -126,9 +125,8 @@ function EstudioCover({ cover, finishKey, page }: CoverProps) {
     <PageFrame
       id="capa"
       className={`f-page f-estudio tp-cat-${finish.catalogVariant}`}
-      style={finishCssVars(finish)}
-      data-page-kind="cover"
-      data-density={dense ? 'dense' : 'normal'}
+      style={coverCssVars(finish, cover)}
+      data-density={cover.density} data-page-kind="cover"
       data-name-size={nameSize}
     >
       <div className="f-estudio__inner">
@@ -200,7 +198,7 @@ function EstudioCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} />
 
           <footer className="f-estudio__foot">
-            <span className="tp-clamp-1">{cover.businessName}</span>
+            <span className="f-cover-foot-name">{cover.businessName}</span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>
         </div>

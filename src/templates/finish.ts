@@ -1,4 +1,4 @@
-import type { CssVars, FinishPalette, FinishSummary, TemplateFinish } from './types';
+import type { CoverModel, CssVars, FinishPalette, FinishSummary, TemplateFinish } from './types';
 
 function toRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
@@ -56,6 +56,14 @@ export function accessibleAccentText(p: Pick<FinishPalette, 'accent' | 'bg' | 'b
     }
   }
   return preferred;
+}
+
+/** Variáveis da capa: tokens do acabamento + escala efetiva do nível de densidade. */
+export function coverCssVars(finish: TemplateFinish, cover: Pick<CoverModel, 'densityTextScale'>): CssVars {
+  return {
+    ...finishCssVars(finish),
+    '--text-scale': cover.densityTextScale,
+  };
 }
 
 /** Converte os tokens de um acabamento em variáveis CSS para a página. */

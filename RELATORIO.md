@@ -406,3 +406,30 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 - `Rota Móvel` usa chave `rota-movel` e nome “Rota Móvel” para não colidir com a família `rota` existente (48 modelos antigos preservados).
 - Cores ajustadas por contraste WCAG: vermelhão do Pulso Chrom (`#C93B19`), destaque do Estúdio Areia (`#A34F2E`), Kraft/Barro/Linho do Ateliê; `accent-text` continua calculado por acabamento.
 - O QA visual dos 24 modelos em `stress@Máximo` (foto + logo + 5 botões + catálogo) foi revisado em lâminas geradas antes do fechamento; o Rota Móvel passou a exibir as informações em caixas empilhadas para não cortar os textos máximos no preset Máximo.
+
+---
+
+## 18. Correções pós-QA visual — botões, animação, mini-builder, densidade e tipografia (22/12/2026)
+
+**Estado:** implementada e validada após os prints do usuário; corrige os problemas reais de uso no conteúdo máximo e os bugs de feedback do editor.
+
+### O que mudou
+
+- **Botões e validação (causa do “5 ativos, só 1 aparece”):** os valores vistos nos prints (`(11) 91234-5678`, `@seunegocio`, `www.seunegocio.com`) eram placeholders, não dados salvos — só o botão de localização tinha valor válido (endereço). Além de corrigir o texto de exemplo para `Ex.: …` com estilo visual claramente distinto, o editor agora: foca o campo ao ligar um botão vazio; mostra erro inline por botão; exibe faixa de status “N ainda sem preenchimento e não aparecem no cartão”; mostra aviso `data-pending-actions` ao lado da prévia (desktop e mobile); e o diálogo de pendências/PDF nomeia cada botão (“WhatsApp”, “Ligar”, “Instagram”, “Site”…). O aviso do catálogo diferencia WhatsApp **vazio** de **inválido** e “Ir para Botões” foca o campo de WhatsApp.
+- **Animação do catálogo:** categorias e itens passam a usar `Collapsible` (`@radix-ui/react-accordion`, `forceMount`) com animação de altura (`ui-collapse-open/close` em `globals.css`), eliminando o corte/pulo do grid aninhado.
+- **Mini-builder da landing:** as capas de trás usam miniaturas reais do catálogo; o card branco vazio (borda branca) sumiu e a capa da frente continua ao vivo.
+- **Densidade em 3 níveis (`cover-density.ts`):** `normal/compact/packed` calculado pelo conteúdo real; `coverCssVars` aplica `--text-scale` efetivo com piso 1× (no `packed`, 0,9× do preset; nunca abaixo do padrão Amplo). `data-density` adicionado às 18 capas.
+- **Padrão tipográfico dos 6 novos:** alinhado aos antigos — descrição 36 px, botões 33 px, informações 32 px, categorias/selos 24 px, rodapé 24 px no Amplo (multiplicados pelo preset). A redução de 26/23 px da primeira versão foi removida.
+- **Adaptação dos 72 no conteúdo máximo:** `.tp-desc` até 5 linhas (fim das reticências); botões compactos (72/64 px) e linha única minimalista no `packed`; regra de 2 colunas (catálogo sempre inteiro; último rápido inteiro quando ímpar; `packed` empilha tudo); heróis reduzem o piso no denso e crescem para absorver sobra; rodapé aceita nome de 40 caracteres em 2 linhas; informações no piso. Ajustes específicos: Estúdio (colagem ocupa o herói), Cuidado (arco maior), Ateliê, Assinatura (composição única foto + brasão sobreposto, sem dois círculos empilhados, foto grande no normal e reduzida no denso), Apetite (empilhado no `packed`).
+- **Testes e QA:** `layout.spec.ts` detecta truncamento real por `line-clamp` (clone sem clamp), exige 6 botões visíveis e pisos de fonte no conteúdo máximo e mantém gaps; fixture de estresse com o texto largo/repetido do caso real; `tests/templates/density.test.ts`; `e2e/editor-fixes.spec.ts`; `scripts/visual-qa.ts` (`npm run qa:visual`) gera lâminas normais e `stress@Máximo` das 18 famílias em `docs/qa/`. Os 48 modelos antigos no estado normal foram preservados (densidade `normal`, sem overrides).
+
+### Evidências desta rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + unitários) | ✅ 20 arquivos, **132 testes** |
+| `npm run test:db` | ✅ 3 arquivos, **19 testes** |
+| `npm run build` | ✅ compilado sem erros |
+| `npx playwright test` (suíte completa) | ✅ **50 passando + 1 pulado** (visual opcional) |
+| QA visual | ✅ `npm run qa:visual` (36 lâminas normal/max) revisado; estresse máximo dos 72 sem corte/estouro, com 6 botões e fontes no piso |
+| Mini-builder / catálogo / botões | ✅ cobertos por `landing.spec`, `editor-fixes.spec`, `catalog-tweaks.spec` e revisão visual |

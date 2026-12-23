@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -118,7 +118,7 @@ function getFinish(key: string): TemplateFinish {
 function BairroCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   return (
-    <PageFrame id="capa" className={`f-page f-bairro tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`f-page f-bairro tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-bairro__ring" aria-hidden="true" />
       <div className="f-bairro__dots" aria-hidden="true" />
 
@@ -192,7 +192,7 @@ function BairroCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} className="f-bairro__info" />
 
           <footer className="f-bairro__foot">
-            <span className="tp-clamp-1">{cover.businessName}</span>
+            <span className="f-cover-foot-name">{cover.businessName}</span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>
         </div>

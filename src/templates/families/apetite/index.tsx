@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen, UtensilsCrossed } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { resolveSignature } from '@/templates/signatures';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
@@ -127,7 +127,7 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
     if (remainingInColumns > 0 && remainingInColumns % 2 === 1) wideQuickIndex = visibleActions.length - 1;
   }
   return (
-    <PageFrame id="capa" className={`f-page f-apetite tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`f-page f-apetite tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-apetite__hero" data-cover-hero>
         {cover.coverPhotoSrc ? (
           <img className="f-apetite__img" src={cover.coverPhotoSrc} alt="" style={coverPhotoStyle(cover)} data-cover-photo />
@@ -194,7 +194,7 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
           <CoverInfo cover={cover} className="f-apetite__info" />
 
           <footer className="f-apetite__foot">
-            <span className="tp-clamp-1">{cover.businessName}</span>
+            <span className="f-cover-foot-name">{cover.businessName}</span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>
         </div>

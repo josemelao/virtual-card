@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Collapsible } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -44,8 +45,6 @@ function swap<T>(list: T[], index: number, direction: -1 | 1): T[] {
   return next;
 }
 
-const collapseTransition = 'grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,0.8,0.28,1)] motion-reduce:transition-none';
-
 export function CatalogPanel({
   cardId,
   segment,
@@ -61,7 +60,7 @@ export function CatalogPanel({
   assetUrls: Record<string, string>;
   update: UpdateContent;
   onAssetUrl: (path: string, url: string) => void;
-  onGoToActions: () => void;
+  onGoToActions: (actionType?: string) => void;
 }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
@@ -71,6 +70,8 @@ export function CatalogPanel({
   const allItems = catalog.categories.flatMap((category) => category.items);
   const whatsappAction = content.actions.find((action) => action.type === 'whatsapp');
   const whatsappValid = whatsappAction ? normalizeBrPhone(whatsappAction.value).ok : false;
+  const whatsappValue = whatsappAction?.value.trim() ?? '';
+  const whatsappEmpty = !whatsappValue;
   const needsWhatsApp = catalog.enabled && allItems.some((item) => item.action) && !whatsappValid;
   const verbLabel = catalog.verb === 'pedir' ? 'Pedir' : 'Agendar';
 
@@ -298,10 +299,23 @@ export function CatalogPanel({
               <span className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
-                  Para os botões “{verbLabel}” abrirem o WhatsApp, informe um número válido no botão <strong>WhatsApp</strong>.
+                  {whatsappEmpty ? (
+                    <>
+                      O número do <strong>WhatsApp</strong> ainda não foi preenchido. Preencha em <strong>Botões → WhatsApp</strong> para os botões “{verbLabel}” dos itens abrirem a conversa.
+                    </>
+                  ) : (
+                    <>
+                      O número do <strong>WhatsApp</strong> está incompleto ou inválido. Corrija em <strong>Botões → WhatsApp</strong> para os itens conseguirem abrir a conversa.
+                    </>
+                  )}
                 </span>
               </span>
-              <Button variant="secondary" size="sm" onClick={onGoToActions} className="shrink-0 border-[#e8b04b]/50 bg-white/70">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => onGoToActions('whatsapp')}
+                className="shrink-0 border-[#e8b04b]/50 bg-white/70"
+              >
                 Ir para Botões
               </Button>
             </div>
@@ -378,8 +392,7 @@ export function CatalogPanel({
                       </div>
                     </div>
 
-                    <div data-state={isCollapsed ? 'closed' : 'open'} className={cn(collapseTransition, isCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]')}>
-                      <div className="min-h-0 overflow-hidden" inert={isCollapsed}>
+                    <Collapsible open={!isCollapsed} className="border-t border-line/70">
                         <div className="space-y-3 p-3 sm:p-3.5">
                           <Field
                             label="Nome da categoria"
@@ -465,8 +478,7 @@ export function CatalogPanel({
                                       </div>
                                     </div>
 
-                                    <div data-state={isOpen ? 'open' : 'closed'} className={cn(collapseTransition, isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
-                                      <div className="min-h-0 overflow-hidden" inert={!isOpen}>
+                                    <Collapsible open={isOpen}>
                                         <div className="space-y-3 border-t border-line/70 p-3 sm:p-3.5">
                                           <Field
                                             label="Nome do item"
@@ -487,7 +499,7 @@ export function CatalogPanel({
                                             htmlFor={`item-desc-${item.id}`}
                                             optional
                                             count={{ value: item.description.length, max: LIMITS.itemDescription }}
-                                            hint="Aparece no cartão em até 3 linhas."
+                                            hint="Aparece no cartão inteira, em até 10 linhas."
                                           >
                                             <Textarea
                                               id={`item-desc-${item.id}`}
@@ -557,8 +569,7 @@ export function CatalogPanel({
                                             />
                                           </div>
                                         </div>
-                                      </div>
-                                    </div>
+                                    </Collapsible>
                                   </li>
                                 );
                               })}
@@ -575,8 +586,7 @@ export function CatalogPanel({
                             <Plus aria-hidden="true" /> Adicionar item
                           </Button>
                         </div>
-                      </div>
-                    </div>
+                    </Collapsible>
                   </section>
                 );
               })}

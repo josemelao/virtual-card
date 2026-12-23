@@ -69,12 +69,16 @@ export function PreviewStage({
   pageIndex,
   onPageChange,
   variant = 'desktop',
+  pendingActions = 0,
+  onReviewActions,
 }: {
   family: FamilyDefinition;
   model: CardRenderModel;
   pageIndex: number;
   onPageChange: (index: number) => void;
   variant?: 'desktop' | 'mobile';
+  pendingActions?: number;
+  onReviewActions?: () => void;
 }) {
   const safeIndex = Math.max(0, Math.min(pageIndex, model.pages.length - 1));
   const page = model.pages[safeIndex];
@@ -130,9 +134,32 @@ export function PreviewStage({
         backgroundSize: variant === 'mobile' ? undefined : '18px 18px',
       }}
     >
+      {variant === 'mobile' && pendingActions > 0 ? (
+        <button
+          type="button"
+          onClick={onReviewActions}
+          data-pending-actions
+          className="mb-2 shrink-0 rounded-xl border border-[#e8b04b]/60 bg-[#fff4dc] px-3 py-2 text-left text-[12.5px] font-semibold leading-snug text-[#6b4608]"
+        >
+          {pendingActions} {pendingActions === 1 ? 'botão ativo ainda está' : 'botões ativos ainda estão'} sem preenchimento e não {pendingActions === 1 ? 'aparece' : 'aparecem'} na capa. Toque para corrigir em Botões.
+        </button>
+      ) : null}
       {variant === 'desktop' && (
-        <div className="mb-2 flex shrink-0 items-center justify-between gap-2 px-1.5">
-          <span className="shrink-0 text-[12px] font-extrabold uppercase tracking-[0.16em] text-vermilion">Prévia ao vivo</span>
+        <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 px-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-[12px] font-extrabold uppercase tracking-[0.16em] text-vermilion">Prévia ao vivo</span>
+            {pendingActions > 0 ? (
+              <button
+                type="button"
+                onClick={onReviewActions}
+                data-pending-actions
+                title="Botões ativos sem preenchimento não aparecem na capa. Abra Botões para corrigir."
+                className="rounded-lg border border-[#e8b04b]/60 bg-[#fff4dc] px-2 py-1 text-[11.5px] font-bold leading-none text-[#6b4608] transition hover:bg-[#ffe9bd]"
+              >
+                {pendingActions} {pendingActions === 1 ? 'botão sem dados' : 'botões sem dados'}
+              </button>
+            ) : null}
+          </div>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
             <ZoomControls zoom={zoom} onZoomOut={zoomOut} onZoomIn={zoomIn} onReset={resetZoom} />
             <span className="hidden min-w-0 max-w-[220px] truncate rounded-md border border-ink/15 bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline-block">

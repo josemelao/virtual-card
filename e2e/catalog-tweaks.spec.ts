@@ -151,7 +151,7 @@ test.describe('Botões livres, colunas, mapa e catálogo', () => {
     await expect(itemToggle).toHaveAttribute('aria-expanded', 'true');
     await itemToggle.click();
     await expect(itemToggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('[data-state="closed"]')).toHaveCount(1);
+    await expect(page.locator('.ui-collapse[data-state="closed"]')).toHaveCount(1);
     await itemToggle.click();
     await expect(itemToggle).toHaveAttribute('aria-expanded', 'true');
 

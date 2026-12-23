@@ -10,6 +10,7 @@ import {
   ACTION_INPUT_LABELS,
   ACTION_VALUE_HINTS,
   ACTION_VALUE_PLACEHOLDERS,
+  resolveQuickAction,
 } from '@/features/cards/links';
 import { actionKey, LIMITS, type ActionItem, type ActionType, type CardContent } from '@/features/cards/schema';
 import { Field, PanelIntro } from '@/features/editor/fields';
@@ -49,6 +50,29 @@ export function ActionsPanel({
   const actions = content.actions;
   const enabledCount = actions.filter((action) => action.enabled).length;
   const customActions = actions.filter((action) => action.type === 'custom');
+  const actionError = (action: ActionItem): string | null => {
+    if (!action.enabled || action.type === 'location') return null;
+    if (!action.label.trim()) return 'Dê um nome para este botão.';
+    if (!action.value.trim()) return 'Preencha este campo para o botão aparecer no cartão.';
+    const resolved = resolveQuickAction(action, content);
+    return resolved.ok ? null : resolved.error;
+  };
+  const readyCount = actions.filter((action) => {
+    if (!action.enabled) return false;
+    if (!action.label.trim()) return false;
+    if (action.type === 'location') return Boolean(content.address.trim());
+    return resolveQuickAction(action, content).ok;
+  }).length;
+  const pendingCount = enabledCount - readyCount;
+
+  const focusField = (key: string) => {
+    window.setTimeout(() => {
+      const el = document.getElementById(`action-${key}-value`) as HTMLInputElement | null;
+      if (!el) return;
+      el.focus();
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 80);
+  };
 
   const patchAction = (key: string, patch: Partial<ActionItem>) => {
     update((current) => ({
@@ -63,6 +87,9 @@ export function ActionsPanel({
       return;
     }
     patchAction(actionKey(action), { enabled });
+    if (enabled && !action.enabled && action.type !== 'location' && !action.value.trim()) {
+      focusField(actionKey(action));
+    }
   };
 
   const reorder = (index: number, direction: -1 | 1) => {
@@ -105,9 +132,20 @@ export function ActionsPanel({
         description="Ligue só os que fazem sentido para o seu negócio. O cliente toca no cartão e vai direto para o WhatsApp, mapa, Instagram ou site. Você também pode adicionar vários links livres."
       />
 
-      <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-accent-soft/60 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-accent-strong">
+      <div
+        className={cn(
+          'mb-3 flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed',
+          pendingCount > 0 ? 'bg-[#fff4dc] text-[#6b4608]' : 'bg-accent-soft/60 text-accent-strong',
+        )}
+        data-actions-status
+      >
         <span>
-          <strong className="font-bold">{enabledCount} de {LIMITS.maxActions}</strong> botões rápidos ativos. O botão do catálogo entra à parte, na capa.
+          <strong className="font-bold">{enabledCount} de {LIMITS.maxActions}</strong> botões rápidos ativos.{' '}
+          {pendingCount > 0
+            ? `${pendingCount} ainda ${pendingCount === 1 ? 'está' : 'estão'} sem preenchimento e não ${pendingCount === 1 ? 'aparece' : 'aparecem'} no cartão.`
+            : enabledCount > 0
+              ? 'Todos os ativos estão prontos e aparecem no cartão.'
+              : 'O botão do catálogo entra à parte, na capa.'}
         </span>
       </div>
 
@@ -160,6 +198,7 @@ export function ActionsPanel({
             action.type === 'custom' && customActions.length > 1 ? { ...baseInfo, title: `Link livre ${customNumber}` } : baseInfo;
           const inputId = `action-${key}`;
           const removable = action.type === 'custom' && Boolean(action.id);
+          const fieldError = actionError(action);
           return (
             <li
               key={key}
@@ -251,12 +290,14 @@ export function ActionsPanel({
                         label={ACTION_INPUT_LABELS[action.type]}
                         htmlFor={`${inputId}-value`}
                         hint={ACTION_VALUE_HINTS[action.type]}
+                        error={fieldError}
                       >
                         <Input
                           id={`${inputId}-value`}
                           value={action.value}
                           onChange={(event) => patchAction(key, { value: event.target.value })}
                           maxLength={LIMITS.actionValue}
+                          aria-invalid={Boolean(fieldError)}
                           placeholder={ACTION_VALUE_PLACEHOLDERS[action.type]}
                           inputMode={
                             action.type === 'whatsapp' || action.type === 'phone'

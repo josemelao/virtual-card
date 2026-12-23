@@ -8,6 +8,7 @@ import {
   resolveQuickAction,
 } from '@/features/cards/links';
 import { actionKey, LIMITS, type CardRecord } from '@/features/cards/schema';
+import { computeCoverDensity, densityTextScale } from './cover-density';
 import { resolveModelTexts } from './model-texts';
 import { CATALOG_INDEX_ANCHOR, planCatalog } from './planner';
 import { getFinishDefinition } from './registry';
@@ -77,12 +78,28 @@ export function buildCoverModel(
     addressHref = maps.ok ? maps.href : null;
   }
 
-  return {
-    businessName: displayBusinessName(content.businessName),
+  const businessName = displayBusinessName(content.businessName);
+  const description = content.description.trim();
+  const density = computeCoverDensity({
+    businessName,
     categoryLabel: content.categoryLabel.trim(),
-    description: content.description.trim(),
+    description,
+    hours: content.hours.trim(),
+    address: content.address.trim(),
+    notes: content.notes.trim(),
+    actionCount: actions.length,
+    hasCatalogCta: Boolean(catalogCta),
+    textScale: content.textScale,
+  });
+
+  return {
+    businessName,
+    categoryLabel: content.categoryLabel.trim(),
+    description,
     signature: content.signature,
     modelTexts: resolveModelTexts(record.familyKey, content.modelTexts),
+    density,
+    densityTextScale: densityTextScale(density, content.textScale),
     monogram: getMonogram(content.businessName),
     logoSrc: content.logo ? assetUrls[content.logo.path] ?? null : null,
     coverPhotoSrc: content.coverPhoto ? assetUrls[content.coverPhoto.path] ?? null : null,

@@ -36,6 +36,15 @@ export function validateForExport(input: { content: CardContent }): ExportIssue[
   }
 
   // Botões rápidos
+  const actionNames: Record<string, string> = {
+    whatsapp: 'WhatsApp',
+    phone: 'Ligar',
+    instagram: 'Instagram',
+    location: 'Localização',
+    website: 'Site',
+    email: 'E-mail',
+    custom: 'Link livre',
+  };
   let validQuickActions = 0;
   let whatsappAction = content.actions.find((action) => action.type === 'whatsapp');
 
@@ -43,11 +52,12 @@ export function validateForExport(input: { content: CardContent }): ExportIssue[
     if (!action.enabled) continue;
     const key = actionKey(action);
     const label = action.label.trim();
+    const actionName = actionNames[action.type] ?? 'Botão';
     if (!label) {
       add({
         path: `actions.${key}.label`,
         section: 'actions',
-        message: 'Dê um nome para o botão (ex.: “Falar no WhatsApp”).',
+        message: `Dê um nome para o botão ${actionName} (ex.: “Falar no WhatsApp”).`,
       });
     }
 
@@ -56,7 +66,11 @@ export function validateForExport(input: { content: CardContent }): ExportIssue[
       if (action.type === 'location') {
         add({ path: 'address', section: 'info', message: resolved.error });
       } else {
-        add({ path: `actions.${key}.value`, section: 'actions', message: resolved.error });
+        const isEmpty = !action.value.trim();
+        const friendly = isEmpty
+          ? `Preencha o campo do botão ${actionName} para ele aparecer no cartão.`
+          : `${actionName}: ${resolved.error}`;
+        add({ path: `actions.${key}.value`, section: 'actions', message: friendly });
       }
       continue;
     }
@@ -133,10 +147,13 @@ export function validateForExport(input: { content: CardContent }): ExportIssue[
         content,
       );
       if (!resolvedWhatsApp.ok) {
+        const hasValue = Boolean(whatsappAction?.value.trim());
         add({
           path: 'actions.whatsapp.value',
           section: 'actions',
-          message: 'Para receber pedidos e agendamentos pelo catálogo, informe um WhatsApp válido.',
+          message: hasValue
+            ? 'Para receber pedidos e agendamentos pelo catálogo, informe um número de WhatsApp válido na aba Botões.'
+            : 'Para receber pedidos e agendamentos pelo catálogo, preencha o número do WhatsApp na aba Botões.',
         });
       }
     }

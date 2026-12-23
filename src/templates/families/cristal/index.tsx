@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -118,7 +118,7 @@ function getFinish(key: string): TemplateFinish {
 function CristalCover({ cover, finishKey, page }: CoverProps) {
   const finish = getFinish(finishKey);
   return (
-    <PageFrame id="capa" className={`f-page f-cristal tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`f-page f-cristal tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className="f-cristal__inner">
         <header className="f-cristal__top">
           <div className="f-cristal__brand">
@@ -205,7 +205,7 @@ function CristalCover({ cover, finishKey, page }: CoverProps) {
           <footer className="f-cristal__foot">
             <span className="f-cristal__footbrand">
               <i aria-hidden="true" />
-              <span className="tp-clamp-1">{cover.businessName}</span>
+              <span className="f-cover-foot-name">{cover.businessName}</span>
             </span>
             <span>{pageLabel(page.pageNumber, page.totalPages)}</span>
           </footer>

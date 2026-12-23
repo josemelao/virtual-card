@@ -711,8 +711,9 @@ export function buildStressContent(segment: Segment = 'beauty'): CardContent {
   const content = createEmptyContent(segment);
   content.businessName = 'Studio de Beleza e Estética Bela Vida ME'; // 40
   content.categoryLabel = 'Beleza, estética & bem-estar'; // 28
+  // Texto largo/repetido no limite (120): pior caso real de quebra em linhas na capa.
   content.description =
-    'Cuidado completo para unhas, cabelos, cílios e sobrancelhas no coração do bairro, com horários que caibam na sua rotina.'; // 120
+    'Design de sites, criação de marcas, publicações de instagram, Design sites, criação de marcas, publicações de instagram!'; // 120
   content.signature = 'Feito com carinho, do jeitinho daqui né?'; // 40
   content.logo = SAMPLES.beautyMakeup.ref;
   content.coverPhoto = SAMPLES.beautyCover.ref;

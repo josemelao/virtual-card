@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:e2e:visual": "playwright test e2e/visual.spec.ts",
     "gallery:generate": "tsx scripts/generate-gallery.ts",
+    "qa:visual": "tsx scripts/visual-qa.ts",
     "pdf:smoke": "node --conditions=react-server --import tsx scripts/pdf-smoke.ts",
     "fonts:setup": "node scripts/copy-fonts.mjs",
     "verify": "npm run lint && npm run typecheck && npm test",

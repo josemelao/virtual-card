@@ -33,6 +33,7 @@ test.describe('Páginas públicas', () => {
     await page.keyboard.press('Enter');
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     await expect(panel).not.toHaveAttribute('inert');
+    await expect.poll(async () => panel.evaluate((el) => getComputedStyle(el).gridTemplateRows)).not.toBe('0px');
     const transition = await panel.evaluate((el) => {
       const style = getComputedStyle(el);
       return { property: style.transitionProperty, rows: style.gridTemplateRows };

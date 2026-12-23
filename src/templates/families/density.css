@@ -1,0 +1,230 @@
+/* ==========================================================================
+   Modo denso (P2.1) — compact/packed para todas as 18 famílias.
+   O estado "normal" não é afetado: os 48 modelos antigos mantêm o visual atual.
+   A tipografia cai no máximo ~10% sobre o preset e nunca abaixo do padrão Amplo
+   (a escala efetiva é aplicada em --text-scale por coverCssVars).
+   ========================================================================== */
+
+/* Respiro vertical das páginas e blocos inferiores */
+.pdf-page[data-density="compact"] [class*="__inner"],
+.pdf-page[data-density="packed"] [class*="__inner"] {
+  padding-top: 32px !important;
+  padding-bottom: 26px !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom],
+.pdf-page[data-density="packed"] [data-cover-bottom] {
+  padding-top: 8px !important;
+  gap: 7px !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom] > [class*="__actions"],
+.pdf-page[data-density="packed"] [data-cover-bottom] > [class*="__actions"] {
+  gap: 7px !important;
+}
+
+/* Botões: altura acompanha o texto, mas fica compacta; nunca corta rótulo */
+.pdf-page[data-density="compact"] [data-cover-bottom] a[class*="__action"],
+.pdf-page[data-density="packed"] [data-cover-bottom] a[class*="__action"] {
+  height: auto !important;
+  min-height: 72px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  gap: 12px !important;
+}
+
+.pdf-page[data-density="packed"] [data-cover-bottom] a[class*="__action"] {
+  min-height: 64px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom] [class*="actionicon"],
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="actionicon"] {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom] [class*="actionicon"] svg,
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="actionicon"] svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="actionicon"] {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="actionicon"] svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom] [class*="actionarrow"],
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="actionarrow"] {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* Informações e rodapé */
+.pdf-page[data-density="compact"] [data-cover-bottom] .f-info,
+.pdf-page[data-density="packed"] [data-cover-bottom] .f-info {
+  gap: 2px !important;
+  line-height: 1.2 !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom] .f-info__line > svg,
+.pdf-page[data-density="packed"] [data-cover-bottom] .f-info__line > svg {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.pdf-page[data-density="compact"] [data-cover-bottom] footer,
+.pdf-page[data-density="compact"] [data-cover-bottom] [class*="__foot"],
+.pdf-page[data-density="packed"] [data-cover-bottom] footer,
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="__foot"] {
+  height: 44px !important;
+  padding-top: 8px !important;
+}
+
+/* Empilhamento em linha única no modo packed (sem buracos e sem rótulo em 2 linhas) */
+.pdf-page[data-density="packed"] .f-apetite__actions,
+.pdf-page[data-density="packed"] .f-pulso__actions,
+.pdf-page[data-density="packed"] .f-cuidado__actions,
+.pdf-page[data-density="packed"] .f-atelie__actions,
+.pdf-page[data-density="packed"] .f-rota-movel__actions {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Heróis: compact/packed reduzem o piso; continuam crescendo para absorver sobra */
+.pdf-page[data-density="compact"] .f-noir__hero { min-height: 250px !important; }
+.pdf-page[data-density="packed"] .f-noir__hero { min-height: 190px !important; }
+.pdf-page[data-density="compact"] .f-delicado__hero { min-height: 250px !important; }
+.pdf-page[data-density="packed"] .f-delicado__hero { min-height: 200px !important; }
+.pdf-page[data-density="compact"] .f-cristal__hero { min-height: 240px !important; }
+.pdf-page[data-density="packed"] .f-cristal__hero { min-height: 190px !important; }
+.pdf-page[data-density="compact"] .f-confianca__hero { min-height: 270px !important; }
+.pdf-page[data-density="packed"] .f-confianca__hero { min-height: 220px !important; }
+.pdf-page[data-density="compact"] .f-rota__hero { min-height: 235px !important; }
+.pdf-page[data-density="packed"] .f-rota__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-bairro__hero { min-height: 250px !important; }
+.pdf-page[data-density="packed"] .f-bairro__hero { min-height: 200px !important; }
+.pdf-page[data-density="compact"] .f-tecnico__hero { min-height: 250px !important; }
+.pdf-page[data-density="packed"] .f-tecnico__hero { min-height: 200px !important; }
+.pdf-page[data-density="compact"] .f-apetite__hero { min-height: 300px !important; }
+.pdf-page[data-density="packed"] .f-apetite__hero { min-height: 220px !important; }
+.pdf-page[data-density="compact"] .f-urbano__hero { min-height: 250px !important; }
+.pdf-page[data-density="packed"] .f-urbano__hero { min-height: 200px !important; }
+.pdf-page[data-density="compact"] .f-cafe__hero { min-height: 260px !important; }
+.pdf-page[data-density="packed"] .f-cafe__hero { min-height: 200px !important; }
+.pdf-page[data-density="compact"] .f-forno__hero { min-height: 235px !important; }
+.pdf-page[data-density="packed"] .f-forno__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-estudio__hero { min-height: 220px !important; }
+.pdf-page[data-density="packed"] .f-estudio__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-cuidado__hero { min-height: 220px !important; }
+.pdf-page[data-density="packed"] .f-cuidado__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-atelie__hero { min-height: 220px !important; }
+.pdf-page[data-density="packed"] .f-atelie__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-pulso__hero { min-height: 200px !important; }
+.pdf-page[data-density="packed"] .f-pulso__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-rota-movel__hero { min-height: 200px !important; }
+.pdf-page[data-density="packed"] .f-rota-movel__hero { min-height: 180px !important; }
+.pdf-page[data-density="compact"] .f-assinatura__hero { min-height: 200px !important; }
+.pdf-page[data-density="packed"] .f-assinatura__hero { min-height: 170px !important; }
+
+/* Ajustes específicos de mídia no packed */
+.pdf-page[data-density="packed"] .f-confianca__photo {
+  min-height: 150px !important;
+  max-height: 240px !important;
+  height: 48% !important;
+}
+.pdf-page[data-density="packed"] .f-confianca__top {
+  height: 72px !important;
+  min-height: 72px !important;
+}
+.pdf-page[data-density="packed"] .f-estudio__collage {
+  max-height: 460px !important;
+}
+.pdf-page[data-density="packed"] .f-cuidado__arch {
+  width: 270px !important;
+  max-height: 250px !important;
+}
+.pdf-page[data-density="packed"] .f-atelie__polaroid {
+  max-height: 280px !important;
+  min-height: 190px !important;
+}
+.pdf-page[data-density="packed"] .f-assinatura__portrait {
+  max-height: 230px !important;
+  min-height: 170px !important;
+  border-radius: 20px !important;
+}
+.pdf-page[data-density="packed"] .f-assinatura__portraitCrest {
+  width: 68px !important;
+  height: 68px !important;
+  font-size: 24px !important;
+}
+.pdf-page[data-density="packed"] .f-assinatura__portraitCrestWrap {
+  right: 10px !important;
+  bottom: 10px !important;
+}
+.pdf-page[data-density="packed"] .f-rota-movel__info--fallback,
+.pdf-page[data-density="packed"] .f-rota-movel__bottom > .f-info {
+  gap: 6px !important;
+}
+.pdf-page[data-density="packed"] .f-rota-movel__bottom > .f-info .f-info__line {
+  padding: 8px 12px !important;
+}
+.pdf-page[data-density="compact"] .f-rota-movel__bottom > .f-info .f-info__line {
+  padding: 9px 13px !important;
+}
+.pdf-page[data-density="packed"] .f-urbano__identity {
+  margin-top: 12px !important;
+}
+.pdf-page[data-density="packed"] .f-estudio__action,
+.pdf-page[data-density="packed"] .f-assinatura__action {
+  min-height: 60px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+.pdf-page[data-density="compact"] .f-estudio__action,
+.pdf-page[data-density="compact"] .f-assinatura__action {
+  min-height: 70px !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+
+/* Apetite: respiro do corpo no modo denso */
+.pdf-page[data-density="compact"] .f-apetite__body,
+.pdf-page[data-density="packed"] .f-apetite__body {
+  padding-bottom: 26px !important;
+}
+.pdf-page[data-density="compact"] .f-apetite__bottom,
+.pdf-page[data-density="packed"] .f-apetite__bottom {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+}
+
+/* Editorial (CSS Module): mesmas regras, via atributos e seletores do módulo */
+.pdf-page[data-density="compact"],
+.pdf-page[data-density="packed"] {
+  --editorial-note: 1;
+}
+
+
+/* Nome no rodapé: 40 caracteres podem ocupar 2 linhas no modo denso (nunca cortar) */
+.f-cover-foot-name {
+  display: block;
+  min-width: 0;
+  max-width: 75%;
+  overflow-wrap: anywhere;
+  line-height: 1.12;
+}
+.pdf-page[data-density="compact"] [data-cover-bottom] footer,
+.pdf-page[data-density="compact"] [data-cover-bottom] [class*="__foot"],
+.pdf-page[data-density="packed"] [data-cover-bottom] footer,
+.pdf-page[data-density="packed"] [data-cover-bottom] [class*="__foot"] {
+  height: auto !important;
+  min-height: 44px !important;
+  align-items: flex-start !important;
+}

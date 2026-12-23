@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, BookOpen, Clock, MapPin, Sparkles } from 'lucide-react';
-import { finishCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
+import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
 import { ActionIcon } from '@/templates/shared/action-icon';
 import { CatalogPageShell } from '@/templates/shared/catalog-shell';
@@ -122,7 +122,7 @@ function EditorialCover({ cover, finishKey, page }: CoverProps) {
   const hasInfo = Boolean(cover.hours || cover.address || cover.notes);
 
   return (
-    <PageFrame id="capa" className={`${styles.page} tp-cat-${finish.catalogVariant}`} style={finishCssVars(finish)} data-page-kind="cover">
+    <PageFrame id="capa" className={`${styles.page} tp-cat-${finish.catalogVariant}`} style={coverCssVars(finish, cover)} data-density={cover.density} data-page-kind="cover">
       <div className={styles.top}>
         {cover.logoSrc ? <img className={styles.logo} src={cover.logoSrc} alt="" data-logo /> : <span className={styles.topMono}>{cover.monogram}</span>}
         <span className={styles.topLabel}>Cartão digital</span>

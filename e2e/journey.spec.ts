@@ -122,7 +122,7 @@ test.describe.serial('Jornada completa do lojista', () => {
     await page.getByRole('button', { name: /Baixar PDF/ }).click();
     const issuesDialog = page.getByRole('dialog', { name: /Falta pouco para gerar o PDF/ });
     await expect(issuesDialog).toBeVisible();
-    await expect(issuesDialog.getByText(/Informe um número de telefone com DDD/)).toBeVisible();
+    await expect(issuesDialog.getByText(/Preencha o campo do botão WhatsApp/)).toBeVisible();
     await expect(issuesDialog.getByText(/Todo botão ligado precisa estar preenchido/)).toBeVisible();
     await expect(issuesDialog.getByText(/Instagram/)).toHaveCount(0);
     await issuesDialog.getByRole('button', { name: 'Fechar', exact: true }).last().click();

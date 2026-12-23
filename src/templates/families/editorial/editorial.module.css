@@ -368,3 +368,48 @@
 .footerDots i:nth-child(3) {
   opacity: 1;
 }
+
+
+/* Modo denso (P2.1): compact/packed sem alterar o estado normal */
+.page[data-density="compact"],
+.page[data-density="packed"] {
+  padding-top: 30px;
+  padding-bottom: 26px;
+}
+.page[data-density="compact"] .heroWrap { min-height: 240px; }
+.page[data-density="packed"] .heroWrap { min-height: 190px; max-height: 640px; }
+.page[data-density="compact"] .heroFigure { max-height: 460px; }
+.page[data-density="packed"] .heroFigure { max-height: 360px; }
+.page[data-density="compact"] .identity,
+.page[data-density="packed"] .identity { margin-top: 8px; }
+.page[data-density="compact"] .bottom,
+.page[data-density="packed"] .bottom { padding-top: 8px; gap: 7px; }
+.page[data-density="compact"] .actions,
+.page[data-density="packed"] .actions { gap: 7px; }
+.page[data-density="compact"] .action,
+.page[data-density="packed"] .action {
+  height: auto;
+  min-height: 72px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 12px;
+}
+.page[data-density="packed"] .action {
+  min-height: 64px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.page[data-density="compact"] .actionIcon,
+.page[data-density="packed"] .actionIcon { width: 44px; height: 44px; }
+.page[data-density="compact"] .actionIcon svg,
+.page[data-density="packed"] .actionIcon svg { width: 22px; height: 22px; }
+.page[data-density="packed"] .actionIcon { width: 38px; height: 38px; }
+.page[data-density="packed"] .actionIcon svg { width: 20px; height: 20px; }
+.page[data-density="compact"] .actionArrow,
+.page[data-density="packed"] .actionArrow { width: 22px; height: 22px; }
+.page[data-density="compact"] .infoLine,
+.page[data-density="packed"] .infoLine { gap: 2px; line-height: 1.2; }
+.page[data-density="compact"] .infoLine > svg,
+.page[data-density="packed"] .infoLine > svg { width: 26px; height: 26px; }
+.page[data-density="compact"] .footer,
+.page[data-density="packed"] .footer { height: 44px; padding-top: 8px; }

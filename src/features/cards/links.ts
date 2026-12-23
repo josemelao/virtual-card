@@ -209,13 +209,13 @@ export function resolveQuickAction(
 }
 
 export const ACTION_VALUE_PLACEHOLDERS: Record<ActionType, string> = {
-  whatsapp: '(11) 91234-5678',
-  phone: '(11) 3456-7890',
-  instagram: '@seunegocio',
+  whatsapp: 'Ex.: (11) 91234-5678',
+  phone: 'Ex.: (11) 3456-7890',
+  instagram: 'Ex.: @seunegocio',
   location: '',
-  website: 'www.seunegocio.com',
-  email: 'contato@seunegocio.com',
-  custom: 'linktr.ee/seunegocio',
+  website: 'Ex.: www.seunegocio.com',
+  email: 'Ex.: contato@seunegocio.com',
+  custom: 'Ex.: linktr.ee/seunegocio',
 };
 
 export const ACTION_VALUE_HINTS: Record<ActionType, string> = {

@@ -2025,3 +2025,225 @@
 .f-rota-movel[data-density="dense"] .f-rota-movel__hero {
   min-height: 200px;
 }
+
+/* ==========================================================================
+   Revisão P2.1 — tipografia no padrão dos modelos antigos + layouts flexíveis.
+   (Bloco posterior; sobrepõe os tamanhos reduzidos da primeira versão.)
+   ========================================================================== */
+
+.pdf-page.f-pulso .f-info,
+.pdf-page.f-estudio .f-info,
+.pdf-page.f-assinatura .f-info,
+.pdf-page.f-cuidado .f-info,
+.pdf-page.f-atelie .f-info,
+.pdf-page.f-rota-movel .f-info {
+  font-size: calc(32px * var(--text-scale, 1) * var(--body-text-adjust, 1));
+  line-height: 1.22;
+  gap: 3px;
+}
+
+.pdf-page.f-pulso .f-info__line > svg,
+.pdf-page.f-estudio .f-info__line > svg,
+.pdf-page.f-assinatura .f-info__line > svg,
+.pdf-page.f-cuidado .f-info__line > svg,
+.pdf-page.f-atelie .f-info__line > svg,
+.pdf-page.f-rota-movel .f-info__line > svg {
+  width: 28px;
+  height: 28px;
+}
+
+.pdf-page.f-pulso .f-info__line,
+.pdf-page.f-estudio .f-info__line,
+.pdf-page.f-assinatura .f-info__line,
+.pdf-page.f-cuidado .f-info__line,
+.pdf-page.f-atelie .f-info__line,
+.pdf-page.f-rota-movel .f-info__line {
+  gap: 10px;
+}
+
+.pdf-page .f-pulso__foot,
+.pdf-page .f-estudio__foot,
+.pdf-page .f-assinatura__foot,
+.pdf-page .f-cuidado__foot,
+.pdf-page .f-atelie__foot,
+.pdf-page .f-rota-movel__foot {
+  font-size: calc(24px * var(--text-scale, 1));
+  line-height: 1.2;
+}
+
+.pdf-page .f-pulso__desc,
+.pdf-page .f-estudio__desc,
+.pdf-page .f-assinatura__desc,
+.pdf-page .f-cuidado__desc,
+.pdf-page .f-atelie__desc,
+.pdf-page .f-rota-movel__desc {
+  font-size: calc(36px * var(--text-scale, 1) * var(--body-text-adjust, 1));
+  line-height: 1.32;
+}
+
+.pdf-page .f-pulso__cat,
+.pdf-page .f-estudio__cat,
+.pdf-page .f-estudio__kicker,
+.pdf-page .f-assinatura__cat,
+.pdf-page .f-assinatura__kicker,
+.pdf-page .f-assinatura__credential,
+.pdf-page .f-cuidado__cat,
+.pdf-page .f-cuidado__tag,
+.pdf-page .f-cuidado__badge,
+.pdf-page .f-cuidado__credential,
+.pdf-page .f-atelie__cat,
+.pdf-page .f-atelie__tag,
+.pdf-page .f-rota-movel__cat,
+.pdf-page .f-rota-movel__badge,
+.pdf-page .f-pulso__badge {
+  font-size: calc(24px * var(--text-scale, 1));
+}
+
+.pdf-page .f-pulso__handle {
+  font-size: calc(26px * var(--text-scale, 1));
+}
+
+.pdf-page .f-atelie__script {
+  font-size: calc(38px * var(--text-scale, 1));
+}
+
+.pdf-page .f-atelie__fallbackLine {
+  font-size: 24px;
+}
+
+.pdf-page .f-pulso__actionlabel,
+.pdf-page .f-estudio__actionlabel,
+.pdf-page .f-assinatura__actionlabel,
+.pdf-page .f-cuidado__actionlabel,
+.pdf-page .f-atelie__actionlabel,
+.pdf-page .f-rota-movel__actionlabel {
+  font-size: calc(33px * var(--text-scale, 1));
+  line-height: 1.15;
+}
+
+/* Pulso e Cuidado: regra de colunas (ímpares ocupam a linha inteira; catálogo sempre inteiro) */
+.pdf-page .f-pulso__action--wide,
+.pdf-page .f-cuidado__action--wide,
+.pdf-page .f-atelie__action--wide,
+.pdf-page .f-rota-movel__action--wide,
+.pdf-page .f-pulso__action--catalog,
+.pdf-page .f-cuidado__action--catalog,
+.pdf-page .f-atelie__action--catalogWide,
+.pdf-page .f-rota-movel__action--catalogWide {
+  grid-column: 1 / -1;
+}
+
+/* Estúdio: colagem preenche o herói; identidade centraliza a sobra */
+.pdf-page .f-estudio__hero {
+  min-height: 220px;
+  max-height: 1150px;
+}
+.pdf-page .f-estudio__collage {
+  width: 620px;
+  height: 100%;
+  min-height: 220px;
+  max-height: 760px;
+}
+.pdf-page .f-estudio__identity {
+  flex: none;
+}
+
+/* Cuidado: arco maior, sem vazio; identidade centraliza sobra */
+.pdf-page .f-cuidado__hero {
+  max-height: 1150px;
+}
+.pdf-page .f-cuidado__arch {
+  width: 460px;
+  max-width: 68%;
+  height: 100%;
+  min-height: 220px;
+  max-height: 640px;
+}
+.pdf-page .f-cuidado__identity {
+  flex: none;
+}
+
+/* Ateliê: polaroid maior; identidade centraliza sobra */
+.pdf-page .f-atelie__hero {
+  max-height: 1150px;
+}
+.pdf-page .f-atelie__polaroid {
+  height: 100%;
+  min-height: 220px;
+  max-height: 560px;
+}
+.pdf-page .f-atelie__identity {
+  flex: none;
+}
+
+/* Assinatura: uma única composição quando há foto */
+.pdf-page .f-assinatura__hero {
+  min-height: 200px;
+  max-height: 1150px;
+  gap: 10px;
+}
+.pdf-page .f-assinatura__identity {
+  flex: none;
+}
+.f-assinatura__portrait {
+  position: relative;
+  flex: 1 1 0;
+  align-self: center;
+  height: auto;
+  max-height: 820px;
+  min-height: 200px;
+  width: auto;
+  aspect-ratio: 4 / 5;
+  max-width: 82%;
+  overflow: hidden;
+  border: 3px solid var(--accent);
+  border-radius: 28px;
+  background: var(--surface);
+}
+.f-assinatura__portrait > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f-assinatura__portraitCrestWrap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-assinatura__portraitCrest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+  font-family: var(--font-heading), serif;
+  font-size: 34px;
+  font-weight: var(--fw-heading, 600);
+  line-height: 1;
+}
+.f-assinatura__portraitCrest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f-assinatura__portraitCrestWrap .f-assinatura__crestDot {
+  right: -4px;
+  bottom: -2px;
+}
+
+/* Pulso / Rota Móvel: altura mínima do herói */
+.pdf-page .f-pulso__hero,
+.pdf-page .f-rota-movel__hero {
+  min-height: 200px;
+}

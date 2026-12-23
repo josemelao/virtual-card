@@ -97,7 +97,7 @@ test.describe('Novos modelos — cenário pesado (imagens + máximo de botões +
         if (report.actions !== 6) failures.push(`[${id}] ${report.actions} ações visíveis (esperado 6)`);
         if (report.photos !== 1) failures.push(`[${id}] foto de capa ausente`);
         if ((report.logos ?? 0) < 1) failures.push(`[${id}] logo ausente`);
-        if (report.density !== 'dense') failures.push(`[${id}] data-density=${report.density} (esperado dense)`);
+        if (report.density !== 'packed') failures.push(`[${id}] data-density=${report.density} (esperado packed)`);
         if ((report.footerBottom ?? 0) > 1900) failures.push(`[${id}] rodapé invadindo a margem (${report.footerBottom})`);
       }
     }
