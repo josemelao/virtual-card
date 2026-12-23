@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
@@ -193,7 +194,12 @@ function PulsoCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-pulso__bottom" data-cover-bottom>
           {totalActions > 0 ? (
-            <div className={`f-pulso__actions${actionGrid.singleColumn ? ' f-pulso__actions--single' : ''}`}>
+            <div
+              className={`f-pulso__actions${actionGrid.singleColumn ? ' f-pulso__actions--single' : ''}`}
+              style={{ '--action-label-scale': actionGrid.labelScale } as CSSProperties}
+              data-action-two={actionGrid.forcedTwo ? 'true' : undefined}
+              data-action-wrap={actionGrid.wrapQuickIndexes.length > 0 ? 'true' : undefined}
+            >
               {cover.actions.map((action, index) => (
                 <a
                   key={action.key}

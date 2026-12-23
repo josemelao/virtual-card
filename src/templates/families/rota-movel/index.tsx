@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
 import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { coverPhotoStyle } from '@/templates/text-scale';
@@ -179,7 +180,12 @@ function RotaMovelCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-rota-movel__bottom" data-cover-bottom>
           {totalActions > 0 ? (
-            <div className={`f-rota-movel__actions${actionGrid.singleColumn ? ' f-rota-movel__actions--single' : ''}`}>
+            <div
+              className={`f-rota-movel__actions${actionGrid.singleColumn ? ' f-rota-movel__actions--single' : ''}`}
+              style={{ '--action-label-scale': actionGrid.labelScale } as CSSProperties}
+              data-action-two={actionGrid.forcedTwo ? 'true' : undefined}
+              data-action-wrap={actionGrid.wrapQuickIndexes.length > 0 ? 'true' : undefined}
+            >
               {cover.actions.map((action, index) => (
                 <a key={action.key} href={action.href} className={`f-rota-movel__action${index === 0 ? ' is-primary' : ''}${actionGrid.wideQuickIndexes.includes(index) ? ' f-rota-movel__action--wide' : ''}`}>
                   <span className="f-rota-movel__actionicon">

@@ -2615,7 +2615,7 @@
 .f-apetite__actionlabel {
   flex: 1;
   min-width: 0;
-  font-size: calc(30px * var(--text-scale, 1));
+  font-size: calc(30px * var(--text-scale, 1) * var(--action-label-scale, 1));
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.01em;

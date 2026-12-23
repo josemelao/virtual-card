@@ -171,7 +171,7 @@ export function ActionsPanel({
                   onClick={() =>
                     update((current) => ({
                       ...current,
-                      actionColumns: columns === 2 && current.actionColumns === null ? null : columns,
+                      actionColumns: columns,
                     }))
                   }
                   className={cn(
@@ -185,7 +185,9 @@ export function ActionsPanel({
             })}
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">
-            Em 2 colunas os botões rápidos ficam em pares; se a quantidade for ímpar, o último ocupa a linha inteira e o catálogo sempre ocupa a linha inteira. Quando algum rótulo não cabe em 1 linha (ou no modo muito denso), o cartão empilha tudo em 1 coluna para não quebrar o texto.
+            Em 2 colunas os botões rápidos ficam em pares; se a quantidade for ímpar, o último ocupa a linha inteira e o
+            catálogo sempre ocupa a linha inteira. Se um rótulo não couber em 1 linha, a fonte é reduzida em até 10% e,
+            se ainda não couber, o texto ocupa até 2 linhas — sem sair das 2 colunas.
           </p>
         </div>
       ) : null}

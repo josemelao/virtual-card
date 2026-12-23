@@ -108,6 +108,108 @@ test.describe('Grade de ações — sem buracos e sem quebra de rótulo', () => 
     expect(failures, `${failures.length} problema(s) na grade:\n${failures.join('\n')}`).toEqual([]);
   });
 
+  test('amostras: 2 colunas explícitas nunca viram 1 coluna (inclusive com rótulo longo no Máximo)', async ({ page }) => {
+    const queries = ['&scale=maximo', '&scale=maximo&fixture=stress'];
+    for (const model of GRID_MODELS) {
+      for (const query of queries) {
+        await page.goto(`/render-sample/${model.family}/${model.finish}?columns=2${query}`, { waitUntil: 'load' });
+        await page.waitForFunction(() => document.documentElement.dataset.pdfReady === 'true', undefined, { timeout: 30_000 });
+        const report = await inspectGrid(page);
+        expect(report, `${model.family}${query}`).not.toBeNull();
+        expect(report!.columns, `${model.family}${query}: deve ficar em 2 colunas`).toBe(2);
+        const single = await page
+          .locator('.pdf-page[data-page-kind="cover"] [class*="__actions"][class*="--single"]')
+          .count();
+        expect(single, `${model.family}${query}: não pode ter classe --single`).toBe(0);
+        const labelIssues = await page.evaluate(() => {
+          const grid = document.querySelector<HTMLElement>('.pdf-page[data-page-kind="cover"] [class*="__actions"]');
+          if (!grid) return ['grade ausente'];
+          const issues: string[] = [];
+          for (const link of Array.from(grid.querySelectorAll<HTMLAnchorElement>('a'))) {
+            const label = link.querySelector<HTMLElement>('[class*="actionlabel"]');
+            if (!label) continue;
+            const style = getComputedStyle(label);
+            const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.15;
+            const lines = Math.round(label.getBoundingClientRect().height / lineHeight);
+            if (lines > 2) issues.push(`"${label.textContent}" em ${lines} linhas`);
+            if (label.scrollHeight > label.clientHeight + Math.max(4, lineHeight * 0.35)) {
+              issues.push(`"${label.textContent}" cortado`);
+            }
+            const linkRect = link.getBoundingClientRect();
+            const labelRect = label.getBoundingClientRect();
+            if (labelRect.right > linkRect.right + 1.5) issues.push(`"${label.textContent}" vaza para fora do botão`);
+          }
+          return issues;
+        });
+        expect(labelIssues, `${model.family}${query}`).toEqual([]);
+      }
+    }
+  });
+
+  test('editor: escolher "2 colunas" muda a grade de verdade mesmo com rótulo longo no Máximo', async ({ page }) => {
+    const admin = adminClient();
+    const email = uniqueEmail('colunas-editor');
+    const { data: userData, error } = await admin.auth.admin.createUser({
+      email,
+      password: TEST_PASSWORD,
+      email_confirm: true,
+      user_metadata: { full_name: 'Teste Colunas Editor' },
+    });
+    expect(error).toBeNull();
+    const userId = userData.user!.id;
+    let cardId: string | null = null;
+    try {
+      const { data, error: cardError } = await admin
+        .from('cards')
+        .insert({
+          user_id: userId,
+          segment: 'digital',
+          family_key: 'pulso',
+          finish_key: 'neon',
+          content: {
+            businessName: 'Studio Íris',
+            categoryLabel: 'Manicure & Estética',
+            textScale: 'maximo',
+            actionColumns: null,
+            actions: [
+              { type: 'whatsapp', enabled: true, label: 'Agendar no WhatsApp', value: '(11) 98765-4321' },
+              { type: 'instagram', enabled: true, label: 'Ver Instagram', value: '@studio.iris' },
+            ],
+          },
+        })
+        .select('id')
+        .single();
+      expect(cardError).toBeNull();
+      cardId = data!.id as string;
+
+      await signInViaUi(page, email, TEST_PASSWORD);
+      await page.goto(`/cartoes/${cardId}`);
+      await expect(page.locator('#editor-panel')).toBeVisible({ timeout: 30_000 });
+      await page.getByRole('tab', { name: 'Botões' }).click();
+
+      const twoColumns = page.getByRole('radio', { name: '2 colunas', exact: true });
+      const oneColumn = page.getByRole('radio', { name: '1 coluna', exact: true });
+      const previewActions = page.locator('.pdf-page[data-page-kind="cover"] [class*="__actions"]').first();
+
+      // Padrão do modelo (null) ainda pode empilhar por causa do rótulo longo...
+      await expect(previewActions).toHaveClass(/--single/);
+
+      // ...mas a escolha explícita de 2 colunas é autoritativa.
+      await twoColumns.click();
+      await expect(twoColumns).toHaveAttribute('aria-checked', 'true');
+      await expect(previewActions).not.toHaveClass(/--single/);
+      const columns = await previewActions.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length);
+      expect(columns).toBe(2);
+
+      await oneColumn.click();
+      await expect(oneColumn).toHaveAttribute('aria-checked', 'true');
+      await expect(previewActions).toHaveClass(/--single/);
+    } finally {
+      if (cardId) await admin.from('cards').delete().eq('id', cardId);
+      await deleteUserCompletely(userId, email);
+    }
+  });
+
   test('seletor "Colunas dos botões" aparece só nos 5 modelos de grade', async ({ page }) => {
     const admin = adminClient();
     const email = uniqueEmail('colunas');

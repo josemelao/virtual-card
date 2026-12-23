@@ -88,13 +88,22 @@
   padding-top: 8px !important;
 }
 
-/* Empilhamento em linha única no modo packed (sem buracos e sem rótulo em 2 linhas) */
-.pdf-page[data-density="packed"] .f-apetite__actions,
-.pdf-page[data-density="packed"] .f-pulso__actions,
-.pdf-page[data-density="packed"] .f-cuidado__actions,
-.pdf-page[data-density="packed"] .f-atelie__actions,
-.pdf-page[data-density="packed"] .f-rota-movel__actions {
+/* Empilhamento em linha única no modo packed (sem buracos e sem rótulo em 2 linhas).
+   A escolha explícita de 2 colunas nunca é sobrescrita. */
+.pdf-page[data-density="packed"] .f-apetite__actions:not([data-action-two="true"]),
+.pdf-page[data-density="packed"] .f-pulso__actions:not([data-action-two="true"]),
+.pdf-page[data-density="packed"] .f-cuidado__actions:not([data-action-two="true"]),
+.pdf-page[data-density="packed"] .f-atelie__actions:not([data-action-two="true"]),
+.pdf-page[data-density="packed"] .f-rota-movel__actions:not([data-action-two="true"]) {
   grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* 2 colunas explícitas com rótulo em 2 linhas: altura acompanha o contenido */
+.pdf-page .f-apetite__actions[data-action-two="true"][data-action-wrap="true"] a.f-apetite__action {
+  height: auto;
+  min-height: 88px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
 /* Heróis: compact/packed reduzem o piso; continuam crescendo para absorver sobra */

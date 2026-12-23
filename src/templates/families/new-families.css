@@ -2115,7 +2115,7 @@
 .pdf-page .f-cuidado__actionlabel,
 .pdf-page .f-atelie__actionlabel,
 .pdf-page .f-rota-movel__actionlabel {
-  font-size: calc(33px * var(--text-scale, 1));
+  font-size: calc(33px * var(--text-scale, 1) * var(--action-label-scale, 1));
   line-height: 1.15;
 }
 

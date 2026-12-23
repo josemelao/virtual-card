@@ -43,6 +43,9 @@ const BODY_FONT_FACTORS: Record<string, number> = {
 };
 const DEFAULT_BODY_FONT_FACTOR = 0.65;
 
+/** Redução máxima da fonte do rótulo em 2 colunas explícitas (mantém legibilidade). */
+export const MIN_ACTION_LABEL_SCALE = 0.9;
+
 function normalizeFont(font: string | undefined): string {
   return (font ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
@@ -83,6 +86,12 @@ export interface ActionGridPlan {
   singleColumn: boolean;
   /** Índices (entre as ações rápidas) que ocupam a linha inteira. */
   wideQuickIndexes: number[];
+  /** Usuário escolheu 2 colunas explicitamente: a grade nunca empilha sozinha. */
+  forcedTwo: boolean;
+  /** Escala aplicada aos rótulos (1 = normal; 0,9–1 em 2 colunas explícitas). */
+  labelScale: number;
+  /** Índices (entre as ações rápidas) cujo rótulo ocupa 2 linhas em 2 colunas explícitas. */
+  wrapQuickIndexes: number[];
 }
 
 /**
@@ -90,34 +99,48 @@ export interface ActionGridPlan {
  * - ações rápidas em pares, na ordem;
  * - se a quantidade de rápidas for ímpar, só a última rápida ocupa a linha inteira;
  * - catálogo sempre ocupa a linha inteira (tratado no JSX de cada família);
- * - em `packed`, em 1 coluna escolhida pelo usuário ou quando algum rótulo que
- *   ficaria em meia-célula não cabe em 1 linha no tamanho de fonte efetivo,
- *   o cartão inteiro usa 1 coluna (sem fonte menor e sem quebra no rótulo).
- * Assim nunca sobra célula vazia na grade.
+ * - escolha explícita de 2 colunas é autoritativa: encolhe o rótulo em até 10%
+ *   e, se ainda não couber, permite 2 linhas — nunca volta para 1 coluna;
+ * - no padrão do modelo (`columns: null`), em `packed` ou quando algum rótulo
+ *   não cabe em 1 linha na meia-célula, o cartão usa 1 coluna.
  */
 export function planActionGrid(input: ActionGridInput): ActionGridPlan {
   const quick = input.actions;
   const total = quick.length + (input.hasCatalog ? 1 : 0);
-  if (total === 0) return { singleColumn: false, wideQuickIndexes: [] };
+  const forcedTwo = input.columns === 2;
+  if (total === 0) {
+    return { singleColumn: false, wideQuickIndexes: [], forcedTwo, labelScale: 1, wrapQuickIndexes: [] };
+  }
 
   const requestedColumns = input.columns === 1 ? 1 : 2;
   const layout = FAMILY_LAYOUT[input.family];
-  let singleColumn = requestedColumns === 1 || total === 1 || input.density === 'packed';
+  const fontPx = layout.baseFont * input.textScale;
+  const available = halfCellLabelWidth(input.family);
+  const paired = Math.floor(quick.length / 2) * 2;
+  const pairedWidths = quick
+    .slice(0, paired)
+    .map((action) => estimateActionLabelWidth(action.label, input.bodyFont, layout.baseWeight, fontPx));
+  const widestPaired = pairedWidths.reduce((max, width) => Math.max(max, width), 0);
 
-  if (!singleColumn) {
-    const paired = Math.floor(quick.length / 2) * 2;
-    const available = halfCellLabelWidth(input.family);
-    const fontPx = layout.baseFont * input.textScale;
-    for (let index = 0; index < paired; index += 1) {
-      const width = estimateActionLabelWidth(quick[index].label, input.bodyFont, layout.baseWeight, fontPx);
-      if (width > available) {
-        singleColumn = true;
-        break;
-      }
+  if (forcedTwo) {
+    const singleColumn = total === 1;
+    if (singleColumn) {
+      return { singleColumn: true, wideQuickIndexes: [], forcedTwo: true, labelScale: 1, wrapQuickIndexes: [] };
     }
+    const needed = widestPaired > available ? available / widestPaired : 1;
+    const labelScale = Math.min(1, Math.max(MIN_ACTION_LABEL_SCALE, needed));
+    const scaledAvailable = available / labelScale;
+    const wrapQuickIndexes: number[] = [];
+    pairedWidths.forEach((width, index) => {
+      if (width > scaledAvailable + 0.01) wrapQuickIndexes.push(index);
+    });
+    const wideQuickIndexes = quick.length % 2 === 1 ? [quick.length - 1] : [];
+    return { singleColumn: false, wideQuickIndexes, forcedTwo: true, labelScale, wrapQuickIndexes };
   }
 
+  let singleColumn = requestedColumns === 1 || total === 1 || input.density === 'packed';
+  if (!singleColumn && widestPaired > available) singleColumn = true;
   const wideQuickIndexes: number[] = [];
   if (!singleColumn && quick.length % 2 === 1) wideQuickIndexes.push(quick.length - 1);
-  return { singleColumn, wideQuickIndexes };
+  return { singleColumn, wideQuickIndexes, forcedTwo: false, labelScale: 1, wrapQuickIndexes: [] };
 }

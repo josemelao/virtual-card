@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, BookOpen, UtensilsCrossed } from 'lucide-react';
 import { coverCssVars, findFinish, summarizeFinishes } from '@/templates/finish';
 import { resolveSignature } from '@/templates/signatures';
@@ -166,7 +167,12 @@ function ApetiteCover({ cover, finishKey, page }: CoverProps) {
 
         <div className="f-apetite__bottom" data-cover-bottom>
           {cover.actions.length > 0 || cover.catalogCta ? (
-            <div className={`f-apetite__actions${actionGrid.singleColumn ? ' f-apetite__actions--single' : ''}`}>
+            <div
+              className={`f-apetite__actions${actionGrid.singleColumn ? ' f-apetite__actions--single' : ''}`}
+              style={{ '--action-label-scale': actionGrid.labelScale } as CSSProperties}
+              data-action-two={actionGrid.forcedTwo ? 'true' : undefined}
+              data-action-wrap={actionGrid.wrapQuickIndexes.length > 0 ? 'true' : undefined}
+            >
               {cover.actions.map((action, index) => (
                 <a
                   key={action.key}
