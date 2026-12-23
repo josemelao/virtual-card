@@ -433,3 +433,51 @@ A revisão fresh-eyes do diff encontrou 1 crítico e 4 importantes, todos corrig
 | `npx playwright test` (suíte completa) | ✅ **50 passando + 1 pulado** (visual opcional) |
 | QA visual | ✅ `npm run qa:visual` (36 lâminas normal/max) revisado; estresse máximo dos 72 sem corte/estouro, com 6 botões e fontes no piso |
 | Mini-builder / catálogo / botões | ✅ cobertos por `landing.spec`, `editor-fixes.spec`, `catalog-tweaks.spec` e revisão visual |
+
+---
+
+## 19. Rodada P4 — colapso do catálogo, grade de ações sem buracos, heróis/respiro e paginação do catálogo (23/12/2026)
+
+**Estado:** implementada e validada após a validação visual dos mockups pelo usuário (`C:/Users/PICHAU/.opencode/plan/comparativo-rodada-ajustes/`). O usuário aprovou os “Depois” e reforçou dois critérios: funcionar nos **3 presets de fonte** e **nenhum modelo com 2 colunas pode ficar com buraco** no lugar de um botão.
+
+### Decisões e propostas aprovadas
+
+- **Mockups aprovados:** Apetite com imagem até ~40%; Confiança com faixa mais baixa e foto maior; Cuidado com herói menor e arco preenchendo; Pulso com 2 colunas em 1 linha + fallback automático para 1 coluna; Rota Móvel com pares/ímpar/catálogo sempre inteiro; seletor de colunas restrito aos **5 modelos de grade** (Apetite, Pulso, Cuidado, Ateliê, Rota Móvel) — os 13 de coluna única continuam sem seletor.
+- **Regra única de grade (`src/templates/shared/action-grid.ts`):** ações rápidas em pares, na ordem; quantidade ímpar → só a última rápida ocupa a linha inteira; catálogo sempre ocupa a linha inteira; o primário deixa de ser forçado a linha inteira; em `packed`, em 1 coluna escolhida ou quando algum rótulo não cabe em meia-célula no tamanho de fonte efetivo, o cartão inteiro vira 1 coluna (sem fonte menor, sem quebra). O fallback calcula a largura real do rótulo (fonte/peso/escala) contra o chrome enxuto de 2 colunas.
+- **3 presets:** heróis com teto em px/percentual do cartão; nos modos compact/packed a mídia cede primeiro e a tipografia nunca cai abaixo de 1× do Amplo; os testes rodam os 72 modelos em Amplo/Maior/Máximo.
+
+### Bugs corrigidos
+
+- **Colapso do catálogo (Imagem 1):** causa confirmada por reprodução — o `Collapsible` com Radix Accordion `forceMount` montava um item fechado com altura total (visualmente expandido) e `inert` no conteúdo, porque o Radix desliga a animação inline no primeiro mount e a altura 0 dependia do keyframe. O clique só voltava após fechar/abrir. Correção em `globals.css`: `[data-state='closed']` tem `height: 0; opacity: 0; pointer-events: none` como base (não depende da animação); `[data-state='open']` anima com `backwards` e volta para `height: auto` (não corta conteúdo editado/validação inline); `aria-hidden` no conteúdo fechado. E2E novo cobre recarregar com catálogo salvo, expandir e clicar direto, e criar novo grupo com clique imediato.
+- **Buracos em 2 colunas (Imagens 7-8):** Ateliê e Rota Móvel forçavam `.is-primary { grid-column: 1/-1 }`; Apetite forçava o primário a linha inteira quando não havia catálogo. Todos os 5 modelos passaram a usar `planActionGrid`; o teste `e2e/action-grid.spec.ts` percorre 5 modelos × 3 presets × fixtures (padrão, curto, estresse, 1 coluna e seletor por família) e falha se alguma linha não estiver 100% preenchida ou se algum rótulo quebrar em 2 linhas. Seletor de colunas aparece via `supportsActionColumns` nos 5 modelos e some nos 13 de coluna única.
+- **Quebra de rótulo em 2 colunas (Pulso/Cuidado):** chrome enxuto no modo 2 colunas (padding 10px, ícone 32px/36px no Apetite, gap interno 8px; seta oculta nos 4 novos e 18px no Apetite) + fallback automático para 1 coluna quando o rótulo não cabe. `Falar no WhatsApp` deixa de quebrar em 2 linhas no Pulso.
+
+### Ajustes visuais (aprovados nos mockups)
+
+- **Apetite:** teto de imagem de 40% do cartão (`max-height: 768px`; 700px no compact); respiro maior antes da identidade/bloco inferior; corrigido `margin-top: 10px !important` do modo denso, que prendia o bloco inferior abaixo da identidade e deixava 464px em branco no rodapé do curto@Máximo (agora `margin-top: auto` ancora no rodapé).
+- **Confiança:** faixa azul com teto 700px (era 1000px), foto 74% da faixa com máx. 520px (era 420px); no `packed`, foto 56%/máx. 330px (era 48%/240px). Foto sobe de ~y626 para ~y228.
+- **Cuidado:** herói com teto 640px (era 1150px), arco 480px preenchendo 100% da altura do herói (sem topo/bottom vazios); no `packed`, arco 300px/100%.
+- **Pulso:** sem mudança de mídia; o rótulo primário passa a ocupar 1 linha (altura 102→86/72) e o herói absorve a sobra.
+- **Rota Móvel/Ateliê:** sem mudança de mídia; grade corrigida pela regra única (sem buraco).
+- **Teste de layout:** `inspectCoverGap` detecta quando o herói está no teto (`heroCapped`); no curto@Máximo e no Apetite 1 coluna o respiro entre identidade e ações pode chegar a 480px somente com o herói no teto (demais modelos continuam com máx. 64px).
+
+### Paginação do catálogo (Imagens 3)
+
+- **Causa:** o estimador por média de caractere era conservador demais (superestimava 1 linha em descrições na fronteira), a coluna lateral de preço/CTA era superdimensionada e `SAFETY=4` por item acumulava ~30–40px por página; com isso, itens que cabiam iam para a página seguinte (ex.: editorial com 308px livres e próximo bloco de 239px; estresse@Máximo com 3 itens cabendo por página e só 2 sendo colocados).
+- **Solução:** novo `src/templates/font-metrics.ts` com larguras reais dos glifos ASCII (1/10000 em) das 11 fontes usadas nos acabamentos e kerning de pares (base64 varint) para as 4 fontes de corpo (Manrope, Sora, Plus Jakarta Sans, Lora). `CatalogEstimateContext` ganhou `headingWeight`/`bodyWeight`; `layout-spec.ts` mede preço/CTA reais (chrome do CTA corrigido para 68px — borda de 1,5px arredonda para 1px por lado), simula quebra de linha greedy palavra a palavra para nome/descrição (com letter-spacing do nome), removeu os clamps fixos de 3/10 linhas e usa `SAFETY=1` por item (ceil + 1 ≥ altura real). `render-model.ts` passa pesos e fontes do acabamento.
+- **Fonte efetiva:** `--font-heading` recebe `Baloo 2` sem aspas; em CSS `font-family: Baloo 2, serif` é inválido (o `2` não é identificador), então Apetite/Bairro herdam a fonte do corpo (Manrope) no catálogo. O estimador usa a mesma fonte efetiva (`effectiveCatalogFont`) sem alterar o CSS para preservar os modelos antigos.
+- **Auditoria:** 72 modelos no conteúdo padrão → 0 quebras evitáveis (excesso >12px) e 0 estouros; estresse@Máximo 72 modelos → pior “excesso” 5–8px (só a folga de segurança; editorial@Máximo passou de 17 para 14 páginas com 3 itens onde cabe); estouro de área útil em 72 modelos × (padrão + estresse Amplo/Maior/Máximo) = 0; caixa alta (`caps@Máximo`) nos 28 modelos `bold` = 0.
+- **Testes novos/atualizados:** `tests/templates/catalog-fit.test.ts` (estimativa dentro de +0..+8px de alturas reais medidas; planos editorial/apetite sem quebra extra), `e2e/catalog-fit.spec.ts` (72 modelos padrão + 18 famílias estresse@Máximo contra quebra evitável), `planner.test.ts` e `render-model.test.ts` ajustados ao novo aproveitamento de página; `layout.spec.ts` com teto de herói e fixture de estresse/caps.
+
+### Evidências desta rodada
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run verify` (lint + typecheck + unitários) | ✅ 22 arquivos, **140 testes** |
+| `npm run test:db` | ✅ 3 arquivos, **19 testes** |
+| `npm run build` | ✅ compilado sem erros |
+| `npx playwright test e2e/layout.spec.ts e2e/catalog-fit.spec.ts` | ✅ **11 passando** (matriz completa dos 72 modelos) |
+| `npx playwright test e2e/action-grid.spec.ts` | ✅ **2 passando** (5 modelos × 3 presets; seletor) |
+| `npx playwright test` (suíte completa) | ✅ **55 passando + 1 pulado** (visual opcional). Na rodada completa, 54 passaram + 1 pulado + 1 falha só de expectativa antiga em `new-models-dense` (Cuidado agora tem herói com teto e respiro intencional de 397px no curto@Máximo); expectativa atualizada para `heroCapped` e spec revalidado **2/2** |
+| QA visual / galeria | ✅ `npm run qa:visual` (36 lâminas) revisado; `gallery:generate` atualizou 24 miniaturas (6 famílias alteradas); 48 antigas restauradas de HEAD; `docs/screenshots` recapturadas (26 PNGs) e PDFs de exemplo atualizados |
+| Build de produção | ✅ `npm run build` compilado sem erros |

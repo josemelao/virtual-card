@@ -14,6 +14,7 @@ interface DenseReport {
   density?: string | null;
   photos?: number;
   logos?: number;
+  heroCapped?: number;
 }
 
 async function inspectDenseCover(page: Page) {
@@ -64,6 +65,7 @@ async function inspectDenseCover(page: Page) {
     const identityRect = identity.getBoundingClientRect();
     const bottomRect = bottom.getBoundingClientRect();
     const footerRect = footer.getBoundingClientRect();
+    const heroMaxHeight = parseFloat(getComputedStyle(hero).maxHeight);
     return {
       issues: issues.slice(0, 8),
       clipped: clipped.slice(0, 8),
@@ -74,6 +76,7 @@ async function inspectDenseCover(page: Page) {
       density: cover.getAttribute('data-density'),
       photos: cover.querySelectorAll('img[data-cover-photo]').length,
       logos: cover.querySelectorAll('img[data-logo]').length,
+      heroCapped: Number.isFinite(heroMaxHeight) && heroRect.height >= heroMaxHeight - 2 ? 1 : 0,
     };
   });
 }
@@ -104,7 +107,7 @@ test.describe('Novos modelos — cenário pesado (imagens + máximo de botões +
     expect(failures, `${failures.length} falha(s):\n${failures.join('\n')}`).toEqual([]);
   });
 
-  test('24 modelos em short@Máximo: 5 ações + imagem + logo, sem vão >64px nem sobreposição', async ({ page }) => {
+  test('24 modelos em short@Máximo: 5 ações + imagem + logo, sem vão >64px (ou 480px com herói no teto) nem sobreposição', async ({ page }) => {
     test.setTimeout(1_200_000);
     const failures: string[] = [];
     for (const family of NEW_FAMILIES) {
@@ -122,7 +125,12 @@ test.describe('Novos modelos — cenário pesado (imagens + máximo de botões +
         if (report.actions !== 5) failures.push(`[${id}] ${report.actions} ações visíveis (esperado 5)`);
         if (report.photos !== 1) failures.push(`[${id}] foto de capa ausente`);
         if ((report.logos ?? 0) < 1) failures.push(`[${id}] logo ausente`);
-        if ((report.heroGap ?? 0) > 64 || (report.gap ?? 0) > 64) failures.push(`[${id}] vão herói/identidade/ações: ${report.heroGap}/${report.gap}`);
+        // Cuidado tem teto de herói (640px): com conteúdo curto a sobra vira respiro abaixo da
+        // identidade (intencional, aprovado nos mockups); os demais continuam com no máximo 64px.
+        const maxGap = report.heroCapped ? 480 : 64;
+        if ((report.heroGap ?? 0) > 64 || (report.gap ?? 0) > maxGap) {
+          failures.push(`[${id}] vão herói/identidade/ações: ${report.heroGap}/${report.gap} (máx. 64/${maxGap})`);
+        }
         if ((report.heroGap ?? 0) < -2 || (report.gap ?? 0) < -2) failures.push(`[${id}] blocos sobrepostos: ${report.heroGap}/${report.gap}`);
         if ((report.footerBottom ?? 0) > 1900) failures.push(`[${id}] rodapé invadindo a margem (${report.footerBottom})`);
       }
