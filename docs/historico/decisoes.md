@@ -2,6 +2,8 @@
 
 Registro vivo das decisões de produto/técnicas que explicam o estado atual do código. Cada item traz o motivo, o impacto e onde está implementado/testado.
 
+> **Receita de modelos:** a visão consolidada de escopo/não escopo, passos, definition of done e armadilhas para criar/alterar modelos está em [`../guia-criacao-modelos.md`](../guia-criacao-modelos.md). Sempre que uma interação definir nova regra de modelo, atualize o guia **e** este arquivo (e, se possível, adicione teste). A skill de agente é `.opencode/skills/criar-modelo/SKILL.md`.
+
 ## Produto e UX
 
 ### Presets de legibilidade e densidade

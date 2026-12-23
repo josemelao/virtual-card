@@ -5,6 +5,8 @@ Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cart
 > **Nome provisório.** O produto foi pensado para ser o brinde da futura vitrine do bairro. Marca, nome e contato ficam centralizados em `src/config/brand.ts` e nas páginas legais.
 
 > **Histórico de decisões e plano em andamento:** veja [`planejamento.md`](./planejamento.md) e a pasta versionada [`docs/historico/`](./docs/historico/README.md) (linha do tempo, progresso, decisões, handoffs, planos e mockups aprovados). Para configurar banco local/hospedado, Auth, Storage, SMTP e deploy, siga a seção 3 abaixo.
+>
+> **Antes de criar ou alterar família/modelo/acabamento/layout:** siga o guia canônico [`docs/guia-criacao-modelos.md`](./docs/guia-criacao-modelos.md) (escopo, não escopo, receita passo a passo, definition of done e armadilhas). Agentes também têm a skill `.opencode/skills/criar-modelo/SKILL.md`.
 
 ---
 
@@ -354,7 +356,7 @@ O catálogo usa uma escala própria mais contida (`--catalog-scale` 1 / 1,06 / 1
 - `src/templates/catalog-data.ts`: espelho puro (sem React/CSS) usado por scripts e testes; um teste unitário garante que os dois estão em sincronia.
 - `public/gallery/`: 72 miniaturas WebP geradas por `scripts/generate-gallery.ts` a partir das amostras reais.
 
-Para adicionar uma família nova: crie a pasta com tokens + capa, registre em `registry.ts`, acrescente a entrada equivalente em `catalog-data.ts`, rode testes, regenere a galeria e rode `layout.spec.ts` / `pdf-matrix.spec.ts`.
+Para adicionar uma família/modelo novo, siga a receita completa em [`docs/guia-criacao-modelos.md`](./docs/guia-criacao-modelos.md) (e a skill `.opencode/skills/criar-modelo/SKILL.md` para agentes): crie a pasta com tokens + capa + shells, registre em `registry.ts` **e** `catalog-data.ts`, implemente também o herói/decoração e os `modelTexts` na página web (`web-card.tsx`/`web-card.css`), crie a fixture de amostra e rode a matriz completa (`verify`, `build`, `layout.spec.ts`, `pdf-matrix.spec.ts`, `catalog-fit.spec.ts`, `action-grid.spec.ts` se grade, `web-layout.spec.ts`, `web-decoration.spec.ts`, `web-card.spec.ts`), `qa:visual` e `gallery:generate`.
 
 ### Segurança e privacidade
 

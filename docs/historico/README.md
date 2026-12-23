@@ -21,6 +21,7 @@ Antes esses arquivos ficavam fora do repositório (`C:\Users\PICHAU\.opencode\pl
 - [`../../RELATORIO.md`](../../RELATORIO.md) — relatório técnico completo por rodada, com evidências de testes.
 - [`../../planejamento.md`](../../planejamento.md) — planejamento de produto, histórico resumido de commits e decisões de legibilidade.
 - [`../../README.md`](../../README.md) — guia do projeto: funcionalidades, scripts, como testar, arquitetura e regras de layout/paginação.
+- [`../guia-criacao-modelos.md`](../guia-criacao-modelos.md) — **receita canônica para criar/alterar modelos** (escopo, não escopo, passo a passo, definition of done e armadilhas); gatilho de agente na skill `.opencode/skills/criar-modelo/SKILL.md`.
 - [`../superpowers/specs/`](../superpowers/specs/) e [`../superpowers/plans/`](../superpowers/plans/) — especificação e plano iniciais (17/12/2026).
 - [`../qa/`](../qa/) — 36 lâminas de QA visual (normal e `stress@Máximo`) das 18 famílias.
 - [`../screenshots/`](../screenshots/) — capturas de tela desktop/celular revisadas.
@@ -36,6 +37,7 @@ Ao fechar uma rodada:
 3. Salvar o handoff em `handoffs/AAAA-MM-DD-<assunto>.md` (ponto de retomada, o que mudou, como validar/regenerar).
 4. Se houve plano aprovado antes de codar, salvar em `planos/AAAA-MM-DD-<assunto>.md`; comparativos/mockups em `comparativos/` ou `mockups/`.
 5. Atualizar `README.md`, `RELATORIO.md` e `planejamento.md` com o resumo e as evidências.
-6. Regenerar os artefatos afetados (`npm run qa:visual`, `npm run gallery:generate`, capturas e exemplos) e commitar docs + código juntos; push em `origin main`.
+6. Se a rodada mexeu em família/modelo/acabamento/layout, atualizar também [`../guia-criacao-modelos.md`](../guia-criacao-modelos.md) e `decisoes.md` com as regras definidas.
+7. Regenerar os artefatos afetados (`npm run qa:visual`, `npm run gallery:generate`, capturas e exemplos) e commitar docs + código juntos; push em `origin main`.
 
 > Observação: o histórico anterior a 22/12/2026 está consolidado em [`../../planejamento.md`](../../planejamento.md) (seção 2) e [`../../RELATORIO.md`](../../RELATORIO.md) (seções 7–14). A partir de 22/12/2026, os planos e o ledger também passaram a ser espelhados nesta pasta.
