@@ -116,7 +116,7 @@ describe('estimateCatalogItemHeight — texto largo em caixa alta', () => {
   });
 
   it('preço maior ocupa mais largura na coluna lateral e reduz a largura disponível para o texto', () => {
-    const desc = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 79);
+    const desc = ('Descrição com ingredientes do hambúrguer e modo de preparo com pontos de carne. '.repeat(2)).slice(0, 110);
     const photo = { path: 'price/photo.webp', width: 700, height: 700 };
     const fonts = { headingFont: 'Manrope', bodyFont: 'Manrope', verb: 'agendar' as const };
     const cheap = createItem({ id: 'cheap', name: 'X-Burguer', description: desc, priceCents: 2500, photo });

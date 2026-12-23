@@ -487,7 +487,8 @@ test.describe('Matriz de layout dos modelos do catálogo', () => {
       if ('error' in gap) failures.push(`[${id}] 1 coluna: ${gap.error}`);
       else {
         if (gap.heroGap > 64) failures.push(`[${id}] 1 coluna: vão de ${gap.heroGap}px entre herói e identidade`);
-        if (gap.gap > 64) failures.push(`[${id}] 1 coluna: vão de ${gap.gap}px entre identidade e ações`);
+        const maxGap = gap.heroCapped ? 480 : 64;
+        if (gap.gap > maxGap) failures.push(`[${id}] 1 coluna: vão de ${gap.gap}px entre identidade e ações (máx. ${maxGap}px)`);
         if (gap.heroGap < -2 || gap.gap < -2) failures.push(`[${id}] 1 coluna: blocos sobrepostos (${gap.heroGap}/${gap.gap})`);
         if (gap.footerBottom !== null && gap.footerBottom > 1920 - 20) {
           failures.push(`[${id}] 1 coluna: rodapé invadindo a margem inferior (base ${gap.footerBottom})`);

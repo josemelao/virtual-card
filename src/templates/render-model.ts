@@ -126,7 +126,9 @@ export function buildCardRenderModel(record: CardRecord, assetUrls: Record<strin
   const catalogPlan = content.catalog.enabled
     ? planCatalog(content.catalog, content.textScale, finishTokens.catalogVariant, {
         headingFont: finishTokens.fonts.heading,
+        headingWeight: finishTokens.headingWeight,
         bodyFont: finishTokens.fonts.body,
+        bodyWeight: finishTokens.bodyWeight,
       })
     : null;
   const hasCatalog = Boolean(catalogPlan && catalogPlan.pages.length > 0);

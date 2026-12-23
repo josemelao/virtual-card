@@ -90,14 +90,16 @@ describe('buildCardRenderModel', () => {
     expect(firstItem.orderHref).toContain('https://wa.me/5511987654321?text=');
     expect(decodeURIComponent(firstItem.orderHref!)).toContain('Gostaria de agendar: Alongamento em gel (R$ 120,00).');
 
-    // Altura automática com foto 160×160: a página 1 comporta Unhas e Cílios inteiras;
-    // Combos fica na página 2 com âncora própria (2 itens).
-    expect(firstCatalog.sections.map((section) => section.name)).toEqual(['Unhas', 'Cílios & Sobrancelhas']);
+    // Altura automática com métricas reais: a página 1 comporta Unhas, Cílios inteiras e
+    // ainda o 1º item de Combos (o 2º continua na página 2, com cabeçalho de continuação).
+    expect(firstCatalog.sections.map((section) => section.name)).toEqual(['Unhas', 'Cílios & Sobrancelhas', 'Combos']);
     expect(firstCatalog.sections[1].items).toHaveLength(3);
     expect(firstCatalog.sections[1].anchorId).toBe('cat-beauty-cilios');
+    expect(firstCatalog.sections[2]).toMatchObject({ name: 'Combos', continuation: false, anchorId: 'cat-beauty-combos' });
+    expect(firstCatalog.sections[2].items).toHaveLength(1);
     const secondCatalog = model.catalogPages[1];
-    expect(secondCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: false, anchorId: 'cat-beauty-combos' });
-    expect(secondCatalog.sections[0].items).toHaveLength(2);
+    expect(secondCatalog.sections[0]).toMatchObject({ name: 'Combos', continuation: true, anchorId: null });
+    expect(secondCatalog.sections[0].items).toHaveLength(1);
   });
 
   it('o preset Máximo aumenta a altura estimada dos itens e não gera menos páginas que o Amplo', () => {

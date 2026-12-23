@@ -1,5 +1,6 @@
 import { formatPrice } from '@/features/cards/format';
 import type { CatalogItem, TextScale } from '@/features/cards/schema';
+import { fontHasKerning, measureTextPx } from './font-metrics';
 import type { CatalogVariant } from './types';
 
 /** Dimensões compartilhadas por TODOS os modelos. O planejador depende delas. */
@@ -41,7 +42,9 @@ export const CATALOG_SCALE_FACTORS: Record<TextScale, number> = {
 /** Contexto opcional para calibrar a estimativa pela tipografia/verbo do acabamento. */
 export interface CatalogEstimateContext {
   headingFont?: string;
+  headingWeight?: number;
   bodyFont?: string;
+  bodyWeight?: number;
   verb?: 'pedir' | 'agendar';
 }
 
@@ -104,15 +107,37 @@ const PHOTO_GAP_MAIN = 10;
 const CTA_HEIGHT = 52;
 const CTA_GAP = 12;
 const CTA_FONT = 28;
-const CTA_CHROME_WIDTH = 36 + 22 + 8 + 3; // padding 18px×2 + ícone 22 + gap 8 + borda 1.5px×2
+// padding 18px×2 + ícone 22 + gap 8 + borda (layout arredonda 1,5px para 1px de cada lado = 2px)
+const CTA_CHROME_WIDTH = 36 + 22 + 8 + 2;
 const DESC_FONT = 32;
 const DESC_LINE_HEIGHT = 1.28;
-/** Nome do item: até 3 linhas (48 caracteres em caixa alta e fonte larga podem exigir a 3ª linha). */
-const MAX_NAME_LINES = 3;
-/** Descrição do item: até 10 linhas (160 caracteres em caixa alta + fonte Sora + foto 160px exigem até 10 linhas). */
-const MAX_DESC_LINES = 10;
-/** Margem de segurança por item para arredondamentos de linha/borda do navegador. */
-const SAFETY = 4;
+/**
+ * Margem de segurança por item para arredondamentos de linha/borda do navegador.
+ * A soma ceil + 1px por item garante que a estimativa nunca fique abaixo da altura real
+ * (a altura real soma frações de linha; o ceil já sobe ≥ 0,5px por item). Valores maiores
+ * faziam itens que cabiam com folga (ex.: 3 itens no estresse@Máximo) irem para a página seguinte.
+ */
+const SAFETY = 1;
+/**
+ * Ajuste de largura para fontes sem tabela de kerning (fontes de título usadas em
+ * nomes/preços de algumas variantes): a soma dos glifos fica ~1,2% mais larga em
+ * caixa alta com espaços; em caixa mista a soma já é levemente conservadora.
+ * Fontes de corpo (Manrope, Sora, Plus Jakarta Sans, Lora) usam o kerning real medido.
+ */
+const CAPS_WIDTH_ADJUST = 1.012;
+
+/**
+ * `--font-heading` recebe o nome puro do acabamento ("Baloo 2") na variável CSS.
+ * Sem aspas, `font-family: Baloo 2, serif` é inválido (o "2" não é identificador),
+ * então o navegador herda a fonte do corpo (`.tp-page` usa var(--font-body)).
+ * Apetite e Bairro caem nesse caso; o estimador precisa usar a mesma fonte efetiva.
+ */
+function effectiveCatalogFont(font: string | undefined, fallback: string | undefined): string | undefined {
+  const normalized = (font ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return normalized === 'baloo 2' ? fallback : font;
+}
+/** `.tp-item__name` tem letter-spacing -0.01em em todas as variantes. */
+const NAME_LETTER_SPACING_EM = -0.01;
 
 const VARIANT_METRICS: Record<CatalogVariant, CatalogVariantMetrics> = {
   linen: {
@@ -194,10 +219,93 @@ function charWidthForText(text: string, factors: FontCharFactors): number {
 }
 
 /**
+ * Largura de uma linha de texto em px: usa as tabelas reais das fontes (font-metrics)
+ * quando a fonte é conhecida; senão cai nos fatores médios conservadores antigos.
+ */
+function lineWidth(
+  text: string,
+  font: string | undefined,
+  weight: number,
+  fontPx: number,
+  letterSpacingEm: number,
+  fallbackFactors: FontCharFactors,
+  uppercaseAware = true,
+): number {
+  const measured = measureTextPx(font, weight, text, fontPx, letterSpacingEm);
+  if (measured !== null) {
+    const adjust =
+      !fontHasKerning(font) && uppercaseAware && uppercaseRatio(text) > 0.6 ? CAPS_WIDTH_ADJUST : 1;
+    return Math.max(0, measured * adjust);
+  }
+  const factor = uppercaseAware ? charWidthForText(text, fallbackFactors) : fallbackFactors.mixed;
+  return text.length * factor * fontPx;
+}
+
+/** Simula a quebra de linha por palavra (greedy, como o navegador) e devolve o nº de linhas. */
+function countWrappedLines(cleanText: string, maxWidth: number, widthOf: (text: string) => number): number {
+  if (!cleanText) return 0;
+  if (maxWidth <= 0) return 1;
+  const space = widthOf(' ');
+  const words = cleanText.split(' ');
+  let lines = 1;
+  let current = 0;
+  for (const word of words) {
+    const wordWidth = widthOf(word);
+    if (current === 0) {
+      if (wordWidth <= maxWidth) {
+        current = wordWidth;
+      } else {
+        const extra = Math.ceil(wordWidth / maxWidth);
+        lines += extra - 1;
+        current = wordWidth - (extra - 1) * maxWidth;
+      }
+    } else if (current + space + wordWidth <= maxWidth) {
+      current += space + wordWidth;
+    } else {
+      lines += 1;
+      if (wordWidth <= maxWidth) {
+        current = wordWidth;
+      } else {
+        const extra = Math.ceil(wordWidth / maxWidth);
+        lines += extra - 1;
+        current = wordWidth - (extra - 1) * maxWidth;
+      }
+    }
+  }
+  return lines;
+}
+
+function estimateTextLines(
+  text: string,
+  maxWidth: number,
+  font: string | undefined,
+  weight: number,
+  fontPx: number,
+  letterSpacingEm: number,
+  fallbackFactors: FontCharFactors,
+): number {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (!clean) return 0;
+  if (measureTextPx(font, weight, 'n', fontPx, letterSpacingEm) === null) {
+    // Fonte desconhecida: mantém a média conservadora antiga.
+    return Math.max(1, Math.ceil((clean.length * charWidthForText(clean, fallbackFactors) * fontPx) / maxWidth));
+  }
+  return Math.max(1, countWrappedLines(clean, maxWidth, (part) => lineWidth(part, font, weight, fontPx, letterSpacingEm, fallbackFactors)));
+}
+
+function priceWeightFor(variant: CatalogVariant, headingWeight: number): number {
+  if (variant === 'cards' || variant === 'bold') return 800;
+  if (variant === 'menu') return headingWeight;
+  return 700;
+}
+
+/**
  * Estima a altura ocupada por um item do catálogo (incluindo padding, bordas e margem),
  * com base no texto real, na presença de foto, no preset, na variante visual, na fonte
  * do acabamento e no verbo do CTA (Pedir/Agendar). A coluna lateral é calculada a partir
  * do preço e do botão reais (limitada a 260px), liberando espaço para o texto quando cabe.
+ * As quebras de linha são simuladas (palavra a palavra) com as larguras reais dos glifos,
+ * para o planejador não quebrar página deixando vão nem cortar conteúdo.
  */
 export function estimateCatalogItemHeight(
   item: Pick<CatalogItem, 'name' | 'description' | 'priceCents' | 'photo'>,
@@ -207,20 +315,28 @@ export function estimateCatalogItemHeight(
 ): number {
   const metrics = VARIANT_METRICS[variant] ?? VARIANT_METRICS.linen;
   const factor = CATALOG_SCALE_FACTORS[scale ?? 'amplo'] ?? 1;
-  const headingFactors = resolveFontFactors(HEADING_FONT_FACTORS, context.headingFont, DEFAULT_HEADING_FONT_FACTORS);
+  const headingWeight = context.headingWeight ?? 700;
+  const headingFont = effectiveCatalogFont(context.headingFont, context.bodyFont);
+  const headingFactors = resolveFontFactors(HEADING_FONT_FACTORS, headingFont, DEFAULT_HEADING_FONT_FACTORS);
   const bodyFactors = resolveFontFactors(BODY_FONT_FACTORS, context.bodyFont, DEFAULT_BODY_FONT_FACTORS);
   const hasPhoto = Boolean(item.photo);
 
-  // Coluna lateral: reserva conservadora baseada no preço formatado e no CTA ("Pedir"/"Agendar"),
+  // Coluna lateral: baseada no preço formatado e no CTA ("Pedir"/"Agendar") reais,
   // limitada ao mesmo max-width de 260px do CSS. O botão é sempre reservado (mesmo sem WhatsApp válido).
   const priceText = item.priceCents !== null ? formatPrice(item.priceCents) : '';
   const priceFontPx = metrics.priceFont * factor;
-  const priceUnitFactor = (metrics.priceFontKind === 'heading' ? headingFactors : bodyFactors).mixed;
-  const priceWidth = priceText ? Math.min(SIDE_MAX_WIDTH, priceText.length * priceUnitFactor * priceFontPx + metrics.pricePadX) : 0;
+  const priceFont = metrics.priceFontKind === 'heading' ? headingFont : context.bodyFont;
+  const priceFactors = metrics.priceFontKind === 'heading' ? headingFactors : bodyFactors;
+  const priceWidth = priceText
+    ? Math.min(
+        SIDE_MAX_WIDTH,
+        lineWidth(priceText, priceFont, priceWeightFor(variant, headingWeight), priceFontPx, 0, priceFactors, false) + metrics.pricePadX,
+      )
+    : 0;
   const ctaLabel = (context.verb ?? 'agendar') === 'pedir' ? 'Pedir' : 'Agendar';
   const ctaWidth = Math.min(
     SIDE_MAX_WIDTH,
-    ctaLabel.length * charWidthForText(ctaLabel, bodyFactors) * CTA_FONT * factor + CTA_CHROME_WIDTH,
+    lineWidth(ctaLabel, context.bodyFont, 700, CTA_FONT * factor, 0, bodyFactors, false) + CTA_CHROME_WIDTH,
   );
   const sideWidth = Math.min(SIDE_MAX_WIDTH, Math.max(priceWidth, ctaWidth));
 
@@ -231,24 +347,15 @@ export function estimateCatalogItemHeight(
 
   const nameText = item.name.trim();
   const nameFontPx = metrics.nameFont * factor;
+  const nameFont = metrics.nameFontKind === 'heading' ? headingFont : context.bodyFont;
+  const nameWeight = metrics.nameFontKind === 'heading' ? headingWeight : 800;
   const nameFactors = metrics.nameFontKind === 'heading' ? headingFactors : bodyFactors;
-  const nameLines = Math.min(
-    MAX_NAME_LINES,
-    Math.max(
-      1,
-      Math.ceil((Math.max(1, nameText.length) * charWidthForText(nameText, nameFactors) * nameFontPx) / leftWidth),
-    ),
-  );
+  const nameLines = Math.max(1, estimateTextLines(nameText, leftWidth, nameFont, nameWeight, nameFontPx, NAME_LETTER_SPACING_EM, nameFactors));
   const nameHeight = nameLines * nameFontPx * metrics.nameLineHeight;
 
   const descText = item.description.trim();
   const descFontPx = DESC_FONT * factor;
-  const descLines = descText
-    ? Math.min(
-        MAX_DESC_LINES,
-        Math.max(1, Math.ceil((descText.length * charWidthForText(descText, bodyFactors) * descFontPx) / leftWidth)),
-      )
-    : 0;
+  const descLines = estimateTextLines(descText, leftWidth, context.bodyFont, 500, descFontPx, 0, bodyFactors);
   const descHeight = descLines > 0 ? 4 + descLines * descFontPx * DESC_LINE_HEIGHT : 0;
   const leftHeight = nameHeight + descHeight;
 
