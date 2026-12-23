@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,8 +14,28 @@ import {
 import { finishCssVars } from '@/templates/finish';
 import { ActionIcon, WhatsAppGlyph } from '@/templates/shared/action-icon';
 import { coverPhotoStyle, textScaleCssVars } from '@/templates/text-scale';
+import { resolveSignature } from '@/templates/signatures';
 import type { TemplateFinish } from '@/templates/types';
 import { webCategoryAnchor, type WebCardModel, type WebSlide } from './web-model';
+
+const NEW_DECORATIONS = new Set(['pulse', 'collage', 'crest', 'garden', 'stamp', 'hazard']);
+
+function quoteFontFamily(name: string): string {
+  return /\s/.test(name) ? `"${name}"` : name;
+}
+
+function BotanicalMark() {
+  return (
+    <svg viewBox="0 0 200 200" className="wc-botanical" aria-hidden="true">
+      <path d="M100 182V74" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M100 122c-30-6-48-26-50-54 30 2 48 22 50 54Z" fill="currentColor" opacity=".28" />
+      <path d="M100 102c28-8 44-28 45-56-28 4-44 24-45 56Z" fill="currentColor" opacity=".45" />
+      <path d="M100 146c24-4 40-18 45-40-24 4-40 18-45 40Z" fill="currentColor" opacity=".2" />
+      <circle cx="100" cy="54" r="22" fill="none" stroke="currentColor" strokeWidth="3" />
+      <circle cx="100" cy="54" r="8" fill="currentColor" />
+    </svg>
+  );
+}
 
 function externalProps(href: string) {
   return /^https?:\/\//i.test(href) ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {};
@@ -53,6 +73,26 @@ export function WebCard({
   const cover = model.cover;
   const hasInfo = Boolean(cover.hours || cover.address || cover.notes);
   const hasActions = cover.actions.length > 0 || Boolean(model.catalogCta);
+  const deco = finish.decoration;
+  const isNewDeco = NEW_DECORATIONS.has(deco);
+  const texts = cover.modelTexts;
+  const signature = resolveSignature(familyKey, cover.signature);
+  const logoNode = cover.logoSrc ? (
+    <span className="wc-logoWrap">
+      <img src={cover.logoSrc} alt="" />
+    </span>
+  ) : (
+    <span className="wc-topMono" aria-hidden="true">
+      {cover.monogram}
+    </span>
+  );
+  const cardStyle = {
+    ...finishCssVars(finish),
+    '--font-heading': quoteFontFamily(finish.fonts.heading),
+    '--font-body': quoteFontFamily(finish.fonts.body),
+    '--font-accent': quoteFontFamily(finish.fonts.accent ?? finish.fonts.heading),
+    ...textScaleCssVars(model.textScale),
+  } as CSSProperties;
   const enterClass = direction === 'prev' ? ' wc-slide--fromPrev' : direction === 'next' ? ' wc-slide--fromNext' : '';
 
   const goTo = useCallback(
@@ -109,8 +149,8 @@ export function WebCard({
   return (
     <div
       ref={cardTopRef}
-      className={`wc wc--cat-${finish.catalogVariant} wc--deco-${finish.decoration}`}
-      style={{ ...finishCssVars(finish), ...textScaleCssVars(model.textScale) }}
+      className={`wc wc--cat-${finish.catalogVariant} wc--deco-${deco}`}
+      style={cardStyle}
       data-family={familyKey}
       data-finish={finish.key}
       data-text-scale={model.textScale}
@@ -123,44 +163,144 @@ export function WebCard({
         <div className="wc-slides" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
           {slide.kind === 'cover' && (
             <section key={`cover-${safeIndex}`} className={`wc-slide wc-slide--cover${enterClass}`} aria-label="Capa">
-              <header className={`wc-hero wc-hero--${finish.decoration}`}>
+              <header className={`wc-hero wc-hero--${deco}`}>
                 <div className="wc-heroBackdrop" aria-hidden="true">
                   <i />
                   <i />
                   <i />
                 </div>
 
-                <div className="wc-heroTop">
-                  {cover.logoSrc ? (
-                    <span className="wc-logoWrap">
-                      <img src={cover.logoSrc} alt="" />
-                    </span>
-                  ) : (
-                    <span className="wc-topMono" aria-hidden="true">
-                      {cover.monogram}
-                    </span>
-                  )}
-                  <span className="wc-topLabel">Cartão digital</span>
-                </div>
+                {isNewDeco ? (
+                  <div className={`wc-heroTop${deco === 'crest' ? ' wc-heroTop--center' : ''}`}>
+                    {deco === 'crest' ? (
+                      <>
+                        <span className="wc-rule" aria-hidden="true" />
+                        {texts.kicker ? <span className="wc-modelKicker">{texts.kicker}</span> : null}
+                        <span className="wc-rule" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        <span className="wc-heroBrand">
+                          {logoNode}
+                          {deco === 'collage' && texts.kicker ? (
+                            <span className="wc-modelKicker">{texts.kicker}</span>
+                          ) : null}
+                          {deco === 'garden' && texts.credential ? (
+                            <span className="wc-modelCredential">{texts.credential}</span>
+                          ) : null}
+                          {deco === 'stamp' && texts.tag ? (
+                            <span className="wc-modelTag wc-modelTag--seal">{texts.tag}</span>
+                          ) : null}
+                          {deco === 'pulse' && texts.badge ? (
+                            <span className="wc-modelBadge">{texts.badge}</span>
+                          ) : null}
+                          {deco === 'hazard' && texts.badge ? (
+                            <span className="wc-modelBadge wc-modelBadge--boxed">{texts.badge}</span>
+                          ) : null}
+                        </span>
+                        {deco === 'collage' ? (
+                          <span className="wc-topMark" aria-hidden="true">
+                            —
+                          </span>
+                        ) : null}
+                        {deco === 'garden' && texts.badge ? (
+                          <span className="wc-modelBadge wc-modelBadge--soft">{texts.badge}</span>
+                        ) : null}
+                        {deco === 'stamp' && signature ? (
+                          <span className="wc-modelScript">{signature}</span>
+                        ) : null}
+                        {deco === 'hazard' ? <span className="wc-hazardStripes" aria-hidden="true" /> : null}
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <div className="wc-heroTop">
+                    {logoNode}
+                    <span className="wc-topLabel">Cartão digital</span>
+                  </div>
+                )}
 
-                <div className="wc-heroMedia">
-                  {cover.coverPhotoSrc ? (
-                    <img className="wc-heroImg" src={cover.coverPhotoSrc} alt="" fetchPriority="high" style={coverPhotoStyle(cover)} data-cover-photo />
-                  ) : (
-                    <div className="wc-heroFallback" aria-hidden="true">
-                      <span>{cover.monogram}</span>
+                {deco === 'crest' ? (
+                  cover.coverPhotoSrc ? (
+                    <div className="wc-heroMedia wc-heroMedia--portrait">
+                      <img
+                        className="wc-heroImg"
+                        src={cover.coverPhotoSrc}
+                        alt=""
+                        fetchPriority="high"
+                        style={coverPhotoStyle(cover)}
+                        data-cover-photo
+                      />
+                      <span className="wc-crest wc-crest--overlay">
+                        {cover.logoSrc ? <img src={cover.logoSrc} alt="" /> : <span>{cover.monogram}</span>}
+                        <i className="wc-crestDot" aria-hidden="true" />
+                      </span>
                     </div>
-                  )}
-                </div>
+                  ) : (
+                    <span className="wc-crest wc-crest--solo">
+                      {cover.logoSrc ? <img src={cover.logoSrc} alt="" /> : <span>{cover.monogram}</span>}
+                      <i className="wc-crestDot" aria-hidden="true" />
+                    </span>
+                  )
+                ) : (
+                  <div className="wc-heroMedia">
+                    {cover.coverPhotoSrc ? (
+                      <img
+                        className="wc-heroImg"
+                        src={cover.coverPhotoSrc}
+                        alt=""
+                        fetchPriority="high"
+                        style={coverPhotoStyle(cover)}
+                        data-cover-photo
+                      />
+                    ) : (
+                      <div className="wc-heroFallback" aria-hidden="true">
+                        {deco === 'garden' ? <BotanicalMark /> : null}
+                        <span>{cover.monogram}</span>
+                        {deco === 'stamp' ? <small className="wc-fallbackLine">feito à mão</small> : null}
+                      </div>
+                    )}
+                    {deco === 'pulse' ? (
+                      <span className="wc-pulseLine" aria-hidden="true">
+                        <svg viewBox="0 0 600 80" preserveAspectRatio="none">
+                          <polyline
+                            points="0,54 150,54 190,16 230,72 270,30 310,54 600,54"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    ) : null}
+                    {deco === 'collage' && texts.tag ? (
+                      <span className="wc-modelTag wc-modelTag--photo">{texts.tag}</span>
+                    ) : null}
+                    {deco === 'stamp' ? <span className="wc-tape" aria-hidden="true" /> : null}
+                  </div>
+                )}
               </header>
 
               <div className="wc-main">
                 <section className="wc-identity" aria-labelledby="wc-name">
+                  {deco === 'crest' && texts.credential ? (
+                    <p className="wc-modelCredential wc-modelCredential--crest">{texts.credential}</p>
+                  ) : null}
                   {cover.categoryLabel ? <p className="wc-category">{cover.categoryLabel}</p> : null}
+                  {deco === 'garden' && texts.tag ? (
+                    <p className="wc-modelTag wc-modelTag--inline">{texts.tag}</p>
+                  ) : null}
                   <h1 id="wc-name" className="wc-name">
                     {cover.businessName}
                   </h1>
                   {cover.description ? <p className="wc-desc">{cover.description}</p> : null}
+                  {deco === 'pulse' && texts.highlight ? (
+                    <p className="wc-modelHighlight">
+                      <i aria-hidden="true" />
+                      <span>{texts.highlight}</span>
+                    </p>
+                  ) : null}
                 </section>
 
                 {(hasActions || hasInfo) && (

@@ -773,14 +773,6 @@ html:has(.wc) {
   margin-inline: auto;
 }
 
-.wc--cat-bold .wc-name {
-  font-family: var(--font-body), sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  line-height: 0.95;
-}
-
 /* botões grandes e táteis */
 .wc-actions {
   display: flex;
@@ -1667,6 +1659,12 @@ html:has(.wc) {
    Ajustes finos por família
    -------------------------------------------------------------------------- */
 
+.wc--deco-diagonal .wc-name {
+  letter-spacing: 0.01em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
 .wc--deco-street .wc-name {
   font-family: var(--font-heading), "Bebas Neue", sans-serif;
   font-size: clamp(3.2rem, 14.5vw, 4.7rem);
@@ -1900,4 +1898,845 @@ html:has(.wc) {
 .wc--deco-hazard .wc-action--primary .wc-actionIcon,
 .wc--deco-hazard .wc-action--primary .wc-actionArrow {
   color: var(--accent-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Acabamento web das 6 identidades novas: pulse, collage, crest, garden,
+   stamp e hazard (heróis, molduras, fallbacks e microtextos do modelo).
+   -------------------------------------------------------------------------- */
+
+.wc-heroBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wc-modelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 70%;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+.wc-modelBadge::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.wc-modelBadge--soft {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+.wc-modelBadge--soft::before {
+  display: none;
+}
+.wc-modelBadge--boxed {
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 9.5px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--highlight);
+  padding: 6px 9px;
+}
+.wc-modelBadge--boxed::before {
+  display: none;
+}
+.wc-modelKicker {
+  min-width: 0;
+  font-family: var(--font-body), sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.wc-modelTag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.wc-modelCredential {
+  font-family: var(--font-body), sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wc-modelScript {
+  flex: none;
+  max-width: 46%;
+  font-family: "Caveat", cursive;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent-text, var(--accent));
+  text-align: right;
+  transform: rotate(-3deg);
+  overflow-wrap: anywhere;
+}
+.wc-modelHighlight {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 8px 13px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.wc-modelHighlight i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.wc-topMark {
+  flex: none;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+}
+.wc-pulseLine {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+  height: 30px;
+  color: var(--accent);
+  pointer-events: none;
+}
+.wc-pulseLine svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wc-tape {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  z-index: 3;
+  width: 72px;
+  height: 15px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: color-mix(in srgb, var(--highlight) 65%, transparent);
+  border-left: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  border-right: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  pointer-events: none;
+}
+
+/* Pulso — link-in-bio com grade, brilho e foto em bloco arredondado */
+.wc-hero--pulse {
+  height: auto;
+  padding: 82px 18px 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.wc-hero--pulse .wc-heroTop {
+  top: 22px;
+  left: 20px;
+  right: 20px;
+  z-index: 4;
+}
+.wc-hero--pulse .wc-heroBrand {
+  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wc-hero--pulse .wc-heroBackdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px);
+  background-size: 38px 38px;
+  opacity: 0.5;
+}
+.wc-hero--pulse .wc-heroBackdrop i:first-child {
+  right: -90px;
+  top: -90px;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent) 0, transparent 68%);
+}
+.wc-hero--pulse .wc-heroBackdrop i:nth-child(2),
+.wc-hero--pulse .wc-heroBackdrop i:nth-child(3) {
+  display: none;
+}
+.wc-hero--pulse .wc-logoWrap,
+.wc-hero--pulse .wc-topMono {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wc-hero--pulse .wc-topMono {
+  font-size: 19px;
+  font-weight: var(--fw-heading, 800);
+}
+.wc-hero--pulse .wc-heroMedia {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 338px;
+  margin-top: 14px;
+  z-index: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+.wc-hero--pulse .wc-heroImg {
+  object-fit: cover;
+}
+.wc-hero--pulse .wc-heroMedia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 8%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 55%,
+    color-mix(in srgb, var(--bg) 76%, transparent) 100%
+  );
+  pointer-events: none;
+}
+.wc-hero--pulse .wc-heroFallback {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-alt));
+}
+.wc-hero--pulse .wc-heroFallback span {
+  font-family: var(--font-heading), serif;
+  font-size: 82px;
+  font-weight: var(--fw-heading, 800);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--accent-text, var(--accent));
+  opacity: 0.8;
+}
+.wc--deco-pulse .wc-identity {
+  padding-top: 18px;
+}
+.wc--deco-pulse .wc-desc {
+  color: var(--muted);
+}
+
+/* Collage — blocos de cor, moldura deslocada e etiqueta sobre a foto */
+.wc-hero--collage {
+  height: 430px;
+  background: var(--bg);
+}
+.wc-hero--collage .wc-heroTop {
+  top: 22px;
+  left: 20px;
+  right: 20px;
+  z-index: 5;
+  align-items: center;
+}
+.wc-hero--collage .wc-heroBrand {
+  flex: 1;
+  gap: 9px;
+}
+.wc-hero--collage .wc-logoWrap,
+.wc-hero--collage .wc-topMono {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wc-hero--collage .wc-topMono {
+  font-size: 17px;
+  font-weight: var(--fw-heading, 600);
+}
+.wc-hero--collage .wc-modelKicker {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wc-hero--collage .wc-heroBackdrop i:first-child {
+  left: 0;
+  bottom: 0;
+  width: 46%;
+  height: 52%;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.92;
+  transform: rotate(-7deg);
+  transform-origin: left bottom;
+}
+.wc-hero--collage .wc-heroBackdrop i:nth-child(2) {
+  right: 0;
+  top: 62px;
+  width: 39%;
+  height: 46%;
+  border-radius: 2px;
+  background: var(--highlight);
+  opacity: 0.9;
+  transform: rotate(6deg);
+  transform-origin: right top;
+}
+.wc-hero--collage .wc-heroBackdrop i:nth-child(3) {
+  left: 16%;
+  right: 14%;
+  top: 82px;
+  bottom: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  transform: rotate(2.5deg);
+}
+.wc-hero--collage .wc-heroMedia {
+  position: absolute;
+  inset: 81px 9% 24px 13%;
+  width: auto;
+  height: auto;
+  z-index: 2;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius, 18px);
+  overflow: hidden;
+  background: var(--bg-alt);
+  box-shadow: 5px 5px 0 color-mix(in srgb, var(--ink) 85%, transparent);
+}
+.wc-hero--collage .wc-heroImg {
+  object-fit: cover;
+}
+.wc-hero--collage .wc-heroFallback {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-alt));
+}
+.wc-hero--collage .wc-heroFallback span {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-heading), serif;
+  font-size: 64px;
+  font-weight: var(--fw-heading, 600);
+  line-height: 1;
+  color: var(--accent-text, var(--accent));
+  opacity: 0.9;
+}
+.wc-hero--collage .wc-heroFallback::after {
+  content: "";
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.wc-modelTag--photo {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  max-width: 70%;
+  padding: 7px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.wc--deco-collage .wc-identity {
+  padding-top: 18px;
+}
+.wc--deco-collage .wc-category {
+  padding-inline: 0;
+  background: transparent;
+  color: var(--accent-text, var(--accent));
+}
+.wc--deco-collage .wc-desc {
+  color: var(--muted);
+}
+
+/* Crest — brasão central, retrato em 4:5 e registro profissional */
+.wc-hero--crest {
+  height: auto;
+  min-height: 390px;
+  padding: 58px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 0%, var(--bg-alt) 0, transparent 72%);
+}
+.wc-hero--crest .wc-heroTop--center {
+  top: 22px;
+  left: 20px;
+  right: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.wc-hero--crest .wc-rule {
+  flex: 1;
+  max-width: 92px;
+  height: 1px;
+  background: color-mix(in srgb, var(--line) 90%, transparent);
+}
+.wc-hero--crest .wc-modelKicker {
+  flex: 0 1 auto;
+  max-width: 72%;
+  color: var(--accent-text, var(--accent));
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+.wc-hero--crest .wc-heroMedia {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: min(68%, 238px);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  z-index: 1;
+  border: 3px solid var(--accent);
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.wc-hero--crest .wc-heroImg {
+  object-fit: cover;
+}
+.wc-crest {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 2.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+  font-family: var(--font-heading), serif;
+  font-size: 20px;
+  font-weight: var(--fw-heading, 600);
+  line-height: 1;
+}
+.wc-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.wc-crest--overlay {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+}
+.wc-crest--solo {
+  width: 112px;
+  height: 112px;
+  font-size: 38px;
+}
+.wc-crestDot {
+  position: absolute;
+  right: -3px;
+  bottom: 3px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--highlight);
+}
+.wc-crest--solo .wc-crestDot {
+  right: -5px;
+  bottom: 8px;
+  width: 22px;
+  height: 22px;
+}
+.wc-modelCredential--crest {
+  margin-bottom: 8px !important;
+  text-align: center;
+}
+.wc--deco-crest .wc-identity {
+  padding-top: 16px;
+}
+
+/* Garden — arco orgânico, ilustração botânica e selo suave */
+.wc-hero--garden {
+  height: auto;
+  min-height: 430px;
+  padding: 82px 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 86% 42%, color-mix(in srgb, var(--highlight) 26%, transparent) 0, transparent 46%);
+}
+.wc-hero--garden .wc-heroTop {
+  top: 22px;
+  left: 20px;
+  right: 20px;
+  z-index: 4;
+}
+.wc-hero--garden .wc-heroBrand {
+  flex: 1;
+  gap: 9px;
+}
+.wc-hero--garden .wc-logoWrap,
+.wc-hero--garden .wc-topMono {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wc-hero--garden .wc-topMono {
+  font-size: 18px;
+  font-weight: var(--fw-heading, 600);
+}
+.wc-hero--garden .wc-modelCredential {
+  max-width: 112px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-transform: none;
+}
+.wc-hero--garden .wc-modelBadge--soft {
+  flex: none;
+  max-width: 48%;
+  padding: 7px 10px;
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+.wc-hero--garden .wc-heroMedia {
+  position: relative;
+  inset: auto;
+  width: min(72%, 258px);
+  height: 326px;
+  z-index: 1;
+  padding: 7px;
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 999px 999px 24px 24px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  box-sizing: border-box;
+}
+.wc-hero--garden .wc-heroImg {
+  border-radius: 999px 999px 17px 17px;
+  object-fit: cover;
+}
+.wc-hero--garden .wc-heroFallback {
+  position: relative;
+  border-radius: inherit;
+  background: var(--surface);
+  color: var(--accent-text, var(--accent));
+}
+.wc-botanical {
+  width: 78%;
+  height: 78%;
+}
+.wc-hero--garden .wc-heroFallback > span {
+  position: absolute;
+  font-family: var(--font-heading), serif;
+  font-size: 42px;
+  font-weight: var(--fw-heading, 600);
+  color: var(--ink);
+}
+.wc--deco-garden .wc-identity {
+  padding-top: 18px;
+}
+.wc--deco-garden .wc-modelTag--inline {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 7px 13px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 11px;
+}
+
+/* Stamp — moldura pontilhada, fita, polaroid e frase manuscrita */
+.wc-hero--stamp {
+  height: 440px;
+  padding: 84px 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 18% 16%, color-mix(in srgb, var(--highlight) 14%, transparent) 0, transparent 44%);
+}
+.wc-hero--stamp::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: 0;
+  border: 2px dashed color-mix(in srgb, var(--ink) 34%, transparent);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.wc-hero--stamp .wc-heroTop {
+  top: 24px;
+  left: 22px;
+  right: 22px;
+  z-index: 4;
+  align-items: flex-start;
+  gap: 10px;
+}
+.wc-hero--stamp .wc-heroBrand {
+  flex: 1;
+  gap: 9px;
+}
+.wc-hero--stamp .wc-logoWrap,
+.wc-hero--stamp .wc-topMono {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--accent-soft);
+  color: var(--accent-text, var(--accent));
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wc-hero--stamp .wc-topMono {
+  font-size: 17px;
+  font-weight: var(--fw-heading, 600);
+}
+.wc-modelTag--seal {
+  max-width: 126px;
+  padding: 6px 9px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 9.5px;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wc-hero--stamp .wc-modelScript {
+  max-width: 42%;
+  font-size: 20px;
+}
+.wc-hero--stamp .wc-heroMedia {
+  position: relative;
+  inset: auto;
+  width: min(70%, 252px);
+  height: 100%;
+  max-height: 322px;
+  z-index: 2;
+  padding: 10px 10px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--ink) 26%, transparent);
+  transform: rotate(-1.4deg);
+  box-sizing: border-box;
+}
+.wc-hero--stamp .wc-heroImg {
+  border-radius: 2px;
+  object-fit: cover;
+}
+.wc-hero--stamp .wc-heroFallback {
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 2px;
+  background: var(--bg-alt);
+}
+.wc-hero--stamp .wc-heroFallback span {
+  font-family: var(--font-heading), serif;
+  font-size: 54px;
+  font-weight: var(--fw-heading, 600);
+  line-height: 1;
+  color: var(--ink);
+}
+.wc-fallbackLine {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wc--deco-stamp .wc-identity {
+  padding-top: 16px;
+}
+.wc--deco-stamp .wc-category {
+  padding: 7px 13px;
+  border: 2px dashed var(--ink);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+.wc--deco-stamp .wc-desc {
+  color: var(--muted);
+}
+
+/* Hazard — faixa de sinalização, blocos e nome condensado */
+.wc-hero--hazard {
+  height: 430px;
+  padding: 84px 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.wc-hero--hazard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 5;
+  height: 11px;
+  background: repeating-linear-gradient(135deg, var(--accent) 0 10px, var(--bg) 10px 20px);
+}
+.wc-hero--hazard .wc-heroTop {
+  top: 24px;
+  left: 20px;
+  right: 20px;
+  z-index: 4;
+  align-items: center;
+}
+.wc-hero--hazard .wc-heroBrand {
+  flex: 1;
+  gap: 9px;
+}
+.wc-hero--hazard .wc-logoWrap,
+.wc-hero--hazard .wc-topMono {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--highlight);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wc-hero--hazard .wc-topMono {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 18px;
+  font-weight: var(--fw-heading, 700);
+}
+.wc-hazardStripes {
+  flex: none;
+  width: 72px;
+  height: 11px;
+  background: repeating-linear-gradient(135deg, var(--accent) 0 8px, transparent 8px 16px);
+}
+.wc-hero--hazard .wc-heroMedia {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  max-height: 324px;
+  z-index: 1;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-alt);
+}
+.wc-hero--hazard .wc-heroImg {
+  object-fit: cover;
+}
+.wc-hero--hazard .wc-heroFallback {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-alt));
+}
+.wc-hero--hazard .wc-heroFallback::before {
+  content: "";
+  position: absolute;
+  left: -36px;
+  top: -42px;
+  width: 150px;
+  height: 150px;
+  background: var(--accent);
+  opacity: 0.9;
+  transform: rotate(14deg);
+}
+.wc-hero--hazard .wc-heroFallback::after {
+  content: "";
+  position: absolute;
+  left: 26%;
+  bottom: -52px;
+  width: 170px;
+  height: 120px;
+  border: 5px solid var(--highlight);
+  border-radius: 9px;
+  transform: rotate(-8deg);
+}
+.wc-hero--hazard .wc-heroFallback span {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 92px;
+  font-weight: var(--fw-heading, 700);
+  line-height: 0.8;
+  color: var(--accent-text, var(--accent));
+  opacity: 0.92;
+}
+.wc--deco-hazard .wc-identity {
+  padding-top: 16px;
+}
+.wc--deco-hazard .wc-desc {
+  color: var(--muted);
+}
+.wc--deco-hazard .wc-info {
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.wc--deco-hazard .wc-infoLine {
+  padding: 9px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-alt);
 }
