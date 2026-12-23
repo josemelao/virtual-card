@@ -1,0 +1,61 @@
+# P4 - Ajustes pós-QA: colapso do catálogo, buracos em 2 colunas, heróis/ações e paginação do catálogo
+
+**Data:** 2026-12-22
+**Base:** `535fe31` (main/origin apos P0/P1/P2 + rodada anterior de correções)
+**Status:** concluída, validada e enviada para `origin/main` (`90a7f86`)
+**Spec/aprovação:** feedback visual do usuário (8 imagens) + mockups aprovados em `C:/Users/PICHAU/.opencode/plan/comparativo-rodada-ajustes/` (`comparativo-geral.png` e por caso). O usuário aprovou os mockups e pediu: (a) funcionamento nos 3 presets de fonte; (b) nenhum modelo com 2 colunas pode ficar com buraco no lugar de um botão. Pedido explícito de registrar decisões, bugs, fixes e propostas nos planos/handoffs a cada rodada.
+
+## Decisões aprovadas
+
+1. **Bug do colapso do catálogo (Imagem 1):** causa confirmada por reprodução — `Collapsible` com Radix Accordion + `forceMount`; no primeiro mount o Radix desliga a animação inline; bloco montado fechado ficava com altura cheia (visualmente aberto) e `inert` no conteúdo (cliques bloqueados) até fechar/abrir. Correção: CSS do estado fechado com `height: 0`/`opacity: 0`/`pointer-events: none` (não depende da animação); aberto com animação sem `fill: forwards` para voltar a `height: auto` (não corta conteúdo editado); `aria-hidden` quando fechado; novos itens/grupos continuam montando abertos; E2E de recarga, religar catálogo e adicionar categoria/item sem fechar/abrir.
+2. **Apetite (Imagem 2):** imagem deixa de passar de ~50% do cartão; teto de ~40% (`max-height: 768px` no cartão 1080x1920) no Amplo; imagem cede primeiro nos modos densos; texto sobe e ganha respiro. Fontes no piso atual.
+3. **Paginação do catálogo (Imagem 3):** auditar 4 variantes de catálogo (`linen`, `cards`, `menu`, `bold`) x 3 presets x fontes dos acabamentos; recalibrar `layout-spec.ts`/`planner.ts`; contrato: nunca estourar e não quebrar item se o próximo bloco (cabeçalho + item) couber de fato, com pouca folga.
+4. **Confiança (Imagem 4):** reduzir a faixa azul (hoje cresce até 1000px; teto ~700px) e aumentar a foto (~420px -> ~500-520px, ~72-74% da faixa), com a foto mais alta e o texto subindo.
+5. **Pulso (Imagem 5):** em 2 colunas, chrome mais enxuto (padding, ícone, sem seta), para o rótulo caber em 1 linha em todos os presets; se algum rótulo ainda não couber em 1 linha na largura da meia coluna com o tamanho de fonte efetivo, o cartão cai automaticamente para 1 coluna (sem fonte menor, sem quebra).
+6. **Cuidado (Imagem 6):** reduzir herói (teto ~640px), arco preenchendo a área (sem topo vazio), texto sobe, mais respiro antes dos botões/informações; botões 2 colunas com chrome enxuto + fallback automático para 1 coluna.
+7. **Rota Móvel e regra das 2 colunas (Imagens 7 e 8):** em 2 colunas, botões rápidos em pares na ordem; se a contagem de rápidos for ímpar, só o último rápido ocupa a linha inteira; catálogo sempre ocupa a linha inteira; primário deixa de ser forçado a linha inteira. Vale para os 5 modelos de grade (Apetite, Pulso, Cuidado, Ateliê, Rota Móvel), sem buraco em nenhuma contagem (1-6 botões).
+8. **Seletor de colunas:** aparece somente nos 5 modelos de grade (hoje só Apetite); some nos de coluna única (13 modelos). Em `packed` empilha em 1 coluna; em `compact`/`normal` usa a checagem de largura. Aviso na interface quando o cartão está empilhado.
+9. **3 presets:** `--text-scale` efetivo via densidade (nunca abaixo de 1x do Amplo); heróis com teto em px/percentual do cartão e mídia cede primeiro; testes dos 72 modelos x 3 presets.
+
+## Arquivos principais
+
+- `src/components/ui/collapsible.tsx`, `src/app/globals.css`: correção do colapso.
+- `src/templates/shared/action-grid.ts` (novo): regra única de grade (pares/ímpar/catálogo/fallback por largura).
+- `src/templates/families/{apetite,pulso,cuidado,atelie,rota-movel}/index.tsx`: aplicam a regra única.
+- `src/templates/families/new-families.css`, `families.css`, `density.css`: heróis, imagens, botões 2 colunas, overflow do Apetite.
+- `src/features/editor/panels/actions-panel.tsx`: seletor nos 5 modelos de grade + aviso de empilhamento.
+- `src/templates/layout-spec.ts`, `src/templates/planner.ts`: calibração da paginação do catálogo.
+- Testes: `tests/templates/action-grid.test.ts` (novo), `tests/templates/catalog-plan.test.ts` (novo/estendido), `e2e/editor-fixes.spec.ts`, `e2e/layout.spec.ts` e spec de catálogo.
+- Docs: `README.md`, `RELATORIO.md`, `planejamento.md`, `.superpowers/sdd/evolucao/progress.md`, handoff final em `C:/Users/PICHAU/.opencode/plan/2026-12-22-handoff-p4-ajustes-layout.md`.
+
+## Tasks
+
+- [x] T1: Corrigir `Collapsible`/CSS, E2E do catálogo (recarregar/religar/adicionar), commit — `7a62877`.
+- [x] T2: `action-grid.ts` + 5 famílias + CSS + seletor nos 5 modelos + testes unit/E2E sem buraco, commit — `7e30409`.
+- [x] T3: Ajustes de layout (Apetite 40%, Confiança, Pulso, Cuidado, Rota Móvel/Ateliê conforme mockups), testes de layout ajustados (teto de herói), QA visual, commit — `3e6bcf0`.
+- [x] T4: Auditoria/recalibração do catálogo + testes sem quebra desnecessária, commit — `0cf2925`.
+- [x] T5: Regenerar artefatos (`docs/qa`, screenshots, examples), build, verify, test:db, Playwright completo, docs/handoff, push — concluída em `90a7f86`: `qa:visual` (36 lâminas) revisado, 24 miniaturas atualizadas + 48 restauradas, 26 screenshots, PDFs de exemplo, `verify` 140/22, `test:db` 19, `build` ok, suíte completa 55 passando + 1 pulado (ajuste de expectativa do Cuidado em `new-models-dense` revalidado 2/2). Handoff: `2026-12-23-handoff-p4-ajustes-layout.md`.
+
+## Log de execução
+
+- **T1 concluída (commit `7a62877`):** causa do bug 1 reproduzida (item salvo montava `data-state=closed` com 383px de altura e `inert`; clique bloqueado). `globals.css`: fechado agora tem `height:0/opacity:0/pointer-events:none` como base (não depende do keyframe desligado pelo Radix no mount); aberto anima com fill `backwards` e volta a `height:auto`; `Collapsible` ganhou `aria-hidden={!open}`. E2E novo em `editor-fixes.spec.ts` cobre recarregar com catálogo salvo, expandir e clicar direto, e criar novo grupo com clique imediato. `npx playwright test e2e/editor-fixes.spec.ts -g "item salvo monta"` passou.
+- **T4 (em andamento):**
+  - Auditoria DOM em 72 modelos (conteúdo padrão) achou 12/20 iniciais com quebra evitável (vãos de 35–126px; ex.: editorial com 308px livres e próximo bloco de 239px indo para a página 2; apetite cards idem). Em estresse@Máximo, itens de 3 categorias cabiam 3 por página mas o estimador colocava 2 (vão de ~480px).
+  - Causas: (a) estimativa por média de caractere conservadora demais (superestimava 1 linha em descrições na fronteira, ex. 46 chars); (b) coluna lateral (preço/CTA) superdimensionada; (c) `SAFETY=4` por item acumulava ~30–40px por página; (d) cabeçalhos/continuação já estavam corretos (92/56).
+  - Solução: novo `src/templates/font-metrics.ts` (tabelas de largura real dos glifos ASCII por fonte/peso — 11 fontes usadas nos acabamentos, pesos 500/700/800 — medidas com canvas nas fontes de `public/fonts`; acentos via NFD; fallback para os fatores antigos em fonte desconhecida). `layout-spec.ts` passou a: medir preço/CTA com as tabelas, simular quebra de linha palavra a palavra (greedy) para nome/descrição com ajuste de kerning (0,99 misto / 1,012 caixa alta), remover os clamps fixos de 3/10 linhas, `SAFETY` de 4 → 1px por item (ceil + 1 garante ≥ altura real); `CatalogEstimateContext` ganhou `headingWeight`/`bodyWeight` passados por `render-model.ts` a partir do acabamento.
+  - Resultado da auditoria DOM: 72/72 modelos do conteúdo padrão sem quebra evitável (excesso > 12px = 0); estresse@Máximo 72/72 com pior excesso de 8px (só folga de segurança; editorial@Máximo passou de 17 para 14 páginas com 3 itens por página onde cabe). Testes novos: `tests/templates/catalog-fit.test.ts` (estimativa dentro de +0..+8px de alturas reais medidas; planos editoral/apetite sem quebra extra) e `e2e/catalog-fit.spec.ts` (72 modelos padrão + 18 famílias estresse@Máximo; ambos passando). `planner.test.ts` ajustado no teste de preço (descrição de 79→120 chars para cruzar a fronteira de linha com as métricas reais).
+  - Em validação: matriz de layout completa (dois ajustes de teste: `heroCapped` no Apetite 1 coluna; investigar falha da matriz de estresse).
+  - **Iteração 2 (após falhas de estresse/caps):**
+    - Descoberta 1: `--font-heading` recebe `Baloo 2` sem aspas; em CSS `font-family: Baloo 2, serif` é inválido (o `2` não é identificador), então Apetite/Bairro herdam a fonte do corpo (`Manrope`) no catálogo. O estimador passou a usar a fonte efetiva (`effectiveCatalogFont`: `Baloo 2` → bodyFont), sem mexer no CSS para não alterar os 48 modelos antigos.
+    - Descoberta 2: a soma de larguras por glifo não captura kerning o suficiente para textos na fronteira de linha (superestimava/ subestimava 1 linha em ~1px). Solução: `font-metrics.ts` agora inclui kerning de pares (medido a 256px, 1/10000 em, compactado em base64 varint) para as 4 fontes de corpo (`Manrope`, `Sora`, `Plus Jakarta Sans`, `Lora` = ~53KB); fontes de título usam a soma dos glifos + 1,2% em caixa alta. `measureTextEm` aplica kerning par a par (acentos por NFD).
+    - Descoberta 3: `CTA_CHROME_WIDTH` real é 68px (não 69: borda de 1,5px arredonda para 1px por lado no layout) — corrigido; a tolerância de 1px na quebra foi removida (permitia 1 linha a mais em caixa alta e causava estouro nos 26 modelos `bold` do fixture caps). `fontHasKerning` evita o ajuste de caixa alta onde já há kerning real.
+    - Resultado: auditoria de overflow em 72 modelos × (padrão + estresse@Amplo/Maior/Máximo) = 0 falhas; caps@Máximo nos 28 modelos `bold` = 0; `verify` 140 testes/22 arquivos ok; `layout.spec` + `catalog-fit.spec` 11/11; suíte completa 55 passando + 1 pulado (ajuste de expectativa do Cuidado no `new-models-dense` revalidado 2/2); `test:db` 19; `build` ok; commit do código `0cf2925`.
+- **T3 concluída (commit `3e6bcf0`):**
+  - Apetite: `max-height: 768px` (~40% do cartão) no normal e 700px no compact (`density.css`); respiro maior antes da identidade/bloco inferior; corrigido `margin-top:10px !important` do modo denso que prendia o bloco inferior logo abaixo da identidade e deixava 464px em branco no rodapé do curto@máximo (agora `margin-top:auto` ancora no rodapé).
+  - Confiança: faixa teto 700px (era 1000px), foto 74% da faixa com máx. 520px (era 420px); packed com foto 56%/máx. 330px (era 48%/240px).
+  - Cuidado: herói teto 640px (era 1150px), arco 480px preenchendo 100% da altura do herói (`max-height:none`), packed 300px/100% (era 270px/250px) — fim do topo vazio.
+  - Pulso: sem mudança de altura; o chrome de 2 colunas (T2) já elimina a quebra do rótulo primário (h102→86/72) e o herói absorve a sobra.
+  - Rota Móvel/Ateliê: sem mudança de mídia nesta rodada; grade corrigida em T2 (primário não ocupa mais linha inteira; sem buraco).
+  - `layout.spec.ts` (`inspectCoverGap`): detecta quando o herói está no teto (`heroCapped`); no teste de curto@máximo o respiro abaixo da identidade pode chegar a 480px somente com o herói no teto (os demais continuam com máximo 64px). Teste `-g "conteúdo curto"` passou (43s).
+  - Revisão visual em lâmina (default/short@max/stress@max) aprovada: Apetite 40%, Confiança foto maior/faixa menor, Cuidado arco preenchendo, Pulso 2 col em 1 linha, Rota Móvel empilhada quando o rótulo é longo.
+- **T2 concluída (commit `7e30409`):** criado `src/templates/shared/action-grid.ts` (regra única: pares na ordem; ímpar → última rápida ocupa linha inteira; catálogo sempre inteiro no JSX; `packed`/1 coluna/rótulo que não cabe em meia-célula → coluna única; estimativa por fonte/peso/escala com o chrome enxuto real). 5 famílias (Apetite, Pulso, Cuidado, Ateliê, Rota Móvel) usam `planActionGrid`; removido `grid-column: 1/-1` do `.is-primary` em Apetite, Ateliê e Rota Móvel. `density.css` ganhou o chrome de 2 colunas (padding 10, ícone 36/32, gap interno 8; seta 18 no Apetite e oculta nos 4 novos). Seletor de colunas aparece via `supportsActionColumns` nos 5 modelos (some nos 13 de coluna única); texto de ajuda explica pares/ímpar/catálogo/fallback. Testes: `tests/templates/action-grid.test.ts` (6) e `e2e/action-grid.spec.ts` (2, inclui 5 modelos × 3 presets × fixtures, coluna única e seletor por família) passando; typecheck ok.

@@ -4,7 +4,7 @@ Ferramenta web que permite a um lojista criar uma conta gratuita, montar um cart
 
 > **Nome provisório.** O produto foi pensado para ser o brinde da futura vitrine do bairro. Marca, nome e contato ficam centralizados em `src/config/brand.ts` e nas páginas legais.
 
-> **Histórico de decisões e plano em andamento:** veja [`planejamento.md`](./planejamento.md). Para configurar banco local/hospedado, Auth, Storage, SMTP e deploy, siga a seção 3 abaixo.
+> **Histórico de decisões e plano em andamento:** veja [`planejamento.md`](./planejamento.md) e a pasta versionada [`docs/historico/`](./docs/historico/README.md) (linha do tempo, progresso, decisões, handoffs, planos e mockups aprovados). Para configurar banco local/hospedado, Auth, Storage, SMTP e deploy, siga a seção 3 abaixo.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Data:** 22/12/2026  
 **Repositório:** https://github.com/josemelao/virtual-card (branch `main`)  
-**Estado:** rodada de polimento F–I concluída e commitada. A rodada de feedback visual (seção 7 — capas fluidas, catálogo com altura real, foto contida + ajuste inline, logo preenchendo o quadro) foi **implementada e validada em 22/12/2026** (commits `14bea11`, `a0469e6`, `a6ee473`, `86162cc`, `4d1ca07`, `ecb6b47`). Uma **segunda rodada de feedback visual** (pills de categoria, folga do título do Urbano, gap preço→botão e estimativa de catálogo por fonte/caixa) foi implementada e validada na sequência, seguida de um ajuste de catálogo (foto 160×160 px e alinhamento ao topo).
+**Estado:** rodadas P0, P1, P2, pós-QA visual e **P4 concluídas e enviadas para `origin/main`** (último commit `90a7f86`; 72 modelos, 18 famílias; `verify` 140 testes/22 arquivos; `test:db` 19; Playwright 55 passando + 1 pulado; build ok). O histórico completo, handoffs, planos, decisões e comparativos aprovados estão versionados em [`docs/historico/`](./docs/historico/README.md); o resumo desta rodada está na seção 13 e em `RELATORIO.md` seção 19. **P3 (Premium)** segue apenas como registro, sem implementação.
 
 Este documento registra o contexto, as decisões tomadas ao longo da conversa, o que já está implementado e o plano da próxima rodada, para continuidade em outro computador.
 

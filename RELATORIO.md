@@ -1,6 +1,6 @@
 # Relatório de entrega — Cartão do Bairro
 
-**Data:** 18 de dezembro de 2026
+**Data:** 18 de dezembro de 2026 (atualizado até 23/12/2026 — ver seções 15–19 e [`docs/historico/`](./docs/historico/README.md))
 **Pasta:** `C:\Users\Usuario\Desktop\virtual card`
 **Repositório:** Git local (branch `main`), commits de base + revisão final + **rodada da versão web** (`3cc21c0`, `2b3b967`, `4b8355b`) + **rodada de ajustes de experiência** em 5 checkpoints (`a3219ca`, `ee69e19`, `57c17f3`, `ce6c91a`, `369b613`) + **rodada de polimento** em 4 checkpoints (**F** editor/banco/catálogo/contraste, **G** legibilidade do PDF, **H** página web por categoria, **I** fechamento)
 **Estado:** aplicação local completa, testada e com **build de produção validado** (incluindo a página web pública em páginas). Configurações externas (Supabase hospedado, Vercel, SMTP, domínio) ficaram documentadas e prontas para serem feitas quando você tiver as contas.
