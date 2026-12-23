@@ -8,7 +8,7 @@ import { LIMITS } from '@/features/cards/schema';
 import { cn } from '@/lib/utils';
 import { RenderPage } from '@/templates/card-document';
 import { buildSampleRecord, SAMPLE_ASSET_URLS } from '@/templates/fixtures/sample-cards';
-import { galleryThumbnailPath, getFamily } from '@/templates/registry';
+import { getFamily } from '@/templates/registry';
 import { buildCardRenderModel } from '@/templates/render-model';
 import type { Universe } from '@/templates/types';
 
@@ -17,7 +17,6 @@ interface Niche {
   label: string;
   category: string;
   main: { universe: Universe; familyKey: string; finishKey: string };
-  back: { universe: Universe; familyKey: string; finishKey: string }[];
 }
 
 const NICHES: Niche[] = [
@@ -26,40 +25,24 @@ const NICHES: Niche[] = [
     label: 'Beleza',
     category: 'Manicure & Estética',
     main: { universe: 'beauty', familyKey: 'editorial', finishKey: 'marfim' },
-    back: [
-      { universe: 'services', familyKey: 'bairro', finishKey: 'amarelo' },
-      { universe: 'beauty', familyKey: 'noir', finishKey: 'onyx' },
-    ],
   },
   {
     id: 'services',
     label: 'Serviços',
     category: 'Serviços do bairro',
     main: { universe: 'services', familyKey: 'confianca', finishKey: 'marinheiro' },
-    back: [
-      { universe: 'services', familyKey: 'bairro', finishKey: 'laranja' },
-      { universe: 'services', familyKey: 'tecnico', finishKey: 'petroleo' },
-    ],
   },
   {
     id: 'food',
     label: 'Alimentação',
     category: 'Hambúrgueres & pizzas',
     main: { universe: 'food', familyKey: 'apetite', finishKey: 'brasa' },
-    back: [
-      { universe: 'food', familyKey: 'forno', finishKey: 'terracota' },
-      { universe: 'food', familyKey: 'cafe', finishKey: 'coado' },
-    ],
   },
   {
     id: 'other',
     label: 'Outros',
     category: 'Moda, saúde e variedades',
     main: { universe: 'services', familyKey: 'bairro', finishKey: 'amarelo' },
-    back: [
-      { universe: 'beauty', familyKey: 'editorial', finishKey: 'rosa' },
-      { universe: 'services', familyKey: 'tecnico', finishKey: 'aco' },
-    ],
   },
 ];
 
@@ -103,34 +86,6 @@ function PreviewCard({
       <ScaledPage fit="contain" className="size-full">
         <RenderPage family={preview.family} model={preview.model} page={preview.cover} />
       </ScaledPage>
-    </div>
-  );
-}
-
-/** Capas de trás: miniaturas reais do catálogo (sem card vazio/borda branca). */
-function BackCard({
-  spec,
-  className,
-}: {
-  spec: { familyKey: string; finishKey: string };
-  className?: string;
-}) {
-  return (
-    <div
-      data-hero-card="back"
-      data-family={spec.familyKey}
-      className={cn(
-        'overflow-hidden rounded-[18px] border-2 border-ink bg-paper-strong shadow-[6px_6px_0_rgba(27,23,19,0.9)]',
-        className,
-      )}
-    >
-      <img
-        src={galleryThumbnailPath(spec.familyKey, spec.finishKey)}
-        alt=""
-        width={540}
-        height={960}
-        className="block size-full object-cover"
-      />
     </div>
   );
 }
@@ -192,20 +147,32 @@ export function HeroLiveBuilder() {
         })}
       </div>
 
-      <div className="relative mt-5 h-[400px] sm:h-[500px]">
-        <div className="absolute inset-y-0 left-0 right-[26%] hidden items-center sm:flex" aria-hidden="true">
-          <div className="h-[74%] w-full -rotate-[7deg] opacity-90">
-            <BackCard spec={niche.back[1]} className="size-full" />
+      <div className="mt-5 flex justify-center">
+        <div
+          data-phone-mockup
+          className="relative w-full max-w-[252px] rounded-[2.4rem] border-[3px] border-ink bg-ink p-2 pb-2.5 shadow-[8px_8px_0_rgba(27,23,19,0.18)] sm:max-w-[278px]"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute -left-[6px] top-24 h-12 w-[5px] rounded-l-full bg-ink"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-[6px] top-28 h-16 w-[5px] rounded-r-full bg-ink"
+          />
+          <div className="mb-1.5 flex h-2.5 items-center justify-center" aria-hidden="true">
+            <span className="h-1 w-14 rounded-full bg-paper/35" />
           </div>
-        </div>
-        <div className="absolute inset-y-0 left-[10%] right-[14%] hidden items-center sm:flex" aria-hidden="true">
-          <div className="h-[82%] w-full rotate-[5deg] opacity-95">
-            <BackCard spec={niche.back[0]} className="size-full" />
-          </div>
-        </div>
-        <div className="relative mx-auto h-full w-[70%] sm:absolute sm:inset-y-0 sm:right-0 sm:left-auto sm:mx-0 sm:w-[58%]">
-          <div className="h-full w-full -rotate-[1.5deg] transition-transform duration-300 hover:rotate-0">
-            <PreviewCard spec={niche.main} name={displayName} category={niche.category} className="size-full" />
+          <div
+            data-phone-screen
+            className="aspect-[9/16] overflow-hidden rounded-[1.8rem] bg-paper-strong"
+          >
+            <PreviewCard
+              spec={niche.main}
+              name={displayName}
+              category={niche.category}
+              className="size-full rounded-none border-0 shadow-none"
+            />
           </div>
         </div>
       </div>

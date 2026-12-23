@@ -52,13 +52,31 @@ test.describe('Nova landing — gráfica de bairro', () => {
     await expect(page.getByRole('heading', { level: 1, name: /Um cartão com a cara do seu negócio/ })).toBeVisible();
   });
 
+  test('mini-builder usa mockup de celular com um único cartão contido', async ({ page }) => {
+    await page.goto('/');
+    const phone = page.locator('[data-phone-mockup]');
+    await expect(phone).toBeVisible();
+    await expect(page.locator('[data-hero-card="back"]')).toHaveCount(0);
+    await expect(page.locator('[data-hero-card="main"]')).toHaveCount(1);
+    const phoneBox = await phone.boundingBox();
+    const cardBox = await page.locator('[data-hero-card="main"]').boundingBox();
+    expect(phoneBox).not.toBeNull();
+    expect(cardBox).not.toBeNull();
+    expect(cardBox!.x).toBeGreaterThanOrEqual(phoneBox!.x - 1);
+    expect(cardBox!.y).toBeGreaterThanOrEqual(phoneBox!.y - 1);
+    expect(cardBox!.x + cardBox!.width).toBeLessThanOrEqual(phoneBox!.x + phoneBox!.width + 1);
+    expect(cardBox!.y + cardBox!.height).toBeLessThanOrEqual(phoneBox!.y + phoneBox!.height + 1);
+  });
+
   test('celular: sem overflow, menu acessível e builder visível', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await expect(page.getByLabel('Qual o nome do seu negócio?')).toBeVisible();
+    await expect(page.locator('[data-phone-mockup]')).toBeVisible();
     await expect(page.locator('[data-hero-card="main"]')).toBeVisible();
+    await expect(page.locator('[data-hero-card="back"]')).toHaveCount(0);
 
     const menuButton = page.locator('button[aria-controls="site-mobile-menu"]');
     await expect(menuButton).toHaveAccessibleName('Abrir menu');
